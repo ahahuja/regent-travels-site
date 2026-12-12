@@ -54,9 +54,10 @@ body { font-family: var(--f-body); }
   padding: calc(var(--u) * 1.5) var(--gutter);
 }
 .header__brand { margin-right: auto; display: grid; }
-.header__logo { grid-area: 1 / 1; height: clamp(3.1rem, 2.2rem + 2vw, 4.75rem); width: auto; transition: opacity 0.5s var(--ease-out, ease); }
+.header__logo { grid-area: 1 / 1; height: clamp(3.75rem, 2.4rem + 3vw, 6.25rem); width: auto; transition: opacity 0.5s var(--ease-out, ease); }
 .header__logo--white { opacity: 0; }
-/* Over the darker middle and end of the hero film the header swaps to the white logo. */
+/* While the header is over the hero film it shows the white logo (with a faint shadow for the bright frames); colour after. */
+.header__logo--white { filter: drop-shadow(0 1px 10px rgb(0 37 69 / 0.35)); }
 .header-on-dark .header__logo { opacity: 0; }
 .header-on-dark .header__logo--white { opacity: 1; }
 .header__nav ul { display: flex; gap: 0.25rem; list-style: none; padding: 0.35rem; margin: 0; border-radius: 999px;
@@ -72,7 +73,7 @@ body { font-family: var(--f-body); }
 
 /* Buttons */
 .btn { position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center;
-  min-height: 3.1rem; padding: 0 1.5rem; border-radius: var(--radius); font-weight: 600; font-size: 0.95rem; }
+  min-height: 3.1rem; padding: 0 1.6rem; border-radius: 999px; font-weight: 600; font-size: 0.95rem; }
 .btn::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--accent);
   transform: translateY(101%); transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
 .btn:hover::before, .btn:focus-visible::before { transform: none; }
@@ -83,10 +84,40 @@ body { font-family: var(--f-body); }
 .btn:hover .btn__label > span, .btn:focus-visible .btn__label > span,
 .btn:hover .btn__label::after, .btn:focus-visible .btn__label::after { transform: translateY(-100%); }
 .btn--solid { background: var(--navy); color: var(--cream-1); }
+
+/* Letter roll for button labels (RollLabel). Hover/focus on the button or its CTA wrapper drives it. */
+.roll { display: inline-flex; white-space: nowrap; }
+.roll__c { display: inline-flex; flex-direction: column; height: 1.2em; line-height: 1.2; overflow: hidden; }
+.roll__c > span { transition: transform 0.45s cubic-bezier(0.165, 0.84, 0.44, 1) calc(var(--i) * 18ms); }
+:is(.btn, .cta):is(:hover, :focus-visible) .roll__c > span { transform: translateY(-100%); }
+
+/* Main CTA (FlightCta, after jeskojets.com): a frosted ring holding a label pill and a round plane badge.
+   Hover: pill fills from below, letters roll, the plane flies out top-right as a second one glides in. */
+.cta { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.375rem; border-radius: 999px;
+  background: rgb(255 255 255 / 0.15); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.cta:active { scale: 0.97; }
+.cta > .btn, .cta__icon { box-shadow: 0 8px 17px rgb(0 0 0 / 0.08), 0 32px 32px rgb(0 0 0 / 0.07); }
+.cta:is(:hover, :focus-visible) > .btn::before { transform: none; }
+.cta__icon { position: relative; isolation: isolate; overflow: hidden; display: grid; place-items: center;
+  width: 3.1rem; height: 3.1rem; border-radius: 50%; background: var(--navy); color: var(--cream-1); flex: none; }
+.cta__icon::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--accent);
+  transform: translateY(101%); transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.05s; }
+.cta:is(:hover, :focus-visible) .cta__icon::before { transform: none; }
+.cta__plane { grid-area: 1 / 1; width: 1.25rem; height: 1.25rem; rotate: 45deg;
+  transition: translate 0.45s cubic-bezier(0.165, 0.84, 0.44, 1); }
+.cta__plane--b { translate: -2.8rem 2.8rem; }
+.cta:is(:hover, :focus-visible) .cta__plane--a { translate: 2.8rem -2.8rem; }
+.cta:is(:hover, :focus-visible) .cta__plane--b { translate: 0 0; transition-delay: 0.1s; }
+@media (prefers-reduced-motion: reduce) {
+  .cta__plane, .roll__c > span { transition: none; }
+  .cta__plane--b { display: none; }
+  .cta:is(:hover, :focus-visible) .cta__plane--a { translate: none; }
+}
+
 .btn--glass { background: rgb(251 248 243 / 0.18); color: #fff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.5);
   backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 .btn--glass:hover, .btn--glass:focus-visible { color: #fff; }
-@media (max-width: 560px) { .header__cta { display: none; } }
+@media (max-width: 560px) { .header__cta .cta__pill { display: none; } }
 
 /* ── Hero: the arrival ─────────────── */
 .hero { position: relative; height: 100svh; background: var(--navy); }
@@ -116,7 +147,9 @@ html:not(.motion) .hero__beat { display: none; }
 .hero__lede { max-width: 38ch; margin-top: calc(var(--u) * 2.5); font-size: var(--t-m); font-weight: 500; line-height: 1.4; color: rgb(255 255 255 / 0.92); }
 .hero__actions { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 1.5); margin-top: calc(var(--u) * 3.5); }
 .hero__welcome .btn--solid { background: var(--cream-1); color: var(--navy); }
-.hero__welcome .btn--solid:hover { color: #fff; }
+.hero__welcome .btn--solid:hover, .hero__welcome .cta:hover .btn--solid, .hero__welcome .cta:focus-visible .btn--solid { color: #fff; }
+.hero__welcome .cta__icon { background: var(--cream-1); color: var(--navy); }
+.hero__welcome .cta:hover .cta__icon, .hero__welcome .cta:focus-visible .cta__icon { color: #fff; }
 
 /* v2 (Santorini): the opening frame is busy at top left (bougainvillea), so on wide screens the first beat
    sits low over the white wall, a size smaller, on a soft cream glow that fades with it. Phones keep it over the sky. */

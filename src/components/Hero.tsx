@@ -3,6 +3,8 @@
 // static version (no JS / reduced motion shows the final frame with the welcome).
 import { site } from '@/data/site';
 import { HeroMotion } from './HeroMotion';
+import { FlightCta } from './FlightCta';
+import { RollLabel } from './RollLabel';
 
 type HeroData = typeof site.hero;
 
@@ -29,11 +31,9 @@ export function Hero({ hero = site.hero, variant }: { hero?: HeroData; variant?:
           <h1 id="hero-title" className="hero__title" data-ink>{title}</h1>
           <p className="hero__lede" data-ink-block>{lede}</p>
           <div className="hero__actions" data-ink-block>
-            <a href="#contact" className="btn btn--solid" data-magnetic="0.2">
-              <span className="btn__label" data-text="Plan my journey"><span>Plan my journey</span></span>
-            </a>
+            <FlightCta href="#contact" label="Plan my journey" />
             <a href="#experiences" className="btn btn--glass">
-              <span className="btn__label" data-text="See experiences"><span>See experiences</span></span>
+              <RollLabel text="See experiences" />
             </a>
           </div>
         </div>

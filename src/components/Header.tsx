@@ -1,3 +1,4 @@
+import { FlightCta } from './FlightCta';
 import { site } from '@/data/site';
 
 // Linnea-style header: logo left, menu in a soft pill, primary action right.
@@ -17,9 +18,7 @@ export function Header() {
           ))}
         </ul>
       </nav>
-      <a href="#contact" className="btn btn--solid header__cta" data-magnetic="0.2">
-        <span className="btn__label" data-text="Plan a trip"><span>Plan a trip</span></span>
-      </a>
+      <FlightCta href="#contact" label="Plan a trip" className="header__cta" />
     </header>
   );
 }

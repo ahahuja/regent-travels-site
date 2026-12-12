@@ -100,9 +100,9 @@ export function HeroMotion({ frames }: { frames: { desktop: Set; mobile: Set } }
     tl.to(q('.hero__scrim'), { opacity: 1, duration: 0.12, ease: 'none' }, 0.26)
       .to(q('.hero__cue'), { autoAlpha: 0, duration: 0.04, ease: 'none' }, 0.01);
 
-    // Header logo: colour over the bright opening frames, white once the scrim is in, until the hero leaves.
+    // Header logo: white for as long as the header sits over the hero, colour once the hero has scrolled away.
     ScrollTrigger.create({
-      trigger: el, start: () => `top+=${(el.offsetHeight - innerHeight) * 0.27} top`, end: 'bottom top+=80',
+      trigger: el, start: 'top bottom', end: 'bottom top+=80',
       invalidateOnRefresh: true, toggleClass: { targets: document.documentElement, className: 'header-on-dark' },
     });
 
