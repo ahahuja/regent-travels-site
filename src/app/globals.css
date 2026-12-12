@@ -118,13 +118,46 @@ html:not(.motion) .hero__beat { display: none; }
 .hero__welcome .btn--solid { background: var(--cream-1); color: var(--navy); }
 .hero__welcome .btn--solid:hover { color: #fff; }
 
+/* ---------- Hero option v2 type system, after qinsaba.com (measured at 1440 wide) ----------
+   Display: Cormorant Garamond 400 (stand-in for their Mollie), tight leading, slight negative tracking.
+   Text/UI: Jost. Labels and nav 13px caps tracked 0.18em; eyebrows gold (#AD8958, close to the logo's gold).
+   Buttons: square (2px), caps, tracked, with an arrow. Ink stays navy. Scoped to the /v2 page only. */
+html:has(.hero--santorini) {
+  --f-display: var(--font-serif), 'Cormorant Garamond', Georgia, serif;
+  --f-body: var(--font-jost), 'Jost', system-ui, sans-serif;
+  --gold: #ad8958;
+}
+html:has(.hero--santorini) body { font-size: 1.125rem; line-height: 1.65; }
+html:has(.hero--santorini) .label { font-size: 0.8125rem; font-weight: 500; letter-spacing: 0.18em; }
+html:has(.hero--santorini) .header__nav a { font-family: var(--f-body); font-weight: 500; font-size: 0.8125rem; letter-spacing: 0.18em; text-transform: uppercase; padding: 0.7rem 1.05rem; }
+html:has(.hero--santorini) .header__nav ul { border-radius: 2px; }
+html:has(.hero--santorini) .link-roll::after { padding-top: 0.7rem; left: 1.05rem; }
+html:has(.hero--santorini) .btn { border-radius: 2px; min-height: 3.375rem; padding: 0 2rem; gap: 0.75rem;
+  font-family: var(--f-body); font-weight: 500; font-size: 0.8125rem; letter-spacing: 0.18em; text-transform: uppercase; }
+html:has(.hero--santorini) .btn::after { content: '\2192'; letter-spacing: 0; font-size: 1rem; transition: translate 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+html:has(.hero--santorini) .btn:hover::after, html:has(.hero--santorini) .btn:focus-visible::after { translate: 0.3rem 0; }
+html:has(.hero--santorini) .header__cta::after { content: none; }
+.hero--santorini .hero__beat .label { font-size: 0.975rem; letter-spacing: 0.3em; }
+.hero--santorini .hero__beat--0 .label { color: #8a6a3c; }
+.hero--santorini .hero__cue { white-space: nowrap; }
+@media (max-width: 760px) {
+  .hero--santorini .hero__beat .label { font-size: 0.8125rem; letter-spacing: 0.2em; }
+  /* Phones end over the white village, so the welcome gets a deeper navy floor to stay readable. */
+  .hero--santorini .hero__scrim { background: linear-gradient(0deg, rgb(0 37 69 / 0.82), rgb(0 37 69 / 0.55) 40%, transparent 70%); }
+}
+.hero--santorini .hero__line { font-family: var(--f-display); font-weight: 400; font-size: clamp(2.6rem, 0.9rem + 4.9vw, 5.55rem); line-height: 1; letter-spacing: -0.02em; max-width: 14ch; }
+.hero--santorini .hero__title { font-weight: 400; font-size: clamp(3.4rem, 0.9rem + 7.2vw, 7.3rem); line-height: 0.94; letter-spacing: -0.026em; max-width: none; text-indent: 0; }
+.hero--santorini .hero__title-line { display: block; }
+.hero--santorini .hero__title-line--0 { font-size: 0.7em; }
+.hero--santorini .hero__lede { font-size: clamp(1.1rem, 1rem + 0.4vw, 1.3125rem); font-weight: 400; line-height: 1.55; max-width: 36ch; }
+
 /* v2 (Santorini): the opening frame is busy at top left (bougainvillea), so on wide screens the first beat
    sits low over the white wall, a size smaller, on a soft cream glow that fades with it. Phones keep it over the sky. */
 @media (min-width: 761px) {
   .hero--santorini .hero__beat--0 { top: auto; bottom: 7vh; max-width: 36rem; isolation: isolate; }
-  .hero--santorini .hero__beat--0 .hero__line { font-size: clamp(2.4rem, 1rem + 3.4vw, 4.4rem); max-width: 12ch; }
+  .hero--santorini .hero__beat--0 .hero__line { font-size: clamp(2.6rem, 1rem + 3.9vw, 4.8rem); max-width: 12ch; }
   .hero--santorini .hero__beat--0::before { content: ''; position: absolute; inset: -40% -35% -45% -30%; z-index: -1;
-    background: radial-gradient(closest-side, rgb(251 248 243 / 0.88), rgb(251 248 243 / 0.55) 55%, transparent); }
+    background: radial-gradient(closest-side, rgb(251 248 243 / 0.94), rgb(251 248 243 / 0.75) 55%, transparent); }
 }
 .hero__cue { position: absolute; left: 50%; bottom: 4vh; translate: -50% 0; display: grid; justify-items: center; gap: 0.75rem; color: var(--navy); }
 .hero__cue i { width: 1px; height: 3rem; background: linear-gradient(var(--navy), transparent); }
