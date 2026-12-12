@@ -30,6 +30,25 @@ export const site = {
     title: 'Welcome to Regent Travels',
     lede: 'Your trusted partner for exclusive journeys. Tailor-made itineraries, luxury stays and experiences you will talk about for years.',
     frames: { desktop: { dir: '/hero/desktop', count: 157 }, mobile: { dir: '/hero/mobile', count: 79 } },
+    poster: { src: '/hero/poster.webp', alt: 'A palm-lined tropical beach with turquoise water, granite boulders and a green headland' },
+    cue: 'Scroll to descend',
+    variant: '',
+  },
+  // Hero option v2 (/v2): the same arrival on Arun's Santorini film. Through a whitewashed arch in Oia,
+  // down to the terrace, then out over the caldera to the blue domes.
+  // Frames: 0-7 s @10fps (lane, arch, steps), 7-11 s @4fps (slow terrace stretch), 11-20 s @8fps (village, domes).
+  heroV2: {
+    beats: [
+      { at: [0, 0.07], label: 'Regent Travels, since 2008', line: 'Every great journey begins with a doorway.' },
+      { at: [0.33, 0.47], label: 'Tailor-made', line: 'Planned around you, from the first idea to the last mile.' },
+      { at: [0.55, 0.7], label: '70+ countries', line: 'Some places stay with you long after you leave.' },
+    ],
+    title: 'Welcome to Regent Travels',
+    lede: 'Your trusted partner for exclusive journeys. Tailor-made itineraries, luxury stays and experiences you will talk about for years.',
+    frames: { desktop: { dir: '/hero-v2/desktop', count: 158 }, mobile: { dir: '/hero-v2/mobile', count: 79 } },
+    poster: { src: '/hero-v2/poster.webp', alt: 'The blue domes and white houses of Oia, Santorini, above the deep blue caldera' },
+    cue: 'Scroll to explore',
+    variant: 'santorini',
   },
 };
 

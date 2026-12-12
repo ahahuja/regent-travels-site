@@ -105,6 +105,8 @@ html:not(.motion) .hero__beat { display: none; }
 .hero__beat .label { margin-bottom: calc(var(--u) * 1.5); }
 .hero__line { font-family: var(--f-display); font-weight: 700; font-size: var(--t-xl); line-height: 0.95; letter-spacing: -0.035em; max-width: 13ch; }
 .hero__beat--0 { color: var(--navy); top: 22vh; bottom: auto; }
+/* v2 (Santorini): the opening line sits over bougainvillea, so lift it with a soft cream glow. */
+.hero--santorini .hero__beat--0 { text-shadow: 0 0 1.6rem rgb(251 248 243 / 0.95), 0 0 0.5rem rgb(251 248 243 / 0.9); }
 .hero__beat--0 .label { color: rgb(0 37 69 / 0.7); }
 .hero__beat--1, .hero__beat--2, .hero__welcome { color: #fff; }
 .hero__beat--1 .label, .hero__beat--2 .label { color: rgb(255 255 255 / 0.85); }
