@@ -49,26 +49,41 @@ body { font-family: var(--f-body); }
 
 /* ── Header ─────────────── */
 .header {
+  /* Bar after vita-travel.webflow.io: full-width frosted glass with hairlines; logo cell | links | CTA cell. */
+  --hdr-line: rgb(0 37 69 / 0.14);
   position: fixed; inset: 0 0 auto 0; z-index: var(--z-header);
-  display: flex; align-items: center; gap: calc(var(--u) * 2);
-  padding: calc(var(--u) * 1.5) var(--gutter);
+  display: flex; align-items: stretch; height: clamp(5rem, 3.6rem + 3.4vw, 7.5rem);
+  color: var(--navy); background: rgb(251 248 243 / 0.6);
+  backdrop-filter: blur(16px) saturate(1.15); -webkit-backdrop-filter: blur(16px) saturate(1.15);
+  border-bottom: 1px solid var(--hdr-line);
+  transition: background-color 0.5s ease, color 0.5s ease, border-color 0.5s ease;
 }
-.header__brand { margin-right: auto; display: grid; }
-.header__logo { grid-area: 1 / 1; height: clamp(3.75rem, 2.4rem + 3vw, 6.25rem); width: auto; transition: opacity 0.5s var(--ease-out, ease); }
+.header-on-dark .header { --hdr-line: rgb(255 255 255 / 0.22); color: #fff; background: transparent;
+  backdrop-filter: none; -webkit-backdrop-filter: none; }
+/* Over the hero the bar is clear (as on Vita); a soft navy fade behind it keeps the white logo and links legible on bright frames. */
+.header::before { content: ''; position: absolute; inset: 0 0 -60% 0; z-index: -1; pointer-events: none; opacity: 0;
+  background: linear-gradient(rgb(0 37 69 / 0.38), rgb(0 37 69 / 0.12) 60%, transparent); transition: opacity 0.5s ease; }
+.header-on-dark .header::before { opacity: 1; }
+.header__brand { display: grid; align-items: center; padding: 0 var(--gutter); border-right: 1px solid var(--hdr-line); transition: border-color 0.5s ease; }
+.header__logo { grid-area: 1 / 1; height: clamp(3.4rem, 2.2rem + 2.9vw, 5.9rem); width: auto; transition: opacity 0.5s ease; }
 .header__logo--white { opacity: 0; }
-/* While the header is over the hero film it shows the white logo (with a faint shadow for the bright frames); colour after. */
-.header__logo--white { filter: drop-shadow(0 1px 10px rgb(0 37 69 / 0.35)); }
+/* While the header is over the hero film it shows the white logo and white links; colour logo and navy after. */
 .header-on-dark .header__logo { opacity: 0; }
 .header-on-dark .header__logo--white { opacity: 1; }
-.header__nav ul { display: flex; gap: 0.25rem; list-style: none; padding: 0.35rem; margin: 0; border-radius: 999px;
-  background: rgb(251 248 243 / 0.82); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
-.header__nav a { display: block; padding: 0.55rem 1rem; font-family: var(--f-display); font-weight: 600; font-size: 0.95rem; color: var(--navy); }
+.header__nav { margin-left: auto; display: flex; align-items: center; padding: 0 calc(var(--u) * 2); }
+.header__nav ul { display: flex; gap: 0.25rem; list-style: none; padding: 0; margin: 0; }
+.header__nav a { display: block; padding: 0.55rem 0.75rem; font-family: var(--f-display); font-weight: 600; font-size: 0.9375rem; letter-spacing: -0.02em; color: inherit; transition: color 0.25s ease; }
+.header__nav a:hover, .header__nav a:focus-visible { color: var(--accent); }
+.header-on-dark .header__nav a:hover, .header-on-dark .header__nav a:focus-visible { color: #f1b71d; }
+.header__cta { align-self: center; }
+.header__cta-cell { display: flex; align-items: center; padding: 0 var(--gutter) 0 calc(var(--u) * 2.5); border-left: 1px solid var(--hdr-line); transition: border-color 0.5s ease; }
+@media (max-width: 900px) { .header__cta-cell { margin-left: auto; border-left: 0; } }
 @media (max-width: 900px) { .header__nav { display: none; } }
 
 /* Primary link treatment: label rolls up and is replaced, like a flap */
 .link-roll { position: relative; overflow: hidden; }
 .link-roll > span { display: block; transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
-.link-roll::after { content: attr(data-text); position: absolute; left: 1rem; top: 100%; padding-top: 0.55rem; transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+.link-roll::after { content: attr(data-text); position: absolute; left: 0.75rem; top: 100%; padding-top: 0.55rem; transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
 .link-roll:hover > span, .link-roll:focus-visible > span, .link-roll:hover::after, .link-roll:focus-visible::after { transform: translateY(-100%); }
 
 /* Buttons */

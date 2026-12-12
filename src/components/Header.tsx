@@ -1,7 +1,7 @@
 import { FlightCta } from './FlightCta';
 import { site } from '@/data/site';
 
-// Linnea-style header: logo left, menu in a soft pill, primary action right.
+// Header bar after vita-travel.webflow.io: frosted full-width bar, logo cell, text links, CTA cell.
 export function Header() {
   return (
     <header className="header">
@@ -18,7 +18,9 @@ export function Header() {
           ))}
         </ul>
       </nav>
-      <FlightCta href="#contact" label="Plan a trip" className="header__cta" />
+      <div className="header__cta-cell">
+        <FlightCta href="#contact" label="Plan a trip" className="header__cta" />
+      </div>
     </header>
   );
 }
