@@ -12,7 +12,7 @@ export function Hero() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className="hero__first" src={`${frames.desktop.dir}/f000.webp`} alt="" width={1600} height={900} data-critical fetchPriority="high" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="hero__poster" src="/hero/poster.webp" alt="A palm-lined tropical beach with turquoise water and a green headland" width={1600} height={900} />
+        <img className="hero__poster" src="/hero/poster.webp" alt="A palm-lined tropical beach with turquoise water, granite boulders and a green headland" width={1600} height={900} />
         <canvas className="hero__canvas" aria-hidden="true" />
         <div className="hero__scrim" aria-hidden="true" />
 
@@ -23,7 +23,7 @@ export function Hero() {
           </div>
         ))}
 
-        <div className="hero__welcome" data-beat="0.86,1.01">
+        <div className="hero__welcome" data-beat="0.84,1.01">
           <h1 id="hero-title" className="hero__title" data-ink>{title}</h1>
           <p className="hero__lede" data-ink-block>{lede}</p>
           <div className="hero__actions" data-ink-block>

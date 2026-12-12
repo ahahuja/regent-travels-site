@@ -23,13 +23,13 @@ export const site = {
   hero: {
     // Scroll beats over the flight (progress 0 to 1 of the pinned hero). Final beat holds the h1.
     beats: [
-      { at: [0, 0.16], label: 'Regent Travels, since 2008', line: 'Every great journey starts above the clouds.' },
-      { at: [0.34, 0.5], label: 'Tailor-made', line: 'Planned around you, from the first idea to the last mile.' },
-      { at: [0.58, 0.74], label: '70+ countries', line: 'Some places are worth coming down for.' },
+      { at: [0, 0.07], label: 'Regent Travels, since 2008', line: 'Every great journey starts above the clouds.' },
+      { at: [0.33, 0.47], label: 'Tailor-made', line: 'Planned around you, from the first idea to the last mile.' },
+      { at: [0.55, 0.7], label: '70+ countries', line: 'Some places are worth coming down for.' },
     ],
     title: 'Welcome to Regent Travels',
     lede: 'Your trusted partner for exclusive journeys. Tailor-made itineraries, luxury stays and experiences you will talk about for years.',
-    frames: { desktop: { dir: '/hero/desktop', count: 120 }, mobile: { dir: '/hero/mobile', count: 80 } },
+    frames: { desktop: { dir: '/hero/desktop', count: 157 }, mobile: { dir: '/hero/mobile', count: 79 } },
   },
 };
 

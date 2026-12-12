@@ -15,4 +15,4 @@
 - `public/hero/desktop` (1600x900, 120 frames) and `public/hero/mobile` (720x1280, 80 frames), WebP, drawn to a canvas by `HeroMotion.tsx`; scroll progress over a 600vh pinned section picks the frame.
 - Text beats are `[data-beat="start,end"]` windows on the same scroll timeline.
 - Reduced motion / no JS: final-frame poster with the welcome.
-- CURRENT FRAMES ARE A STAND-IN (generated clouds + Arun's two beach references). Replace with Arun's generated clip: extract with ffmpeg at 12 fps.
+- Frames come from Arun's Gemini clip (20 s, 720p), upscaled to 1080p with the Gemini mark removed (delogo); master in project files footage/regent-hero-1080p.mp4. Sampling: clouds 0-3 s at 4 fps, dive and cove 3-10 s at 12 fps, glide 10-20 s at 6 fps (tools: pick.py logic in commit message).
