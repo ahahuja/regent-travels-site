@@ -41,7 +41,6 @@ export const site = {
       { at: [0.5, 0.64], label: '70+ countries', line: 'Some views are worth every step.' },
     ],
     title: 'Welcome to Regent Travels',
-    titleLines: ['Welcome to', 'Regent Travels'],
     lede: 'Your trusted partner for exclusive journeys. Tailor-made itineraries, luxury stays and experiences you will talk about for years.',
     frames: { desktop: { dir: '/hero-santorini/desktop', count: 157 }, mobile: { dir: '/hero-santorini/mobile', count: 79 } },
     poster: { src: '/hero-santorini/poster.webp', alt: 'The blue-domed churches and white houses of Oia, Santorini, above the deep blue caldera' },
