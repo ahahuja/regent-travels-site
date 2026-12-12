@@ -53,9 +53,12 @@ body { font-family: var(--f-body); }
   display: flex; align-items: center; gap: calc(var(--u) * 2);
   padding: calc(var(--u) * 1.5) var(--gutter);
 }
-.header__brand { margin-right: auto; display: block; padding: 0.45rem 0.9rem; border-radius: var(--radius);
-  background: rgb(251 248 243 / 0.82); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
-.header__brand img { height: clamp(2.1rem, 1.6rem + 1vw, 2.75rem); width: auto; }
+.header__brand { margin-right: auto; display: grid; }
+.header__logo { grid-area: 1 / 1; height: clamp(3.1rem, 2.2rem + 2vw, 4.75rem); width: auto; transition: opacity 0.5s var(--ease-out, ease); }
+.header__logo--white { opacity: 0; }
+/* Over the darker middle and end of the hero film the header swaps to the white logo. */
+.header-on-dark .header__logo { opacity: 0; }
+.header-on-dark .header__logo--white { opacity: 1; }
 .header__nav ul { display: flex; gap: 0.25rem; list-style: none; padding: 0.35rem; margin: 0; border-radius: 999px;
   background: rgb(251 248 243 / 0.82); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 .header__nav a { display: block; padding: 0.55rem 1rem; font-family: var(--f-display); font-weight: 600; font-size: 0.95rem; color: var(--navy); }

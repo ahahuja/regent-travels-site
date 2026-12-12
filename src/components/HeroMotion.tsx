@@ -100,6 +100,12 @@ export function HeroMotion({ frames }: { frames: { desktop: Set; mobile: Set } }
     tl.to(q('.hero__scrim'), { opacity: 1, duration: 0.12, ease: 'none' }, 0.26)
       .to(q('.hero__cue'), { autoAlpha: 0, duration: 0.04, ease: 'none' }, 0.01);
 
+    // Header logo: colour over the bright opening frames, white once the scrim is in, until the hero leaves.
+    ScrollTrigger.create({
+      trigger: el, start: () => `top+=${(el.offsetHeight - innerHeight) * 0.27} top`, end: 'bottom top+=80',
+      invalidateOnRefresh: true, toggleClass: { targets: document.documentElement, className: 'header-on-dark' },
+    });
+
     // Opening beat inks in once the page is ready (it's on screen before any scroll).
     const first = q('.hero__beat--0')[0];
     if (first) gsap.from(first.querySelectorAll('.label, .word'), { ...INK_IN, duration: 1.5, stagger: 0.07, delay: 0.2 });
@@ -108,7 +114,7 @@ export function HeroMotion({ frames }: { frames: { desktop: Set; mobile: Set } }
     const idle = gsap.to(canvas, { scale: 1.025, duration: 6, ease: 'sine.inOut', yoyo: true, repeat: -1 });
     ScrollTrigger.create({ trigger: el, start: 'top top', end: 'bottom top', onToggle: (s) => (s.isActive ? idle.play() : idle.pause()) });
 
-    return () => { cancelled = true; ro.disconnect(); };
+    return () => { cancelled = true; document.documentElement.classList.remove('header-on-dark'); ro.disconnect(); };
   });
   return null;
 }

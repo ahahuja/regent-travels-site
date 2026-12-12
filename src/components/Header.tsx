@@ -6,7 +6,9 @@ export function Header() {
     <header className="header">
       <a href="#main" className="header__brand" aria-label={`${site.name}, home`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo.png" alt="" width={381} height={180} />
+        <img className="header__logo" src="/logo-colour.svg" alt="" width={381} height={180} />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="header__logo header__logo--white" src="/logo-white.svg" alt="" width={381} height={180} aria-hidden="true" />
       </a>
       <nav aria-label="Main" className="header__nav">
         <ul>
