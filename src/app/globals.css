@@ -7,7 +7,7 @@
   --cream-2: #f3eee6;   /* alternate band */
   --cream-3: #efe9df;
   --cream-4: #e6ded3;   /* lines, deep band */
-  --accent: #285889;    /* Arun: a lighter blue than the navy (the compass blue from the logo) */
+  --accent: #1a73e8;    /* Arun: vibrant, lighter blue than the navy; white text on it passes AA (4.5:1) */
 
   --c-bg: var(--cream-1);
   --c-fg: var(--navy);
