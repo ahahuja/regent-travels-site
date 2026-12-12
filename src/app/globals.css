@@ -7,7 +7,7 @@
   --cream-2: #f3eee6;   /* alternate band */
   --cream-3: #efe9df;
   --cream-4: #e6ded3;   /* lines, deep band */
-  --accent: #b8653f;    /* Linnea terracotta; pending Arun's choice vs logo gold */
+  --accent: #285889;    /* Arun: a lighter blue than the navy (the compass blue from the logo) */
 
   --c-bg: var(--cream-1);
   --c-fg: var(--navy);
@@ -73,8 +73,6 @@ body { font-family: var(--f-body); }
 .header__nav { margin-left: auto; display: flex; align-items: center; padding: 0 calc(var(--u) * 2); }
 .header__nav ul { display: flex; gap: 0.25rem; list-style: none; padding: 0; margin: 0; }
 .header__nav a { display: block; padding: 0.55rem 0.75rem; font-family: var(--f-display); font-weight: 600; font-size: 0.9375rem; letter-spacing: -0.02em; color: inherit; transition: color 0.25s ease; }
-.header__nav a:hover, .header__nav a:focus-visible { color: var(--accent); }
-.header-on-dark .header__nav a:hover, .header-on-dark .header__nav a:focus-visible { color: #f1b71d; }
 .header__cta { align-self: center; }
 .header__cta-cell { display: flex; align-items: center; padding: 0 var(--gutter) 0 calc(var(--u) * 2.5); border-left: 1px solid var(--hdr-line); transition: border-color 0.5s ease; }
 @media (max-width: 900px) { .header__cta-cell { margin-left: auto; border-left: 0; } }
@@ -104,7 +102,7 @@ body { font-family: var(--f-body); }
 .roll { display: inline-flex; white-space: nowrap; }
 .roll__c { display: inline-flex; flex-direction: column; height: 1.2em; line-height: 1.2; overflow: hidden; }
 .roll__c > span { transition: transform 0.45s cubic-bezier(0.165, 0.84, 0.44, 1) calc(var(--i) * 18ms); }
-:is(.btn, .cta):is(:hover, :focus-visible) .roll__c > span { transform: translateY(-100%); }
+:is(.btn, .cta, .nav-link):is(:hover, :focus-visible) .roll__c > span { transform: translateY(-100%); }
 
 /* Main CTA (FlightCta, after jeskojets.com): a frosted ring holding a label pill and a round plane badge.
    Hover: pill fills from below, letters roll, the plane flies out top-right as a second one glides in. */

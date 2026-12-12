@@ -1,4 +1,5 @@
 import { FlightCta } from './FlightCta';
+import { RollLabel } from './RollLabel';
 import { site } from '@/data/site';
 
 // Header bar after vita-travel.webflow.io: frosted full-width bar, logo cell, text links, CTA cell.
@@ -14,7 +15,7 @@ export function Header() {
       <nav aria-label="Main" className="header__nav">
         <ul>
           {site.nav.map((n) => (
-            <li key={n.href}><a href={n.href} className="link-roll" data-text={n.label}><span>{n.label}</span></a></li>
+            <li key={n.href}><a href={n.href} className="nav-link"><RollLabel text={n.label} /></a></li>
           ))}
         </ul>
       </nav>

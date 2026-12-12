@@ -35,7 +35,7 @@ p { text-wrap: pretty; }
 .skip-link {
   position: fixed; left: var(--gutter); top: var(--gutter); z-index: calc(var(--z-loader) + 1);
   padding: 0.6em 1em; background: var(--c-fg); color: var(--c-bg);
-  transform: translateY(-200%);
+  transform: translateY(calc(-100% - var(--gutter) - 1rem)); /* fully off screen whatever the gutter */
 }
 .skip-link:focus-visible { transform: none; }
 .sr-only {

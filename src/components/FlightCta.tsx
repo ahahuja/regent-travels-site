@@ -3,7 +3,7 @@
 // and a second plane glides in from bottom-left. Used only for the primary CTAs ("Plan a trip", "Plan my journey").
 import { RollLabel } from './RollLabel';
 
-type Props = { href: string; label: string; className?: string; magnetic?: number };
+type Props = { href: string; label: string; className?: string };
 
 const Plane = ({ cls }: { cls: string }) => (
   <svg className={`cta__plane ${cls}`} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -11,9 +11,9 @@ const Plane = ({ cls }: { cls: string }) => (
   </svg>
 );
 
-export function FlightCta({ href, label, className = '', magnetic = 0.2 }: Props) {
+export function FlightCta({ href, label, className = '' }: Props) {
   return (
-    <a href={href} className={`cta ${className}`} data-magnetic={magnetic} aria-label={label}>
+    <a href={href} className={`cta ${className}`} aria-label={label}>
       <span className="btn btn--solid cta__pill" aria-hidden="true"><RollLabel text={label} /></span>
       <span className="cta__icon" aria-hidden="true">
         <Plane cls="cta__plane--a" />
