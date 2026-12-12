@@ -115,6 +115,14 @@ html:not(.motion) .hero__beat { display: none; }
 .hero__welcome .btn--solid { background: var(--cream-1); color: var(--navy); }
 .hero__welcome .btn--solid:hover { color: #fff; }
 
+/* v2 (Santorini): the opening frame is busy at top left (bougainvillea), so on wide screens the first beat
+   sits low over the white wall, a size smaller, on a soft cream glow that fades with it. Phones keep it over the sky. */
+@media (min-width: 761px) {
+  .hero--santorini .hero__beat--0 { top: auto; bottom: 7vh; max-width: 36rem; isolation: isolate; }
+  .hero--santorini .hero__beat--0 .hero__line { font-size: clamp(2.4rem, 1rem + 3.4vw, 4.4rem); max-width: 12ch; }
+  .hero--santorini .hero__beat--0::before { content: ''; position: absolute; inset: -40% -35% -45% -30%; z-index: -1;
+    background: radial-gradient(closest-side, rgb(251 248 243 / 0.88), rgb(251 248 243 / 0.55) 55%, transparent); }
+}
 .hero__cue { position: absolute; left: 50%; bottom: 4vh; translate: -50% 0; display: grid; justify-items: center; gap: 0.75rem; color: var(--navy); }
 .hero__cue i { width: 1px; height: 3rem; background: linear-gradient(var(--navy), transparent); }
 html:not(.motion) .hero__cue { display: none; }

@@ -30,6 +30,21 @@ export const site = {
     title: 'Welcome to Regent Travels',
     lede: 'Your trusted partner for exclusive journeys. Tailor-made itineraries, luxury stays and experiences you will talk about for years.',
     frames: { desktop: { dir: '/hero/desktop', count: 157 }, mobile: { dir: '/hero/mobile', count: 79 } },
+    poster: { src: '/hero/poster.webp', alt: 'A palm-lined tropical beach with turquoise water, granite boulders and a green headland' },
+    cue: 'Scroll to descend',
+  },
+  // Hero option v2 (shown at /v2): a walk through an Oia archway, down the steps and out over the caldera.
+  heroSantorini: {
+    beats: [
+      { at: [0, 0.1], label: 'Regent Travels, since 2008', line: 'Every great journey begins with one open door.' },
+      { at: [0.28, 0.42], label: 'Tailor-made', line: 'Planned around you, from the first idea to the last mile.' },
+      { at: [0.5, 0.64], label: '70+ countries', line: 'Some views are worth every step.' },
+    ],
+    title: 'Welcome to Regent Travels',
+    lede: 'Your trusted partner for exclusive journeys. Tailor-made itineraries, luxury stays and experiences you will talk about for years.',
+    frames: { desktop: { dir: '/hero-santorini/desktop', count: 157 }, mobile: { dir: '/hero-santorini/mobile', count: 79 } },
+    poster: { src: '/hero-santorini/poster.webp', alt: 'The blue-domed churches and white houses of Oia, Santorini, above the deep blue caldera' },
+    cue: 'Scroll to step through',
   },
 };
 

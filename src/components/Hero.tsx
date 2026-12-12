@@ -4,15 +4,17 @@
 import { site } from '@/data/site';
 import { HeroMotion } from './HeroMotion';
 
-export function Hero() {
-  const { beats, title, lede, frames } = site.hero;
+type HeroData = typeof site.hero;
+
+export function Hero({ hero = site.hero, variant }: { hero?: HeroData; variant?: string }) {
+  const { beats, title, lede, frames, poster, cue } = hero;
   return (
-    <section className="hero" aria-labelledby="hero-title">
+    <section className={variant ? `hero hero--${variant}` : 'hero'} aria-labelledby="hero-title">
       <div className="hero__stage">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className="hero__first" src={`${frames.desktop.dir}/f000.webp`} alt="" width={1600} height={900} data-critical fetchPriority="high" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="hero__poster" src="/hero/poster.webp" alt="A palm-lined tropical beach with turquoise water, granite boulders and a green headland" width={1600} height={900} />
+        <img className="hero__poster" src={poster.src} alt={poster.alt} width={1600} height={900} />
         <canvas className="hero__canvas" aria-hidden="true" />
         <div className="hero__scrim" aria-hidden="true" />
 
@@ -36,7 +38,7 @@ export function Hero() {
           </div>
         </div>
 
-        <div className="hero__cue label" aria-hidden="true"><span>Scroll to descend</span><i /></div>
+        <div className="hero__cue label" aria-hidden="true"><span>{cue}</span><i /></div>
       </div>
       <HeroMotion frames={frames} />
     </section>
