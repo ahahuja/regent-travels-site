@@ -1,50 +1,44 @@
-// Section 1, "Window seat" (server component). Motion: HeroMotion.
+// Section 1: the arrival. A pinned, scroll-scrubbed flight from above the clouds down to the beach,
+// ending on the welcome. Frames are drawn to a canvas by HeroMotion; this server markup is the
+// static version (no JS / reduced motion shows the final frame with the welcome).
 import { site } from '@/data/site';
-import { Sky } from './Sky';
 import { HeroMotion } from './HeroMotion';
 
 export function Hero() {
+  const { beats, title, lede, frames } = site.hero;
   return (
     <section className="hero" aria-labelledby="hero-title">
       <div className="hero__stage">
-        <div className="hero__cabin" aria-hidden="true" />
-        <div className="hero__view" aria-hidden="true">
-          <div className="sky__inner"><Sky /></div>
-        </div>
-        <div className="hero__frame" aria-hidden="true">
-          <div className="hero__bezel">
-            <div className="hero__hole">
-              <div className="hero__shade"><span className="hero__grip" /></div>
-            </div>
-          </div>
-        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="hero__first" src={`${frames.desktop.dir}/f000.webp`} alt="" width={1600} height={900} data-critical fetchPriority="high" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="hero__poster" src="/hero/poster.webp" alt="A palm-lined tropical beach with turquoise water and a green headland" width={1600} height={900} />
+        <canvas className="hero__canvas" aria-hidden="true" />
+        <div className="hero__scrim" aria-hidden="true" />
 
-        <div className="hero__copy">
-          <p className="hero__kicker mono" data-hero-in>Regent Travels, Mumbai</p>
-          <h1 id="hero-title" className="hero__title" data-split="lines" data-intro data-delay="0.35">
-            Your trusted partner for <em>exclusive journeys</em>
-          </h1>
-          <p className="hero__lede" data-hero-in>{site.hero.lede}</p>
-          <div className="hero__actions" data-hero-in>
+        {beats.map((b, i) => (
+          <div key={i} className={`hero__beat hero__beat--${i}`} data-beat={b.at.join(',')} aria-hidden="true">
+            <p className="label">{b.label}</p>
+            <p className="hero__line" data-ink>{b.line}</p>
+          </div>
+        ))}
+
+        <div className="hero__welcome" data-beat="0.86,1.01">
+          <h1 id="hero-title" className="hero__title" data-ink>{title}</h1>
+          <p className="hero__lede" data-ink-block>{lede}</p>
+          <div className="hero__actions" data-ink-block>
             <a href="#contact" className="btn btn--solid" data-magnetic="0.2">
               <span className="btn__label" data-text="Plan my journey"><span>Plan my journey</span></span>
             </a>
-            <a href="#experiences" className="link-roll link-roll--line" data-text="See experiences"><span>See experiences</span></a>
+            <a href="#experiences" className="btn btn--glass">
+              <span className="btn__label" data-text="See experiences"><span>See experiences</span></span>
+            </a>
           </div>
         </div>
 
-        <dl className="hero__meta mono" data-hero-in>
-          {site.hero.meta.map((m) => (
-            <div key={m.k}><dt>{m.k}</dt><dd>{m.v}</dd></div>
-          ))}
-        </dl>
-
-        <div className="hero__after" aria-hidden="true">
-          <p className="mono" data-after>Cruising at 38,000 ft</p>
-          <p className="hero__after-title" data-after>The whole world is out there. <em>Pick your window.</em></p>
-        </div>
+        <div className="hero__cue label" aria-hidden="true"><span>Scroll to descend</span><i /></div>
       </div>
-      <HeroMotion />
+      <HeroMotion frames={frames} />
     </section>
   );
 }

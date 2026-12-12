@@ -21,14 +21,15 @@ export const site = {
     { label: 'Contact', href: '#contact' },
   ],
   hero: {
-    // Flight-strip meta: real facts only.
-    meta: [
-      { k: 'Seat', v: '1A' },
-      { k: 'Since', v: '2008' },
-      { k: 'Countries', v: '70+' },
-      { k: 'Rated', v: '4.9 on Google' },
+    // Scroll beats over the flight (progress 0 to 1 of the pinned hero). Final beat holds the h1.
+    beats: [
+      { at: [0, 0.16], label: 'Regent Travels, since 2008', line: 'Every great journey starts above the clouds.' },
+      { at: [0.34, 0.5], label: 'Tailor-made', line: 'Planned around you, from the first idea to the last mile.' },
+      { at: [0.58, 0.74], label: '70+ countries', line: 'Some places are worth coming down for.' },
     ],
-    lede: 'Tailor-made itineraries, luxury stays and experiences you will talk about for years. Tell us where you dream of going and we plan every mile of it.',
+    title: 'Welcome to Regent Travels',
+    lede: 'Your trusted partner for exclusive journeys. Tailor-made itineraries, luxury stays and experiences you will talk about for years.',
+    frames: { desktop: { dir: '/hero/desktop', count: 120 }, mobile: { dir: '/hero/mobile', count: 80 } },
   },
 };
 

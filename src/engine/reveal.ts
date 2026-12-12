@@ -23,19 +23,21 @@ function splitTween(el: HTMLElement, isIntro: boolean) {
   const s = { tween: undefined as gsap.core.Tween | undefined, done: false, requested: false };
   SplitText.create(el, {
     type: type === 'lines' ? 'lines' : `lines,${type}`,
-    mask: 'lines',
-    autoSplit: true,
+        autoSplit: true,
     linesClass: 'split-line',
     onSplit(self) {
       gsap.set(el, { visibility: 'visible' });
       if (s.done) return;
       const targets = type === 'lines' ? self.lines : type === 'words' ? self.words : self.chars;
+      // Site-wide text treatment: ink bleed (blurred, transparent, 90% scale → sharp), word by word.
       s.tween = gsap.from(targets, {
-        yPercent: 110,
-        rotate: type === 'chars' ? 0 : 2,
-        duration: durations[type],
-        stagger: staggers[type],
-        ease: ease.out,
+        filter: 'blur(20px)',
+        opacity: 0,
+        scale: 0.9,
+        duration: 1.5,
+        stagger: staggers[type] * 1.6,
+        ease: 'power2.out',
+        clearProps: 'filter',
         delay,
         paused: isIntro && !s.requested,
         onComplete: () => { s.done = true; },

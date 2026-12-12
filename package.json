@@ -9,9 +9,8 @@
     "lint": "eslint"
   },
   "dependencies": {
-    "@fontsource-variable/bodoni-moda": "^5.3.1",
-    "@fontsource-variable/instrument-sans": "^5.3.1",
-    "@fontsource/martian-mono": "^5.3.1",
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource-variable/inter-tight": "^5.3.1",
     "gsap": "^3.15.1",
     "lenis": "^1.3.30",
     "next": "16.5.1",

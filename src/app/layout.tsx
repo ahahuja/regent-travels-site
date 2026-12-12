@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Header } from '@/components/Header';
 import { Motion } from '@/components/Motion';
 import { site } from '@/data/site';
-import { display, mono, text } from './fonts';
+import { display, text } from './fonts';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   openGraph: { type: 'website', siteName: site.name },
   twitter: { card: 'summary_large_image' },
 };
-export const viewport: Viewport = { themeColor: '#0b1220' };
+export const viewport: Viewport = { themeColor: '#fbf8f3' };
 
 const flags = `document.documentElement.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('motion')`;
 
@@ -32,7 +32,7 @@ const jsonLd = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${text.variable} ${mono.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${display.variable} ${text.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: flags }} />
       </head>
@@ -41,8 +41,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div id="curtain" aria-hidden="true"><div className="curtain__panel" /></div>
         <div id="loader" role="status" aria-label="Loading">
           <div className="loader__inner">
-            <span className="loader__label" data-loader-out>Climbing to cruising altitude</span>
-            <span className="loader__count" data-loader-out><span data-loader-count>0</span> ft</span>
+            <span className="loader__label label" data-loader-out>Preparing your flight</span>
+            <span className="loader__count" data-loader-out><span data-loader-count>0</span>%</span>
           </div>
           <div className="loader__bar" data-loader-bar />
         </div>

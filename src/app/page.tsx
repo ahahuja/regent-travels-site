@@ -6,7 +6,7 @@ export default function Home() {
       <Hero />
       {/* Next sections are built one at a time, each approved before the next. */}
       <section id="experiences" className="next-placeholder" aria-label="Experiences (coming next)">
-        <p className="mono">Section 2: Experiences, coming next</p>
+        <p className="label">Section 2: Experiences, coming next</p>
       </section>
     </>
   );

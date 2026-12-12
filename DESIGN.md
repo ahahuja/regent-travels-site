@@ -1,29 +1,18 @@
 # Regent Travels: homepage redesign
 
-## Concept card
-- Idea: the homepage is one flight. You start in a window seat and end when the shade comes down on the Regent logo.
-- Metaphor: a long-haul cabin at dusk (window, shade, boarding pass, departures board, passport stamps).
-- Signature: hero window opens out to a full-screen sky on scroll; CTA reverses it (shade closes, window shrinks, logo revealed).
-- Emotion: the calm thrill of take-off at golden hour.
-- Motion verb: "glide and settle" (long expo eases, nothing bounces); labels roll like a departures flap.
-- Screenshot: the full-bleed dusk over a sea of clouds with the wingtip beacon.
+## Direction (Arun, 12 Dec 2026)
+- Light theme. Type, sizes and colour usage follow the Linnea template (jiro.build), with its near-black replaced by Regent navy #002545.
+- Text animation everywhere: ink bleed (blur 20px, opacity 0, scale 0.9 to sharp, 1.5s power2.out), word by word.
+- Hero: a scroll-scrubbed flight (after 21st.dev "arrival palace scroll"): above the clouds, down through them, over a cove, along the shore, ending on "Welcome to Regent Travels".
+- CTA (later): airplane window shade closes, window shrinks, logo revealed.
 
 ## System
-- Palette: night #0b1220 (ground), cloud #f1f2f4 (ink / light sections), aluminium #8d97aa (muted), sunset #f4a964 (accent), blush #e7a796, shade plastic #e6e3dd.
-- Type: Bodoni Moda (display, opsz), Instrument Sans (text/UI), Martian Mono (flight data). Self-hosted from @fontsource.
-- Shape: round (pills, windows) or square; nothing in between.
-- Idle: clouds drift at three depths, wing beacon blinks, stars twinkle; pointer leans the view.
+- Fonts: Archivo (display 700, menu 600), Inter Tight (text, labels: 11-12px caps tracked 0.16em). Self-hosted via @fontsource.
+- Colours: creams #FBF8F3 / #F3EEE6 / #EFE9DF / #E6DED3, navy #002545 (muted = 62% alpha), accent #B8653F (pending: terracotta vs logo gold).
+- Radius: 14px main buttons and panels; pill for the menu.
 
-## Sections (built one at a time, each approved)
-1. Hero, window seat ✅ built
-2. Experiences (pinned, liquid image transitions)
-3. Destinations departures board (split-flap)
-4. Featured trips as boarding passes
-5. Why Regent, passport stamps
-6. Reviews (4.9 from 150+ Google reviews)
-7. CTA: shade closes, window shrinks, logo revealed
-8. Footer
-
-## Notes
-- Engine boot waits for the page segment to hydrate (src/engine/next.tsx), or SplitText mutates server HTML first (React #418).
-- Header currently assumes a dark background; switch ink when light sections arrive.
+## Hero mechanics
+- `public/hero/desktop` (1600x900, 120 frames) and `public/hero/mobile` (720x1280, 80 frames), WebP, drawn to a canvas by `HeroMotion.tsx`; scroll progress over a 600vh pinned section picks the frame.
+- Text beats are `[data-beat="start,end"]` windows on the same scroll timeline.
+- Reduced motion / no JS: final-frame poster with the welcome.
+- CURRENT FRAMES ARE A STAND-IN (generated clouds + Arun's two beach references). Replace with Arun's generated clip: extract with ffmpeg at 12 fps.

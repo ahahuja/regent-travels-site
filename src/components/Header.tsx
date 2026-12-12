@@ -1,12 +1,12 @@
 import { site } from '@/data/site';
 
-// Placeholder wordmark until the real logo file is in /public. Corner layout keeps the hero clear.
+// Linnea-style header: logo left, menu in a soft pill, primary action right.
 export function Header() {
   return (
     <header className="header">
       <a href="#main" className="header__brand" aria-label={`${site.name}, home`}>
-        <span className="header__mark" aria-hidden="true">R</span>
-        <span className="header__word">Regent<em>Travels</em></span>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/logo.png" alt="" width={381} height={180} />
       </a>
       <nav aria-label="Main" className="header__nav">
         <ul>
@@ -15,8 +15,8 @@ export function Header() {
           ))}
         </ul>
       </nav>
-      <a href="#contact" className="btn btn--ghost header__cta" data-magnetic="0.25">
-        <span className="btn__label" data-text="Plan my journey"><span>Plan my journey</span></span>
+      <a href="#contact" className="btn btn--solid header__cta" data-magnetic="0.2">
+        <span className="btn__label" data-text="Plan a trip"><span>Plan a trip</span></span>
       </a>
     </header>
   );
