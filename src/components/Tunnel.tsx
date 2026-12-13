@@ -5,7 +5,7 @@
 import { site, tunnel } from '@/data/site';
 
 // Star with a partial fill (4.9 → the last star is 90% gold).
-const Star = ({ fill }: { fill: number }) => {
+export const Star = ({ fill }: { fill: number }) => {
   const id = `star-${Math.round(fill * 100)}`;
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -15,7 +15,7 @@ const Star = ({ fill }: { fill: number }) => {
   );
 };
 // Google wordmark in its four brand colours, for "reviews on Google".
-const GoogleMark = () => (
+export const GoogleMark = () => (
   <svg className="tunnel__google" viewBox="0 0 74 24" role="img" aria-label="Google">
     <text y="18" fontFamily="Arial, Helvetica, sans-serif" fontSize="20" fontWeight="500" letterSpacing="-0.5">
       <tspan fill="#4285F4">G</tspan><tspan fill="#EA4335">o</tspan><tspan fill="#FBBC05">o</tspan><tspan fill="#4285F4">g</tspan><tspan fill="#34A853">l</tspan><tspan fill="#EA4335">e</tspan>

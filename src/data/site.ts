@@ -155,3 +155,26 @@ export const climb = {
   ],
   explore: 'Explore the journey',
 };
+
+// Section 5: reviews as a passport (Arun, 13 Dec). Real Google reviews, quoted word for word from the review
+// widget on regenttravels.net (excerpts marked with an ellipsis); names shortened to first name and initial.
+// A stamp only names a place the reviewer actually mentions; reviews without one get Regent's own stamp.
+export const passport = {
+  label: 'Reviews',
+  title: 'Every trip leaves a *stamp*',
+  lead: 'What travellers wrote after coming home, in their own words, from our Google reviews.',
+  reviews: [
+    { name: 'Harshada T.', stamp: 'Maldives', note: '20th anniversary', ink: 'accent',
+      quote: 'From a self drive in Croatia to Japan to our latest exclusive trip to Maldives as Jimit explained it was truly a slice of heaven. With his immense experience exceptional services Jimit and his team made our 20th anniversary most special day.' },
+    { name: 'Fatema K.', stamp: 'Bali', note: '20th anniversary', ink: 'green',
+      quote: 'This is our first trip where we didnt really have to worry about details as it was tsken care of by Mr Jimit. And we loved all the special touches. The welcome bouquet and chocolate at the airport, the way the rooms were decorated for us…' },
+    { name: 'Tanya M.', stamp: 'Greece', note: 'Trip to Greece', ink: 'blue',
+      quote: 'The entire itinerary was thoughtfully curated, ensuring a perfect balance of sightseeing, relaxation, and local experiences… Greece was a dream, and your planning made it even more special.' },
+    { name: 'Anisha M.', stamp: 'Sri Lanka', note: 'Birthday trip', ink: 'plum',
+      quote: 'Hi the suggestion for SriLanka as per our needs, we truly were satisfied and had immensely beautiful time in the properties that you guys suggested.' },
+    { name: 'Nikunj M.', stamp: 'Phuket', note: 'Family trip', ink: 'ink',
+      quote: 'Regent Travels did an excellent job in planning and executing our Phuket, Thailand family trip. We would surely recommend them for such wonderful experiences!!' },
+    { name: 'Manvinder J.', stamp: 'Regent', note: 'Tailor-made', ink: 'accent',
+      quote: 'Very professional team Always kept me in the loop And tailored my requirements Organisation was second to none' },
+  ],
+};

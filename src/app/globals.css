@@ -553,11 +553,11 @@ body:has(.askbar) .hero__cue { bottom: calc(2vh + 5.5rem); }
   --t-lead: clamp(0.92rem, 0.86rem + 0.18vw, 1rem);     /* Voyara side lead: 14.4px */
 }
 body { counter-reset: sec; }
-:root:not([data-type='regent']) :is(.tunnel__title, .xp__title, .dep__title) { font-size: var(--t-section); line-height: 1.02; }
+:root:not([data-type='regent']) :is(.tunnel__title, .xp__title, .dep__title, .pp__title) { font-size: var(--t-section); line-height: 1.02; }
 :root:not([data-type='regent']) .hero--santorini .hero__beat--0 .hero__line { font-size: clamp(2.2rem, 0.8rem + 2.9vw, 3.6rem); }
 :root:not([data-type='regent']) .hero__title { font-size: clamp(3rem, 0.6rem + 8vw, 7.75rem); }
 /* Italic accents: serif italic in orange (not on the white title over the film). */
-:root:not([data-type='regent']) :is(.tunnel__title, .xp__title, .dep__title, .hero__line) .it { color: var(--accent); }
+:root:not([data-type='regent']) :is(.tunnel__title, .xp__title, .dep__title, .pp__title, .hero__line) .it { color: var(--accent); }
 :root:not([data-type='regent']) .tunnel__title .is-muted.it { color: var(--accent); }
 /* Label chips: "● 01 — Signature experiences". */
 :root:not([data-type='regent']) :is(.xp__head, .dep__intro) > .label {
@@ -787,3 +787,86 @@ body { counter-reset: sec; }
 }
 /* Mobile menu links at the same size as the hero's "Every great journey…" (Arun, 13 Dec). */
 .mmenu__link { font-size: var(--t-xl); }
+
+/* ── Section 5: reviews as a passport (Arun, 13 Dec) ─────────────── */
+.pp { --paper: #f4efe5; --paper-2: #ece5d8; --pp-ink: #2a2421;
+  --st-accent: #d9502a; --st-green: #2f7a58; --st-blue: #2d5c9e; --st-plum: #7a3f78; --st-ink: #2a2421;
+  position: relative; background: var(--cream-1); color: var(--navy); }
+.pp__stage { position: relative; padding: clamp(4rem, 3rem + 4vw, 7rem) var(--gutter); display: grid; gap: 2.5rem; }
+.pp__intro { display: grid; gap: 1.4rem; justify-items: start; align-content: center; }
+.pp__head { margin: 0; }
+.pp__title { font-family: var(--f-display); font-weight: 400; margin: 0; line-height: 1.02; }
+.pp__lead { font-size: var(--t-lead, 1rem); line-height: 1.6; color: rgb(var(--ink-rgb) / 0.7); max-width: 34ch; }
+.pp__count, .pp__book { display: none; }
+/* Static list: stamped cards. */
+.pp__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); gap: 1.25rem; }
+.pp__card { position: relative; padding: 1.6rem 1.6rem 1.4rem; border-radius: 10px; color: var(--pp-ink);
+  background: radial-gradient(circle at 30% 20%, rgb(255 255 255 / 0.5), transparent 60%), repeating-linear-gradient(115deg, transparent 0 9px, rgb(42 36 33 / 0.025) 9px 10px), var(--paper);
+  box-shadow: 0 1px 0 rgb(0 0 0 / 0.04), 0 20px 40px -28px rgb(26 21 19 / 0.45); }
+.pp__fig { margin: 0; display: grid; gap: 1rem; padding-right: 5.5rem; }
+.pp__quote { margin: 0; font: italic 400 clamp(1.05rem, 0.9rem + 0.45vw, 1.35rem)/1.4 var(--f-display); letter-spacing: -0.005em; }
+.pp__who { display: flex; flex-wrap: wrap; gap: 0.3rem 0.75rem; align-items: baseline; font-size: 0.8125rem; color: rgb(42 36 33 / 0.65); }
+.pp__who b { font-weight: 600; color: var(--pp-ink); }
+.pp__card .stamp { position: absolute; right: 0.9rem; top: 0.9rem; width: 5.6rem; }
+
+/* Stamps */
+.stamp { display: block; color: var(--st-ink); rotate: var(--rot); mix-blend-mode: multiply; opacity: 0.88;
+  filter: url(#pp-rough); }
+.stamp--accent { color: var(--st-accent); } .stamp--green { color: var(--st-green); } .stamp--blue { color: var(--st-blue); }
+.stamp--plum { color: var(--st-plum); } .stamp--ink { color: var(--st-ink); }
+.stamp text { fill: currentColor; font-family: var(--f-body); }
+.stamp__arc { font-size: 13px; font-weight: 700; letter-spacing: 0.12em; }
+.stamp__place { font-family: var(--f-display) !important; font-size: 26px; font-weight: 600; letter-spacing: 0.04em; }
+.stamp--round .stamp__place { font-size: 22px; }
+.stamp__small { font-size: 11px; font-weight: 700; letter-spacing: 0.16em; }
+
+/* Live (desktop): rating left, open passport right; pages turn as you scroll. */
+.pp.is-live .pp__pin { height: 520vh; }
+.pp.is-live .pp__stage { position: sticky; top: 0; height: 100svh; overflow: clip;
+  padding: calc(clamp(5rem, 3.6rem + 3.4vw, 7.5rem) + 1rem) var(--gutter) calc(5.5rem + env(safe-area-inset-bottom, 0px));
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); align-items: center; column-gap: clamp(1.5rem, 1rem + 2vw, 3.5rem); }
+.pp.is-live .pp__count { display: inline-block; font: 500 0.75rem/1 var(--f-body); letter-spacing: 0.14em; color: rgb(var(--ink-rgb) / 0.55); }
+.pp.is-live .pp__count b { color: var(--accent); font-weight: 600; }
+.pp.is-live .pp__list { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* kept for screen readers */
+.pp.is-live .pp__book { --pw: min(23vw, calc((100svh - 17rem) * 0.704), 22rem); --ph: calc(var(--pw) / 0.704);
+  display: block; position: relative; justify-self: center; width: calc(var(--pw) * 2); height: var(--ph); perspective: 2200px; }
+.pp__cover { position: absolute; inset: -0.7rem -0.8rem; border-radius: 14px; background: linear-gradient(135deg, #3a2f2a, #221b18);
+  box-shadow: 0 40px 80px -40px rgb(26 21 19 / 0.7), inset 0 0 0 1px rgb(255 255 255 / 0.06); }
+.pp__base, .pp__leaf { position: absolute; top: 0; width: var(--pw); height: var(--ph); }
+.pp__base--l { left: 0; } .pp__base--r, .pp__leaf { left: var(--pw); }
+.pp__leaf { transform-origin: 0 50%; transform-style: preserve-3d; will-change: transform; }
+.pp__face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.pp__face--back { transform: rotateY(180deg); }
+/* Paper: guilloche lines, a soft spine shadow on the inner edge, shading while a leaf turns. */
+.pp__page { position: absolute; inset: 0; display: grid; grid-template-rows: auto 1fr auto auto; gap: 0.9rem; padding: clamp(1rem, 0.6rem + 1vw, 1.6rem); color: var(--pp-ink); overflow: hidden;
+  background: repeating-radial-gradient(circle at 120% 50%, transparent 0 7px, rgb(42 36 33 / 0.035) 7px 8px),
+    repeating-radial-gradient(circle at -20% 50%, transparent 0 9px, rgb(224 85 43 / 0.03) 9px 10px), var(--paper); }
+.pp__base--l .pp__page, .pp__face--back .pp__page { border-radius: 8px 0 0 8px; box-shadow: inset -26px 0 30px -24px rgb(26 21 19 / 0.35); }
+.pp__base--r .pp__page, .pp__face--front .pp__page { border-radius: 0 8px 8px 0; box-shadow: inset 26px 0 30px -24px rgb(26 21 19 / 0.35); }
+.pp__leaf .pp__page::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: rgb(26 21 19 / 0.22); opacity: calc(var(--shade, 0) * 0.9); }
+.pp__run { display: flex; justify-content: space-between; font: 500 0.6rem/1 var(--f-body); letter-spacing: 0.18em; text-transform: uppercase; color: rgb(42 36 33 / 0.5); }
+.pp__page .pp__quote { align-self: center; font-size: clamp(0.95rem, 0.6rem + 0.75vw, 1.3rem); }
+.pp__page .pp__who { flex-direction: column; gap: 0.2rem; }
+.pp__mrz { font: 500 clamp(0.5rem, 0.35rem + 0.35vw, 0.68rem)/1.45 ui-monospace, 'SFMono-Regular', Menlo, monospace; letter-spacing: 0.12em; color: rgb(42 36 33 / 0.42); word-break: break-all; }
+.pp__page--stamp { grid-template-rows: auto 1fr; place-items: center; }
+.pp__ghost { position: absolute; left: 50%; top: 54%; translate: -50% -50%; font: italic 400 clamp(2.5rem, 1rem + 3vw, 4.4rem)/1 var(--f-display); color: rgb(42 36 33 / 0.05); white-space: nowrap; }
+.pp__page--stamp .stamp { grid-row: 2; width: 72%; opacity: 0; scale: 1.6; }
+.pp__leaf.is-stamped .stamp { animation: stamp-in 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.25) forwards; }
+@keyframes stamp-in { 0% { opacity: 0; scale: 1.6; filter: blur(3px) url(#pp-rough); } 55% { opacity: 0.95; scale: 0.94; filter: url(#pp-rough); } 100% { opacity: 0.88; scale: 1; filter: url(#pp-rough); } }
+.pp__page--end { place-items: center; grid-template-rows: auto 1fr; }
+.pp__endnote { font: italic 400 1.1rem/1.3 var(--f-display); color: rgb(42 36 33 / 0.45); text-align: center; padding: 0 1rem; }
+
+/* Phones: one card at a time, flipping up like a notepad; the stamp lands on each. */
+@media (max-width: 900px) {
+  .pp.is-live .pp__stage { grid-template-columns: 1fr; grid-template-rows: auto 1fr; align-items: start; row-gap: 1.2rem; padding-top: calc(5rem + 1rem); }
+  .pp.is-live .pp__intro { gap: 0.8rem; }
+  .pp.is-live .pp__lead { display: none; }
+  .pp.is-live .pp__book { display: none; }
+  .pp.is-live .pp__list { position: relative; width: auto; height: 100%; overflow: visible; clip-path: none; display: block; perspective: 1400px; }
+  .pp.is-live .pp__card { position: absolute; inset: 0 0 auto 0; transform-origin: 50% 0; backface-visibility: hidden; will-change: transform, opacity; }
+  .pp.is-live .pp__card .stamp { opacity: 0; scale: 1.6; }
+  .pp.is-live .pp__card.is-stamped .stamp { animation: stamp-in 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.25) forwards; }
+}
+@media (prefers-reduced-motion: reduce) { .stamp { animation: none !important; opacity: 0.88 !important; scale: 1 !important; } }
+.motion .pp .pp__head { grid-column: auto; grid-row: auto; margin: 0; }
+.pp__run { justify-self: stretch; width: 100%; }
