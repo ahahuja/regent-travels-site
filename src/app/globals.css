@@ -585,7 +585,7 @@ body { counter-reset: sec; }
   font-family: var(--f-display); font-weight: 400; font-style: normal;
   font-size: clamp(2.6rem, 0.9rem + 5.6vw, 6.25rem); line-height: 1.1; letter-spacing: -0.02em; color: var(--navy);
   font-variation-settings: 'SOFT' 0, 'WONK' 0; }
-.mq__part { display: inline-flex; gap: 0.25em; }
+.mq__part { display: inline-flex; gap: 0.22em; }
 .mq__item .it { font-family: var(--f-display); font-style: italic; font-weight: 400; letter-spacing: -0.02em; color: inherit; }
 .mq__star { width: 0.36em; height: 0.36em; flex: none; color: var(--accent); }
 @keyframes mq { to { transform: translateX(-100%); } }
@@ -595,3 +595,4 @@ body { counter-reset: sec; }
 /* Hero beats over the film: italic accents stay white (Arun, 13 Dec). */
 :root:not([data-type='regent']) :is(.hero__beat--1, .hero__beat--2) .hero__line .it { color: inherit; }
 :root:not([data-type='regent']) .tunnel__title .mq__item .it { color: inherit; }
+:root:not([data-type='regent']) .tunnel__title .mq__item .mq__hl { color: var(--accent); }
