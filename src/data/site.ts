@@ -52,6 +52,7 @@ export const site = {
 // Photos and names are Regent's own experience cards from regenttravels.net.
 export const tunnel = {
   title: 'Where Luxury Meets Meaningful Experiences',
+  titleLines: ['Where Luxury Meets', 'Meaningful Experiences'],
   body: 'Travel is no longer about where you go, but how deeply you experience it. From serene escapes to culturally rich encounters, every journey is crafted to indulge your senses and enrich your soul.',
   cta: { label: 'Know more', href: '#experiences' },
   cards: [

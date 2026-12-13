@@ -6,7 +6,7 @@ import { RollLabel } from './RollLabel';
 import { TunnelMotion } from './TunnelMotion';
 
 export function Tunnel() {
-  const { title, body, cta, cards } = tunnel;
+  const { title, titleLines, body, cta, cards } = tunnel;
   // Two passes through the list so the tunnel stays full; the second pass is decorative.
   const flights = [...cards.map((c) => ({ ...c, dup: false })), ...cards.map((c) => ({ ...c, dup: true }))];
   return (
@@ -25,11 +25,12 @@ export function Tunnel() {
           ))}
         </ul>
         <div className="tunnel__copy">
-          <h2 id="tunnel-title" className="tunnel__title">{title}</h2>
+          <h2 id="tunnel-title" className="tunnel__title" aria-label={title}>
+            {titleLines.map((l) => <span key={l} aria-hidden="true">{l}</span>)}
+          </h2>
           <p className="tunnel__body">{body}</p>
           <a href={cta.href} className="btn btn--line tunnel__cta"><RollLabel text={cta.label} /></a>
         </div>
-        <p className="tunnel__cue label" aria-hidden="true">Keep scrolling</p>
       </div>
       <TunnelMotion />
     </section>
