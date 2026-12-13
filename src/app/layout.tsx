@@ -12,6 +12,9 @@ export const metadata: Metadata = {
   alternates: { canonical: './' },
   openGraph: { type: 'website', siteName: site.name },
   twitter: { card: 'summary_large_image' },
+  // Draft redesign on regenttravels.vercel.app: keep it out of search so it doesn't compete with regenttravels.net.
+  // Remove at launch (Arun, 13 Dec).
+  robots: { index: false, follow: false },
 };
 export const viewport: Viewport = { themeColor: '#f2f7fc' };
 
