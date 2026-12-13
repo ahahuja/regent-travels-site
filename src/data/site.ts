@@ -178,3 +178,20 @@ export const passport = {
       quote: 'Very professional team Always kept me in the loop And tailored my requirements Organisation was second to none' },
   ],
 };
+
+// Section 6: how it works, as boarding passes (Arun, 13 Dec). Regent's own three steps from its homepage
+// ("Make Memories With 3 Simple Steps: BOOK, PAY, FLY"); the lines are from its FAQ answers, lightly trimmed.
+export const steps = {
+  label: 'How it works',
+  title: 'Make memories in *three simple steps*',
+  lead: 'Booking is simple. We handle all the details to ensure a smooth journey.',
+  passes: [
+    { word: 'Book', from: 'Your idea', to: 'Your itinerary', field: 'Tailor-made',
+      text: 'Choose your destination and select a tailored package. We create personalised itineraries based on your preferences.' },
+    { word: 'Pay', from: 'Quote', to: 'Confirmed', field: 'All details handled',
+      text: 'Make your payment. We handle all the details to ensure a smooth journey.' },
+    { word: 'Fly', from: 'BOM', to: 'Anywhere', field: '24/7 support',
+      text: 'Our team is available 24/7 to ensure your trip is stress-free, and any assistance you need is just a call away.' },
+  ],
+  cta: { label: 'Plan a trip', href: '#contact' },
+};
