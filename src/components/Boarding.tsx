@@ -5,6 +5,7 @@ import { steps } from '@/data/site';
 import { rich, plain } from './rich';
 import { FlightCta } from './FlightCta';
 import { BoardingMotion } from './BoardingMotion';
+import { BoardingArt } from './BoardingArt';
 
 const PlaneGlyph = () => (
   <svg className="bp__plane" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -21,6 +22,7 @@ export function Boarding() {
     <section id="how-it-works" className="bp-sec" aria-labelledby="bp-title">
       <div className="bp-sec__pin">
         <div className="bp-sec__stage">
+          <BoardingArt />
           <div className="bp-sec__intro">
             <div className="xp__head bp-sec__head">
               <p className="label">{label}</p>

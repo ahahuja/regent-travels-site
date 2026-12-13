@@ -988,3 +988,32 @@ body { counter-reset: sec; }
 @media (max-width: 760px) {
   :root:not([data-bp='side']) .bp-sec.is-live .bp-sec__cta--below { display: inline-flex; }
 }
+
+/* How it works, pass 2 (Arun, 13 Dec): chip centred, headline and lead on one line (headline wraps on phones),
+   line drawings in the side spaces, more air between headline, passes and CTA on phones. */
+:root:not([data-bp='side']) .bp-sec__head { justify-items: center; }
+@media (min-width: 761px) {
+  :root:not([data-bp='side']) .bp-sec__line { display: inline; }
+  :root:not([data-bp='side']) .bp-sec__lead { max-width: none; }
+}
+@media (min-width: 1000px) { :root:not([data-bp='side']) .bp-sec__lead { white-space: nowrap; } }
+.bp-art { display: none; }
+@media (min-width: 1180px) {
+  :root:not([data-bp='side']) .bp-art { display: block; position: absolute; top: 50%; translate: 0 -38%; width: clamp(9rem, 2rem + 10vw, 15rem); height: auto; color: rgb(var(--ink-rgb) / 0.4); pointer-events: none; }
+  .bp-art--l { left: calc(var(--gutter) + 2vw); }
+  .bp-art--r { right: calc(var(--gutter) + 2vw); }
+}
+.bp-art__float { animation: bp-float 6s ease-in-out infinite alternate; }
+.bp-art__float--slow { animation-duration: 8s; }
+@keyframes bp-float { to { translate: 0 -10px; } }
+@media (prefers-reduced-motion: reduce) { .bp-art__float { animation: none; } }
+@media (max-width: 760px) {
+  :root:not([data-bp='side']) .bp-sec.is-live .bp-sec__stage { row-gap: 2rem; }
+}
+:root:not([data-bp='side']) .bp-sec__head > .label { justify-self: center; }
+/* The passes underneath peek out below the top pass; keep the CTA clear of them. */
+@media (min-width: 761px) { :root:not([data-bp="side"]) .bp-sec__cta--below { margin-top: 1.8rem; }
+  :root:not([data-bp="side"]) .bp-sec.is-live .bp-sec__stage { padding-top: calc(5rem + 1.2rem); } }
+/* Short laptop screens: shrink the pass stack so it clears the lead and the CTA. shortcut: stepped by height, swap for a fitted scale if more sizes misbehave. */
+@media (min-width: 761px) and (max-height: 820px) { :root:not([data-bp='side']) .bp-sec.is-live .bp-stack { scale: 0.86; } }
+@media (min-width: 761px) and (max-height: 700px) { :root:not([data-bp='side']) .bp-sec.is-live .bp-stack { scale: 0.66; } }
