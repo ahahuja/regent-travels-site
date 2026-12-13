@@ -49,11 +49,40 @@ export function Header() {
     return () => removeEventListener('scroll', onScroll);
   }, []);
 
+  // Each part of the bar (logo, links, CTA) reads what sits behind it and switches to white on dark ground
+  // (photos, the WebGL panel, the departures board, the dark menu) and to ink on light ground (Arun, 13 Dec).
+  useEffect(() => {
+    const DARK = '.hero__stage, .xp__media, .dep__board, [data-tone="dark"]';
+    let raf = 0;
+    const tone = () => {
+      raf = 0;
+      const el = bar.current; if (!el) return;
+      const parts = el.querySelectorAll<HTMLElement>('[data-zone]');
+      const hb = el.getBoundingClientRect();
+      const y = Math.max(2, hb.top + hb.height / 2);
+      parts.forEach((part) => {
+        const r = part.getBoundingClientRect(); if (!r.width) return;
+        let dark = 0;
+        const xs = [0.2, 0.5, 0.8].map((f) => r.left + r.width * f);
+        xs.forEach((x) => {
+          const hit = document.elementsFromPoint(x, y).find((n) => !el.contains(n) && !n.closest('.askbar'));
+          if (hit?.closest(DARK)) dark++;
+        });
+        part.classList.toggle('on-dark', dark >= 2);
+      });
+    };
+    const ask = () => { if (!raf) raf = requestAnimationFrame(tone); };
+    ask();
+    addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask);
+    const t = setInterval(ask, 400); // pinned/animated sections can move under a still page
+    return () => { removeEventListener('scroll', ask); removeEventListener('resize', ask); clearInterval(t); cancelAnimationFrame(raf); };
+  }, []);
+
   const close = () => { setMenu(false); setDrop(null); };
 
   return (
     <header className="header" ref={bar}>
-      <a href="#main" className="header__brand" aria-label={`${site.name}, home`} onClick={close}>
+      <a href="#main" className="header__brand" data-zone aria-label={`${site.name}, home`} onClick={close}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className="header__logo" src="/logo-colour.svg" alt="" width={381} height={180} />
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -62,7 +91,7 @@ export function Header() {
       <nav aria-label="Main" className="header__nav">
         <ul>
           {site.nav.map((n) => n.items ? (
-            <li key={n.label} className={`nav-item has-drop${drop === n.label ? ' is-open' : ''}`}
+            <li key={n.label} data-zone className={`nav-item has-drop${drop === n.label ? ' is-open' : ''}`}
               onMouseEnter={() => setDrop(n.label)} onMouseLeave={() => setDrop(null)}>
               <button type="button" className="nav-link" aria-expanded={drop === n.label} aria-controls={`drop-${n.label}`}
                 onClick={() => setDrop((d) => (d === n.label ? null : n.label))}>
@@ -73,11 +102,11 @@ export function Header() {
               </div>
             </li>
           ) : (
-            <li key={n.label} className="nav-item"><a href={n.href} className="nav-link"><RollLabel text={n.label} /></a></li>
+            <li key={n.label} data-zone className="nav-item"><a href={n.href} className="nav-link"><RollLabel text={n.label} /></a></li>
           ))}
         </ul>
       </nav>
-      <div className="header__cta-cell">
+      <div className="header__cta-cell" data-zone>
         <FlightCta href="#contact" label="Plan a trip" className="header__cta" />
         <button type="button" className="burger" aria-label={menu ? 'Close menu' : 'Open menu'} aria-expanded={menu} aria-controls="mobile-menu" onClick={() => setMenu((m) => !m)}>
           <i /><i />
