@@ -26,7 +26,14 @@ import { RollLabel } from './RollLabel';
 import { plain, segments } from './rich';
 import { TunnelMotion } from './TunnelMotion';
 
-export function Tunnel({ data = tunnel }: { data?: typeof tunnel }) {
+// Four-point star used between marquee repeats (after Voyara's "Kyoto ✦ Kyoto" band).
+const Spark = () => (
+  <svg className="mq__star" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <path fill="currentColor" d="M12 0c.7 6.4 5.6 11.3 12 12-6.4.7-11.3 5.6-12 12-.7-6.4-5.6-11.3-12-12C6.4 11.3 11.3 6.4 12 0z" />
+  </svg>
+);
+
+export function Tunnel({ data = tunnel, marquee = false }: { data?: typeof tunnel; marquee?: boolean }) {
   const { title, titleLines, titleMuted, body, cta, stats, cards } = data;
   const { rating } = site;
   // Two passes through the list so the tunnel stays full; the second pass is decorative.
@@ -48,7 +55,19 @@ export function Tunnel({ data = tunnel }: { data?: typeof tunnel }) {
             ))}
           </ul>
           <div className="tunnel__copy">
-            <h2 id="tunnel-title" className="tunnel__title" aria-label={plain(title)}>
+            {marquee ? (
+              // Homepage (Arun, 13 Dec): the headline runs as a full-bleed marquee in Archivo, after Voyara.
+              <h2 id="tunnel-title" className="tunnel__title tunnel__title--mq" aria-label={plain(title)}>
+                <span className="mq" aria-hidden="true">
+                  {[0, 1].map((k) => (
+                    <span key={k} className="mq__track">
+                      {[0, 1].map((i) => <span key={i} className="mq__item">{plain(title)}<Spark /></span>)}
+                    </span>
+                  ))}
+                </span>
+              </h2>
+            ) : (
+              <h2 id="tunnel-title" className="tunnel__title" aria-label={plain(title)}>
               {titleLines.map((l) => (
                 <span key={l} className="tunnel__line" aria-hidden="true">
                   {segments(l).flatMap((seg, j) => seg.t.split(' ').filter(Boolean).map((w, i) => (
@@ -57,6 +76,7 @@ export function Tunnel({ data = tunnel }: { data?: typeof tunnel }) {
                 </span>
               ))}
             </h2>
+            )}
             <div className="tunnel__about">
               <div className="tunnel__aside">
                 <div className="tunnel__rating">

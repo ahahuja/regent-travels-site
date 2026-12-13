@@ -24,7 +24,7 @@ export default function Home() {
     <>
       <style>{css}</style>
       <Hero hero={heroSantoriniV3} variant="santorini" />
-      <Tunnel data={tunnelV3} />
+      <Tunnel data={tunnelV3} marquee />
       <Experiences data={experiencesV3} />
       <Departures />
       <AskBar />

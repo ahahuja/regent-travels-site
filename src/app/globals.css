@@ -573,3 +573,18 @@ body { counter-reset: sec; }
 /* Leads: smaller, muted. */
 :root:not([data-type='regent']) .dep__lead { font-size: var(--t-lead); line-height: 1.6; color: rgb(var(--ink-rgb) / 0.7); max-width: 38ch; }
 :root:not([data-type='regent']) .tunnel__lead { font-size: var(--t-statement); }
+
+/* ---- About headline as a marquee (Arun, 13 Dec; after Voyara's city band) -------------------------------------
+   Full-bleed Archivo 500 band, tight tracking, orange four-point stars between repeats. Two identical tracks loop
+   by -100% each. Reduced motion: the band stands still. */
+.tunnel__title--mq { width: 100vw; margin-inline: calc(50% - 50vw); overflow: hidden; text-align: left; }
+.mq { display: flex; width: max-content; }
+.mq__track { display: flex; flex: none; animation: mq 46s linear infinite; }
+.mq__item { display: inline-flex; align-items: center; gap: 0.32em; padding-right: 0.32em; white-space: nowrap;
+  font-family: var(--font-display), 'Arial Narrow', sans-serif; font-weight: 500; font-style: normal;
+  font-size: clamp(3.4rem, 1rem + 9.4vw, 10rem); line-height: 1.05; letter-spacing: -0.04em; color: var(--navy);
+  font-variation-settings: normal; }
+.mq__star { width: 0.36em; height: 0.36em; flex: none; color: var(--accent); }
+@keyframes mq { to { transform: translateX(-100%); } }
+@media (prefers-reduced-motion: reduce) { .mq__track { animation: none; } }
+:root:not([data-type='regent']) .tunnel__title--mq { font-size: inherit; }
