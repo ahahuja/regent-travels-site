@@ -856,16 +856,27 @@ body { counter-reset: sec; }
 .pp__page--end { place-items: center; grid-template-rows: auto 1fr; }
 .pp__endnote { font: italic 400 1.1rem/1.3 var(--f-display); color: rgb(42 36 33 / 0.45); text-align: center; padding: 0 1rem; }
 
-/* Phones: one card at a time, flipping up like a notepad; the stamp lands on each. */
+/* Phones: the same passport, opened top-to-bottom; each page turns up over a horizontal spine (Arun, 13 Dec). */
 @media (max-width: 900px) {
-  .pp.is-live .pp__stage { grid-template-columns: 1fr; grid-template-rows: auto 1fr; align-items: start; row-gap: 1.2rem; padding-top: calc(5rem + 1rem); }
-  .pp.is-live .pp__intro { gap: 0.8rem; }
+  .pp.is-live .pp__stage { grid-template-columns: 1fr; grid-template-rows: auto 1fr; align-items: center; row-gap: 1rem; padding-top: calc(5rem + 1rem); }
+  .pp.is-live .pp__intro { gap: 0.6rem; }
   .pp.is-live .pp__lead { display: none; }
-  .pp.is-live .pp__book { display: none; }
-  .pp.is-live .pp__list { position: relative; width: auto; height: 100%; overflow: visible; clip-path: none; display: block; perspective: 1400px; }
-  .pp.is-live .pp__card { position: absolute; inset: 0 0 auto 0; transform-origin: 50% 0; backface-visibility: hidden; will-change: transform, opacity; }
-  .pp.is-live .pp__card .stamp { opacity: 0; scale: 1.6; }
-  .pp.is-live .pp__card.is-stamped .stamp { animation: stamp-in 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.25) forwards; }
+  .pp.is-live .pp__rating { display: flex; align-items: center; gap: 0.75rem; }
+  .pp.is-live .pp__rating .tunnel__score { font-size: 1.5rem; }
+  .pp.is-live .pp__book { --pw: min(calc(100vw - 2 * var(--gutter) - 1.6rem), 26rem); --ph: min(calc((100svh - 21.5rem) / 2), calc(var(--pw) * 0.8));
+    width: var(--pw); height: calc(var(--ph) * 2); perspective: 1600px; }
+  .pp.is-live :is(.pp__base, .pp__leaf) { left: 0; width: var(--pw); height: var(--ph); }
+  .pp.is-live .pp__base--l { top: 0; }
+  .pp.is-live :is(.pp__base--r, .pp__leaf) { top: var(--ph); }
+  .pp.is-live .pp__leaf { transform-origin: 50% 0; }
+  .pp.is-live .pp__face--back { transform: rotateX(180deg); }
+  .pp.is-live :is(.pp__base--l, .pp__face--back) .pp__page { border-radius: 8px 8px 0 0; box-shadow: inset 0 -22px 26px -22px rgb(26 21 19 / 0.35); }
+  .pp.is-live :is(.pp__base--r, .pp__face--front) .pp__page { border-radius: 0 0 8px 8px; box-shadow: inset 0 22px 26px -22px rgb(26 21 19 / 0.35); }
+  .pp.is-live .pp__page { padding: 0.85rem 1rem; gap: 0.5rem; grid-template-rows: auto 1fr auto; }
+  .pp.is-live .pp__page .pp__quote { font-size: clamp(0.85rem, 0.6rem + 1.1vw, 1rem); line-height: 1.38; }
+  .pp.is-live .pp__page .pp__who { flex-direction: row; gap: 0.6rem; font-size: 0.75rem; }
+  .pp.is-live .pp__mrz { display: none; }
+  .pp.is-live .pp__page--stamp .stamp { width: auto; height: 78%; }
 }
 @media (prefers-reduced-motion: reduce) { .stamp { animation: none !important; opacity: 0.88 !important; scale: 1 !important; } }
 .motion .pp .pp__head { grid-column: auto; grid-row: auto; margin: 0; }

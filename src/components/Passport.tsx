@@ -25,7 +25,7 @@ export function Stamp({ r, i, scope }: { r: Review; i: number; scope: string }) 
           <circle cx="100" cy="100" r="52" fill="none" stroke="currentColor" strokeWidth="1.6" />
           <path id={id} d="M 100 100 m -66 0 a 66 66 0 1 1 132 0 a 66 66 0 1 1 -132 0" fill="none" />
           <text className="stamp__arc"><textPath href={`#${id}`} startOffset="0" textLength="405">REGENT TRAVELS ★ MUMBAI ★ {r.note.toUpperCase()} ★</textPath></text>
-          <text className="stamp__place" x="100" y="108" textAnchor="middle">{r.stamp.toUpperCase()}</text>
+          <text className="stamp__place" x="100" y="108" textAnchor="middle" {...(r.stamp.length > 7 ? { textLength: 92, lengthAdjust: 'spacingAndGlyphs' } : {})}>{r.stamp.toUpperCase()}</text>
         </>
       ) : (
         <>

@@ -20,6 +20,7 @@ export function PassportMotion() {
     const ease = gsap.parseEase('power2.inOut');
     const clamp = gsap.utils.clamp(0, 1);
     let active = -1;
+    const tall = matchMedia('(max-width: 900px)'); // phones: the passport opens top-to-bottom, pages turn up over a horizontal spine
 
     const render = (p: number, stampOk = true) => {
       const raw = p * (N - 1);
@@ -38,7 +39,7 @@ export function PassportMotion() {
       }
       leaves.forEach((lf, j) => {
         const f = j === N - 1 ? 0 : clamp(x - j);
-        lf.style.transform = `rotateY(${-180 * f}deg)`;
+        lf.style.transform = tall.matches ? `rotateX(${180 * f}deg)` : `rotateY(${-180 * f}deg)`;
         lf.style.zIndex = String(f > 0 && f < 1 ? 3 * N : f >= 0.5 ? N + j : 2 * N - j);
         lf.style.setProperty('--shade', String(Math.sin(f * Math.PI)));
       });
