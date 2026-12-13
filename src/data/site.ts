@@ -15,7 +15,7 @@ export const site = {
   },
   rating: { score: 4.9, count: '150+', source: 'Google' },
   // Nav per Arun's screenshot (13 Dec). Dropdown items: experiences are Regent's real eight;
-  // destinations are placeholder regions until Arun sends the real list.
+  // destinations are the regions from the live site (countries per region still to add).
   nav: [
     { label: 'Experiences', href: '#experiences', items: [
       { label: 'Edge of Space', href: '#experiences' }, { label: 'Antarctica', href: '#experiences' },
@@ -24,9 +24,9 @@ export const site = {
       { label: 'Inca Trail', href: '#experiences' }, { label: 'Northern Lights', href: '#experiences' },
     ] },
     { label: 'Destinations', href: '#destinations', items: [
-      { label: 'Europe', href: '#destinations' }, { label: 'Asia', href: '#destinations' },
-      { label: 'Africa', href: '#destinations' }, { label: 'The Americas', href: '#destinations' },
-      { label: 'Middle East', href: '#destinations' }, { label: 'Polar regions', href: '#destinations' },
+      { label: 'Asia', href: '#destinations' }, { label: 'Europe', href: '#destinations' },
+      { label: 'North America', href: '#destinations' }, { label: 'South America', href: '#destinations' },
+      { label: 'Africa', href: '#destinations' }, { label: 'Australia', href: '#destinations' },
     ] },
     { label: 'About us', href: '#about' },
     { label: 'Blog', href: '#blog' },
