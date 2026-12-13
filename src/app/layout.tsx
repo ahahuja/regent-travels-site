@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   openGraph: { type: 'website', siteName: site.name },
   twitter: { card: 'summary_large_image' },
 };
-export const viewport: Viewport = { themeColor: '#fbf8f3' };
+export const viewport: Viewport = { themeColor: '#f2f7fc' };
 
 const flags = `document.documentElement.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('motion')`;
 

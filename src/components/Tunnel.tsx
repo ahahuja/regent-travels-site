@@ -2,12 +2,32 @@
 // Regent's destination cards out of the depth of a ringed tunnel, past the copy and off screen. The copy lands
 // in the Linnea "about" layout (big caps headline, hairline, label column + lead) and stays; the metrics row
 // sit inside the same landing block. Server markup is the static version (no JS / reduced motion).
-import { tunnel } from '@/data/site';
+import { site, tunnel } from '@/data/site';
+
+// Star with a partial fill (4.9 → the last star is 90% gold).
+const Star = ({ fill }: { fill: number }) => {
+  const id = `star-${Math.round(fill * 100)}`;
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <defs><linearGradient id={id}><stop offset={fill} stopColor="#F5A623" /><stop offset={fill} stopColor="#D9DEE5" /></linearGradient></defs>
+      <path fill={`url(#${id})`} d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" />
+    </svg>
+  );
+};
+// Google wordmark in its four brand colours, for "reviews on Google".
+const GoogleMark = () => (
+  <svg className="tunnel__google" viewBox="0 0 74 24" role="img" aria-label="Google">
+    <text y="18" fontFamily="Arial, Helvetica, sans-serif" fontSize="20" fontWeight="500" letterSpacing="-0.5">
+      <tspan fill="#4285F4">G</tspan><tspan fill="#EA4335">o</tspan><tspan fill="#FBBC05">o</tspan><tspan fill="#4285F4">g</tspan><tspan fill="#34A853">l</tspan><tspan fill="#EA4335">e</tspan>
+    </text>
+  </svg>
+);
 import { RollLabel } from './RollLabel';
 import { TunnelMotion } from './TunnelMotion';
 
 export function Tunnel() {
-  const { title, titleLines, titleMuted, label, intro, body, cta, stats, cards } = tunnel;
+  const { title, titleLines, titleMuted, body, cta, stats, cards } = tunnel;
+  const { rating } = site;
   // Two passes through the list so the tunnel stays full; the second pass is decorative.
   const flights = [...cards.map((c) => ({ ...c, dup: false })), ...cards.map((c) => ({ ...c, dup: true }))];
   return (
@@ -36,8 +56,15 @@ export function Tunnel() {
             </h2>
             <div className="tunnel__about">
               <div className="tunnel__aside">
-                <p className="label">{label}</p>
-                <p className="tunnel__intro">{intro}</p>
+                <div className="tunnel__rating">
+                  <p className="tunnel__score">
+                    <span>{rating.score}</span>
+                    <span className="tunnel__stars" role="img" aria-label={`${rating.score} out of 5 stars`}>
+                      {[0, 1, 2, 3, 4].map((i) => <Star key={i} fill={Math.max(0, Math.min(1, rating.score - i))} />)}
+                    </span>
+                  </p>
+                  <p className="tunnel__reviews">{rating.count} reviews on <GoogleMark /></p>
+                </div>
                 <a href={cta.href} className="btn btn--line tunnel__cta"><RollLabel text={cta.label} /></a>
               </div>
               <p className="tunnel__lead">
