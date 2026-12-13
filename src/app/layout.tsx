@@ -16,9 +16,9 @@ export const metadata: Metadata = {
   // Remove at launch (Arun, 13 Dec).
   robots: { index: false, follow: false },
 };
-export const viewport: Viewport = { themeColor: '#f2f7fc' };
+export const viewport: Viewport = { themeColor: '#f7f4ef' };
 
-const flags = `document.documentElement.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('motion')`;
+const flags = `document.documentElement.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('motion');try{var p=new URLSearchParams(location.search).get('palette');if(p)document.documentElement.dataset.palette=p}catch(e){}`;
 
 const jsonLd = {
   '@context': 'https://schema.org',
