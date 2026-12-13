@@ -234,3 +234,13 @@ export const dawn = {
     xpPin('antarctica', 'Antarctica', [-62, -64.5]),
   ],
 };
+
+// Accommodation partners, as on regenttravels.net's homepage (logos from its "Our Accommodation Partners" grid).
+export const partners = {
+  title: 'Our *accommodation partners*',
+  logos: [
+    ['four-seasons', 'Four Seasons'], ['mandarin-oriental', 'Mandarin Oriental'], ['oetker-collection', 'Oetker Collection'],
+    ['aman', 'Aman'], ['raffles', 'Raffles'], ['dorchester-collection', 'Dorchester Collection'], ['belmond', 'Belmond'],
+    ['six-senses', 'Six Senses'], ['shangri-la', 'Shangri-La'], ['st-regis', 'St. Regis'], ['rosewood', 'Rosewood'], ['sujan', 'Suján'],
+  ].map(([slug, name]) => ({ src: `/partners/${slug}.webp`, name })),
+};

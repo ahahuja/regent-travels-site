@@ -47,9 +47,9 @@ export function DawnMotion() {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const top = intro.offsetTop + intro.offsetHeight + 16, bottom = m.H - (m.phone ? 96 : 88);
       const avail = Math.max(120, bottom - top), ratio = (TOP - BOT) / 360;
-      m.w = m.phone ? m.W * 2.6 : Math.min(m.W - 48, avail / ratio);
+      m.w = m.phone ? m.W * 2.6 : m.W; // full bleed; phones get a wider map that pans
       m.h = m.w * ratio;
-      m.y0 = m.phone ? bottom - m.h : top + (avail - m.h) / 2;
+      m.y0 = m.phone ? bottom - m.h : top + Math.max(0, (avail - m.h) / 2);
       m.x0 = (m.W - m.w) / 2;
     };
     const show = (i: number) => {

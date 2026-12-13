@@ -9,6 +9,7 @@ import { Experiences } from '@/components/Experiences';
 import { Hero } from '@/components/Hero';
 import { Passport } from '@/components/Passport';
 import { Dawn } from '@/components/Dawn';
+import { Partners } from '@/components/Partners';
 import { AskBar } from '@/components/AskBar';
 import { Tunnel } from '@/components/Tunnel';
 import { experiencesV3, heroSantoriniV3, tunnelV3 } from '@/data/site';
@@ -37,6 +38,7 @@ export default function Home() {
       <Experiences data={experiencesV3} id="experiences-index" />
       <Departures />
       <Passport />
+      <Partners />
       <Dawn />
       <Boarding />
       <DestMarquee />
