@@ -23,10 +23,11 @@ const GoogleMark = () => (
   </svg>
 );
 import { RollLabel } from './RollLabel';
+import { plain, segments } from './rich';
 import { TunnelMotion } from './TunnelMotion';
 
-export function Tunnel() {
-  const { title, titleLines, titleMuted, body, cta, stats, cards } = tunnel;
+export function Tunnel({ data = tunnel }: { data?: typeof tunnel }) {
+  const { title, titleLines, titleMuted, body, cta, stats, cards } = data;
   const { rating } = site;
   // Two passes through the list so the tunnel stays full; the second pass is decorative.
   const flights = [...cards.map((c) => ({ ...c, dup: false })), ...cards.map((c) => ({ ...c, dup: true }))];
@@ -47,10 +48,12 @@ export function Tunnel() {
             ))}
           </ul>
           <div className="tunnel__copy">
-            <h2 id="tunnel-title" className="tunnel__title" aria-label={title}>
+            <h2 id="tunnel-title" className="tunnel__title" aria-label={plain(title)}>
               {titleLines.map((l) => (
                 <span key={l} className="tunnel__line" aria-hidden="true">
-                  {l.split(' ').map((w, i) => <span key={i} className={w === titleMuted ? 'is-muted' : undefined}>{w} </span>)}
+                  {segments(l).flatMap((seg, j) => seg.t.split(' ').filter(Boolean).map((w, i) => (
+                    <span key={`${j}-${i}`} className={[w === titleMuted && 'is-muted', seg.it && 'it'].filter(Boolean).join(' ') || undefined}>{w} </span>
+                  )))}
                 </span>
               ))}
             </h2>

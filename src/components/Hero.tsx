@@ -5,6 +5,7 @@ import { site } from '@/data/site';
 import { HeroMotion } from './HeroMotion';
 import { FlightCta } from './FlightCta';
 import { RollLabel } from './RollLabel';
+import { rich } from './rich';
 
 type HeroData = typeof site.hero;
 
@@ -23,12 +24,12 @@ export function Hero({ hero = site.hero, variant }: { hero?: HeroData; variant?:
         {beats.map((b, i) => (
           <div key={i} className={`hero__beat hero__beat--${i}`} data-beat={b.at.join(',')} aria-hidden="true">
             <p className="label">{b.label}</p>
-            <p className="hero__line" data-ink>{b.line}</p>
+            <p className="hero__line" data-ink>{rich(b.line)}</p>
           </div>
         ))}
 
         <div className="hero__welcome" data-beat="0.84,1.01">
-          <h1 id="hero-title" className="hero__title" data-ink>{title}</h1>
+          <h1 id="hero-title" className="hero__title" data-ink>{rich(title)}</h1>
           <p className="hero__lede" data-ink-block>{lede}</p>
           <div className="hero__actions" data-ink-block>
             <FlightCta href="#contact" label="Plan my journey" />

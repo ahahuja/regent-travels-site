@@ -102,4 +102,16 @@ export const askBar = {
   ],
 };
 
+// /v3 (Arun, 13 Dec): same page, headlines in Fraunces 400 with *italic* accents.
+export const heroSantoriniV3 = {
+  ...site.heroSantorini,
+  beats: [
+    { at: [0, 0.1], label: 'Regent Travels, since 2008', line: 'Every great journey begins with one *open door.*' },
+    { at: [0.28, 0.42], label: 'Tailor-made', line: 'Planned around you, from the first idea to the *last mile.*' },
+    { at: [0.5, 0.64], label: '70+ countries', line: 'Some views are worth *every step.*' },
+  ],
+  title: 'Welcome to *Regent Travels*',
+};
+export const tunnelV3 = { ...tunnel, titleLines: ['Where Luxury Meets', '*Meaningful Experiences*'] };
+
 export type Site = typeof site;
