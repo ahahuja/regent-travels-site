@@ -3,7 +3,7 @@
 // altimeter counts the height, each photo rises in from below while the last one drops away, and the sky behind
 // deepens from the cream ground to night. Static version (no JS or reduced motion): the same eight stops as a list.
 import { climb } from '@/data/site';
-import { rich, plain } from './rich';
+import { plain } from './rich';
 import { RollLabel } from './RollLabel';
 import { ClimbMotion } from './ClimbMotion';
 import { rulerY } from './climbScale';
@@ -34,7 +34,8 @@ export function Climb() {
 
           <div className="xp__head alt__head">
             <p className="label">{label}</p>
-            <h2 id="alt-title" className="xp__title alt__title" aria-label={plain(title)}><span aria-hidden="true">{rich(title)}</span></h2>
+            {/* Visible title removed (Arun, 13 Dec); kept for screen readers so the section stays labelled. */}
+            <h2 id="alt-title" className="sr-only">{plain(title)}</h2>
           </div>
 
           <p className="alt__meter" aria-hidden="true">

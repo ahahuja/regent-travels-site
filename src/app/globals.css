@@ -766,3 +766,6 @@ body { counter-reset: sec; }
   .alt__num { font-size: clamp(3rem, 2rem + 6vw, 4.5rem); }
 }
 @media (prefers-reduced-motion: reduce) { .alt__stars circle, .alt__aurora { animation: none; } }
+/* Climb: no visible title; each trip's text sits vertically centred in the stage, the altimeter stays bottom-left (Arun, 13 Dec). */
+.alt.is-live .alt__text { grid-row: 1 / -1; grid-column: 1; align-self: center; }
+@media (max-width: 900px) { .alt.is-live .alt__text { grid-area: text; align-self: start; } }
