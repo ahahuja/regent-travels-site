@@ -88,7 +88,6 @@ export const askBar = {
     'Walk the Inca Trail to Machu Picchu',
     'An Antarctica expedition next winter',
   ],
-  action: '#contact', // the brief is kept in sessionStorage('regent:brief') for the enquiry step
 };
 
 export type Site = typeof site;

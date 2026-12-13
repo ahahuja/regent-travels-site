@@ -59,12 +59,8 @@ export function AskBar() {
     return () => tl.kill();
   });
 
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const brief = value.trim() || ghost.current?.textContent || '';
-    try { sessionStorage.setItem('regent:brief', brief); } catch {}
-    location.hash = askBar.action;
-  };
+  // Demo placeholder (Arun, 13 Dec): sending does nothing yet.
+  const submit = (e: React.FormEvent) => { e.preventDefault(); };
 
   const talk = () => {
     if (listening) { rec.current?.stop(); return; }
