@@ -19,8 +19,8 @@ export function initScroll() {
     if (!lenis) addEventListener('scroll', nativeTick, { passive: true });
     return;
   }
-  // Smoothness set high (Arun): a lower lerp glides further behind the wheel for a heavier, silkier feel.
-  lenis = new Lenis({ lerp: 0.06, smoothWheel: true, wheelMultiplier: 0.95, touchMultiplier: 1.2, anchors: true });
+  // lerp 0.1 (Arun, 13 Dec): smooth but responsive; 0.06 felt laggy behind the wheel.
+  lenis = new Lenis({ lerp: 0.1, smoothWheel: true, wheelMultiplier: 0.95, touchMultiplier: 1.2, anchors: true });
   lenis.on('scroll', (l: Lenis) => {
     state.y = l.scroll;
     state.velocity = l.velocity;
