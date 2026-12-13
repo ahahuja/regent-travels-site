@@ -1072,3 +1072,25 @@ body { counter-reset: sec; }
 .dmq__track a:is(:hover, :focus-visible) { color: var(--accent); }
 .dmq:hover .mq__track { animation-play-state: paused; }
 .dmq__sun { width: 0.6em; height: 0.6em; flex: none; color: var(--accent); }
+
+/* Footer (Arun, 13 Dec): ink ground, link columns, giant wordmark rising out of the bottom edge. */
+.ft { position: relative; background: var(--navy); color: var(--cream-1); overflow: hidden; padding: clamp(4rem, 3rem + 3vw, 6.5rem) var(--gutter) 0; }
+.ft a { color: inherit; text-decoration: none; transition: color 0.3s ease; }
+.ft a:is(:hover, :focus-visible) { color: var(--accent); }
+.ft__top { display: grid; grid-template-columns: 1.6fr repeat(4, 1fr); gap: 2.5rem clamp(1.5rem, 1rem + 2vw, 3.5rem); }
+.ft__tag { font: 400 clamp(1.4rem, 1rem + 1vw, 2rem)/1.15 var(--f-display); letter-spacing: -0.01em; margin: 0 0 1.4rem; max-width: 18ch; }
+.ft__rating { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; margin: 0; font-size: 0.9rem; color: rgb(var(--ground-rgb) / 0.75); }
+.ft__rating .tunnel__google { height: 1em; width: auto; translate: 0 0.12em; }
+.ft__stars { display: inline-flex; gap: 2px; }
+.ft__stars svg { width: 1rem; height: 1rem; }
+.ft__h { font: 600 0.75rem/1 var(--f-body); letter-spacing: 0.18em; text-transform: uppercase; color: rgb(var(--ground-rgb) / 0.5); margin: 0 0 1.1rem; }
+.ft__col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; font-size: 0.95rem; }
+.ft__social { display: flex; gap: 1.2rem; margin-top: 0.6rem; }
+.ft__base { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: clamp(3rem, 2rem + 3vw, 5rem); padding-top: 1.2rem;
+  border-top: 1px solid rgb(var(--ground-rgb) / 0.15); font-size: 0.85rem; color: rgb(var(--ground-rgb) / 0.6); }
+.ft__base p { margin: 0; }
+.ft__mark { display: flex; justify-content: center; overflow: hidden; margin: clamp(1rem, 0.5rem + 2vw, 2.5rem) calc(var(--gutter) * -1) 0; padding: 0;
+  font: 400 17.4vw/0.8 var(--f-display); letter-spacing: -0.03em; white-space: nowrap; color: var(--cream-1); }
+.ft__mark span { display: inline-block; padding-bottom: 0.06em; }
+@media (max-width: 1000px) { .ft__top { grid-template-columns: repeat(2, 1fr); } .ft__intro { grid-column: 1 / -1; } }
+@media (max-width: 520px) { .ft__top { grid-template-columns: 1fr 1fr; gap: 2rem 1.2rem; } }

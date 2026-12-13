@@ -3,6 +3,7 @@ import { Departures } from '@/components/Departures';
 import { Boarding } from '@/components/Boarding';
 import { Closing } from '@/components/Closing';
 import { DestMarquee } from '@/components/DestMarquee';
+import { Footer } from '@/components/Footer';
 import { Climb } from '@/components/Climb';
 import { Experiences } from '@/components/Experiences';
 import { Hero } from '@/components/Hero';
@@ -16,7 +17,7 @@ import { experiencesV3, heroSantoriniV3, tunnelV3 } from '@/data/site';
 const fraunces = Fraunces({ subsets: ['latin'], style: ['normal', 'italic'], axes: ['opsz', 'SOFT', 'WONK'], display: 'swap' });
 
 
-const sel = ':is(.hero__line,.hero__title,.tunnel__title,.tunnel__num,.tunnel__score,.mmenu__link,.loader__count,.xp__title,.xp__name,.alt__num,.dep__title,.dep__name,.pp__title,.bp-sec__title,.bp__word,.bp__stubnum,.ws__title)';
+const sel = ':is(.hero__line,.hero__title,.tunnel__title,.tunnel__num,.tunnel__score,.mmenu__link,.loader__count,.xp__title,.xp__name,.alt__num,.dep__title,.dep__name,.pp__title,.bp-sec__title,.bp__word,.bp__stubnum,.ws__title,.ft__mark)';
 const css = `:root{--f-display:${fraunces.style.fontFamily}, Georgia, serif}
 ${sel}{font-weight:400 !important;letter-spacing:-0.012em !important;font-variation-settings:'SOFT' 0,'WONK' 0;font-optical-sizing:auto}
 .hero__title,.hero__line{line-height:1.02 !important}
@@ -38,6 +39,7 @@ export default function Home() {
       <Boarding />
       <DestMarquee />
       <Closing />
+      <Footer />
       <AskBar />
     </>
   );
