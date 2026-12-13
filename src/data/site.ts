@@ -103,19 +103,19 @@ export const askBar = {
 };
 
 // Section 3: Experiences. A pinned index of Regent's eight signature experiences; scrolling pours one photo
-// into the next. Blurbs are draft copy for Arun to confirm.
+// into the next. Lines are from Regent's own experience pages.
 export const experiences = {
   label: 'Signature experiences',
   title: 'Eight journeys, one of a kind',
   items: [
-    { slug: 'northern-lights', href: 'https://regenttravels.net/experience/experience-the-ultimate-aurora-borealis-adventure/', img: '/experiences/northern-lights.webp', name: 'Chasing the Northern Lights', place: 'Aurora borealis', line: 'Glass igloos, husky trails and long Arctic nights under a sky on fire.' },
-    { slug: 'machu-picchu', href: 'https://regenttravels.net/experience/experience-the-ultimate-incan-adventure/', img: '/experiences/machu-picchu.webp', name: 'The Inca Trail, reimagined', place: 'Machu Picchu, Peru', line: 'Walk the ancient trail and reach the Sun Gate as the citadel wakes.' },
-    { slug: 'maldives', href: 'https://regenttravels.net/experience/experience-the-ultimate-maldivian-escape/', img: '/experiences/maldives.webp', name: 'A slice of heaven', place: 'Maldives', line: 'Overwater villas, house reefs and dinner on a private sandbank.' },
-    { slug: 'masai-mara', href: 'https://regenttravels.net/experience/witness-natures-greatest-show-on-earth/', img: '/experiences/masai-mara.webp', name: 'Roam in the wilderness', place: 'Masai Mara, Kenya', line: 'Dawn game drives through the great migration, sundowners on the plains.' },
-    { slug: 'swiss-alps', href: 'https://regenttravels.net/experience/experience-the-ultimate-swiss-adventure/', img: '/experiences/swiss-alps.webp', name: 'Journey through the Swiss Alps', place: 'Swiss Alps', line: 'The Glacier Express from St. Moritz to Zermatt, across 291 bridges.' },
-    { slug: 'malawi', href: 'https://regenttravels.net/experience/discover-the-soulful-rhythms-of-africas-warm-heart/', img: '/experiences/malawi.webp', name: 'Among stories and traditions', place: 'Malawi', line: 'Lakeside villages, local craft and the warm heart of Africa.' },
-    { slug: 'antarctica', href: 'https://regenttravels.net/experience/experience-the-ultimate-antarctic-expedition/', img: '/experiences/antarctica.webp', name: 'Ice, vast and untouched', place: 'Antarctica', line: 'Expedition cruising among icebergs, penguins and absolute silence.' },
-    { slug: 'edge-of-space', href: 'https://regenttravels.net/experience/experience-the-ultimate-adrenaline-rush/', img: '/experiences/edge-of-space.webp', name: 'At the edge of space', place: 'Space flight', line: 'A high-altitude flight to see the curve of the Earth for yourself.' },
+    { slug: 'northern-lights', href: 'https://regenttravels.net/experience/experience-the-ultimate-aurora-borealis-adventure/', img: '/experiences/northern-lights.webp', name: 'Chasing the Northern Lights', place: 'Aurora borealis', line: "Witness the celestial ballet of the Northern Lights as they paint the night sky with green, blue and purple hues." },
+    { slug: 'machu-picchu', href: 'https://regenttravels.net/experience/experience-the-ultimate-incan-adventure/', img: '/experiences/machu-picchu.webp', name: 'The Inca Trail, reimagined', place: 'Machu Picchu, Peru', line: "Embark on a journey through time and nature as you trek to the ancient Incan citadel of Machu Picchu." },
+    { slug: 'maldives', href: 'https://regenttravels.net/experience/experience-the-ultimate-maldivian-escape/', img: '/experiences/maldives.webp', name: 'A slice of heaven', place: 'Maldives', line: "Step into paradise as you arrive at your overwater villa in the Maldives." },
+    { slug: 'masai-mara', href: 'https://regenttravels.net/experience/witness-natures-greatest-show-on-earth/', img: '/experiences/masai-mara.webp', name: 'Roam in the wilderness', place: 'Masai Mara, Kenya', line: "Between July and October, over two million animals move through the Mara's golden plains in search of greener pastures." },
+    { slug: 'swiss-alps', href: 'https://regenttravels.net/experience/experience-the-ultimate-swiss-adventure/', img: '/experiences/swiss-alps.webp', name: 'Journey through the Swiss Alps', place: 'Swiss Alps', line: "Step aboard the iconic Glacier Express and witness Switzerland like never before." },
+    { slug: 'malawi', href: 'https://regenttravels.net/experience/discover-the-soulful-rhythms-of-africas-warm-heart/', img: '/experiences/malawi.webp', name: 'Among stories and traditions', place: 'Malawi', line: "Experience Malawi, a land where music, culture and nature unite in perfect harmony." },
+    { slug: 'antarctica', href: 'https://regenttravels.net/experience/experience-the-ultimate-antarctic-expedition/', img: '/experiences/antarctica.webp', name: 'Ice, vast and untouched', place: 'Antarctica', line: "Venture to the end of the Earth on an Antarctica 21 cruise, where icy landscapes and penguin colonies await." },
+    { slug: 'edge-of-space', href: 'https://regenttravels.net/experience/experience-the-ultimate-adrenaline-rush/', img: '/experiences/edge-of-space.webp', name: 'At the edge of space', place: 'Space flight', line: "Experience the thrill of breaking the sound barrier and soaring to the edge of space." },
   ],
 };
 
