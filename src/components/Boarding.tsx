@@ -24,10 +24,10 @@ export function Boarding() {
           <div className="bp-sec__intro">
             <div className="xp__head bp-sec__head">
               <p className="label">{label}</p>
-              <h2 id="bp-title" className="bp-sec__title" aria-label={plain(title)}><span aria-hidden="true">{rich(title)}</span></h2>
+              <h2 id="bp-title" className="bp-sec__title" aria-label={plain(title).replace('\n', ' ')}><span aria-hidden="true">{title.split('\n').map((l, k) => <span key={k} className="bp-sec__line">{rich(l)} </span>)}</span></h2>
             </div>
             <p className="bp-sec__lead">{lead}</p>
-            <FlightCta href={cta.href} label={cta.label} className="bp-sec__cta" />
+            <FlightCta href={cta.href} label={cta.label} className="bp-sec__cta bp-sec__cta--side" />
           </div>
           <ol className="bp-stack">
             {passes.map((s, i) => (
@@ -58,6 +58,8 @@ export function Boarding() {
               </li>
             ))}
           </ol>
+          {/* Centred layout (Arun, 13 Dec): the call to action sits under the passes. ?bp=side restores the side layout. */}
+          <FlightCta href={cta.href} label={cta.label} className="bp-sec__cta bp-sec__cta--below" />
         </div>
       </div>
       <BoardingMotion />

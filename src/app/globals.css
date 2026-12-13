@@ -973,3 +973,18 @@ body { counter-reset: sec; }
   .bp__fields { gap: 0.5rem 1.2rem; }
 }
 @media (max-width: 760px) { .bp-sec.is-live .bp-stack { align-self: center; } }
+
+/* How it works, centred (Arun, 13 Dec): headline (two lines) above the passes, everything centred, CTA below.
+   ?bp=side restores the earlier side-by-side layout. */
+.bp-sec__line { display: block; }
+:root[data-bp='side'] .bp-sec__line { display: inline; }
+:root[data-bp='side'] .bp-sec__cta--below, :root:not([data-bp='side']) .bp-sec__cta--side { display: none; }
+:root:not([data-bp='side']) .bp-sec__intro { justify-items: center; text-align: center; }
+:root:not([data-bp='side']) .bp-sec__title { max-width: none; }
+:root:not([data-bp='side']) .bp-sec__lead { max-width: 44ch; }
+:root:not([data-bp='side']) .bp-sec__cta--below { justify-self: center; }
+:root:not([data-bp='side']) .bp-sec.is-live .bp-sec__stage { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; align-items: center; row-gap: clamp(1rem, 0.5rem + 1.5vh, 2rem); }
+:root:not([data-bp='side']) .bp-sec.is-live .bp-stack { width: 100%; }
+@media (max-width: 760px) {
+  :root:not([data-bp='side']) .bp-sec.is-live .bp-sec__cta--below { display: inline-flex; }
+}

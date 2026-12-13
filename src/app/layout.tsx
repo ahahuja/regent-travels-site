@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { themeColor: '#f7f4ef' };
 
-const flags = `document.documentElement.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('motion');try{var p=new URLSearchParams(location.search).get('palette');if(p)document.documentElement.dataset.palette=p;var t=new URLSearchParams(location.search).get('type');if(t)document.documentElement.dataset.type=t;var x=new URLSearchParams(location.search).get('xp');if(x)document.documentElement.dataset.xp=x}catch(e){}`;
+const flags = `document.documentElement.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('motion');try{var p=new URLSearchParams(location.search).get('palette');if(p)document.documentElement.dataset.palette=p;var t=new URLSearchParams(location.search).get('type');if(t)document.documentElement.dataset.type=t;var x=new URLSearchParams(location.search).get('xp');if(x)document.documentElement.dataset.xp=x;var b=new URLSearchParams(location.search).get('bp');if(b)document.documentElement.dataset.bp=b}catch(e){}`;
 
 const jsonLd = {
   '@context': 'https://schema.org',

@@ -183,7 +183,7 @@ export const passport = {
 // ("Make Memories With 3 Simple Steps: BOOK, PAY, FLY"); the lines are from its FAQ answers, lightly trimmed.
 export const steps = {
   label: 'How it works',
-  title: 'Make memories in *three simple steps*',
+  title: 'Make memories in\n*three simple steps*', // two lines (Arun, 13 Dec)
   lead: 'Booking is simple. We handle all the details to ensure a smooth journey.',
   passes: [
     { word: 'Book', from: 'Your idea', to: 'Your itinerary', field: 'Tailor-made',
