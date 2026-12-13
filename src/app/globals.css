@@ -785,3 +785,5 @@ body { counter-reset: sec; }
   /* Welcome sits low, its buttons just above the AI bar. */
   .hero__welcome { bottom: calc(6rem + var(--vh-gap)); }
 }
+/* Mobile menu links at the same size as the hero's "Every great journey…" (Arun, 13 Dec). */
+.mmenu__link { font-size: var(--t-xl); }
