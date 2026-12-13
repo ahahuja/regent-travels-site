@@ -11,7 +11,7 @@ export function Tunnel() {
   // Two passes through the list so the tunnel stays full; the second pass is decorative.
   const flights = [...cards.map((c) => ({ ...c, dup: false })), ...cards.map((c) => ({ ...c, dup: true }))];
   return (
-    <section className="tunnel" aria-labelledby="tunnel-title">
+    <section id="about" className="tunnel" aria-labelledby="tunnel-title">
       <div className="tunnel__pin">
         <div className="tunnel__stage">
           <div className="tunnel__space" aria-hidden="true">

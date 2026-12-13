@@ -1,12 +1,38 @@
+'use client';
+// Header bar after vita-travel.webflow.io: logo cell | links | CTA cell, clear at the top, glass from the first
+// scroll. Links per Arun's screenshot: uppercase, Experiences and Destinations open a dropdown (hover or click).
+// Phones: the plane CTA becomes a hamburger that opens a full-screen menu.
+import { useEffect, useState } from 'react';
 import { FlightCta } from './FlightCta';
 import { RollLabel } from './RollLabel';
 import { site } from '@/data/site';
+import { startScroll, stopScroll } from '@/engine';
 
-// Header bar after vita-travel.webflow.io: frosted full-width bar, logo cell, text links, CTA cell.
+const Chevron = () => (
+  <svg className="nav-chev" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+);
+
 export function Header() {
+  const [drop, setDrop] = useState<string | null>(null);
+  const [menu, setMenu] = useState(false);
+  const [acc, setAcc] = useState<string | null>(null);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { setDrop(null); setMenu(false); } };
+    const onDoc = (e: MouseEvent) => { if (!(e.target as HTMLElement).closest('.nav-item')) setDrop(null); };
+    addEventListener('keydown', onKey); document.addEventListener('click', onDoc);
+    return () => { removeEventListener('keydown', onKey); document.removeEventListener('click', onDoc); };
+  }, []);
+  useEffect(() => {
+    document.documentElement.classList.toggle('menu-open', menu);
+    if (menu) stopScroll(); else startScroll();
+  }, [menu]);
+
+  const close = () => { setMenu(false); setDrop(null); };
+
   return (
     <header className="header">
-      <a href="#main" className="header__brand" aria-label={`${site.name}, home`}>
+      <a href="#main" className="header__brand" aria-label={`${site.name}, home`} onClick={close}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className="header__logo" src="/logo-colour.svg" alt="" width={381} height={180} />
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -14,13 +40,55 @@ export function Header() {
       </a>
       <nav aria-label="Main" className="header__nav">
         <ul>
-          {site.nav.map((n) => (
-            <li key={n.href}><a href={n.href} className="nav-link"><RollLabel text={n.label} /></a></li>
+          {site.nav.map((n) => n.items ? (
+            <li key={n.label} className={`nav-item has-drop${drop === n.label ? ' is-open' : ''}`}
+              onMouseEnter={() => setDrop(n.label)} onMouseLeave={() => setDrop(null)}>
+              <button type="button" className="nav-link" aria-expanded={drop === n.label} aria-controls={`drop-${n.label}`}
+                onClick={() => setDrop((d) => (d === n.label ? null : n.label))}>
+                <RollLabel text={n.label} /><Chevron />
+              </button>
+              <div className="nav-drop" id={`drop-${n.label}`}>
+                <ul>{n.items.map((it) => <li key={it.label}><a href={it.href} className="nav-drop__link" onClick={close}><RollLabel text={it.label} /></a></li>)}</ul>
+              </div>
+            </li>
+          ) : (
+            <li key={n.label} className="nav-item"><a href={n.href} className="nav-link"><RollLabel text={n.label} /></a></li>
           ))}
         </ul>
       </nav>
       <div className="header__cta-cell">
         <FlightCta href="#contact" label="Plan a trip" className="header__cta" />
+        <button type="button" className="burger" aria-label={menu ? 'Close menu' : 'Open menu'} aria-expanded={menu} aria-controls="mobile-menu" onClick={() => setMenu((m) => !m)}>
+          <i /><i />
+        </button>
+      </div>
+
+      <div className="mmenu" id="mobile-menu" hidden={!menu}>
+        <nav aria-label="Mobile" className="mmenu__nav">
+          <ul>
+            {site.nav.map((n) => (
+              <li key={n.label} className="mmenu__item">
+                {n.items ? (
+                  <>
+                    <button type="button" className="mmenu__link" aria-expanded={acc === n.label} onClick={() => setAcc((a) => (a === n.label ? null : n.label))}>
+                      {n.label}<Chevron />
+                    </button>
+                    <ul className="mmenu__sub" hidden={acc !== n.label}>
+                      {n.items.map((it) => <li key={it.label}><a href={it.href} onClick={close}>{it.label}</a></li>)}
+                    </ul>
+                  </>
+                ) : <a href={n.href} className="mmenu__link" onClick={close}>{n.label}</a>}
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div className="mmenu__foot">
+          <FlightCta href="#contact" label="Plan a trip" />
+          <p className="mmenu__contact">
+            <a href={`tel:${site.phones[0].replace(/\s/g, '')}`}>{site.phones[0]}</a>
+            <a href={`mailto:${site.email}`}>{site.email}</a>
+          </p>
+        </div>
       </div>
     </header>
   );

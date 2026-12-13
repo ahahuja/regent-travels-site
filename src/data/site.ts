@@ -14,12 +14,24 @@ export const site = {
     facebook: 'https://www.facebook.com/Regentttravels/',
   },
   rating: { score: 4.9, count: '150+', source: 'Google' },
+  // Nav per Arun's screenshot (13 Dec). Dropdown items: experiences are Regent's real eight;
+  // destinations are placeholder regions until Arun sends the real list.
   nav: [
-    { label: 'Experiences', href: '#experiences' },
-    { label: 'Destinations', href: '#destinations' },
-    { label: 'Why Regent', href: '#why' },
-    { label: 'Contact', href: '#contact' },
-  ],
+    { label: 'Experiences', href: '#experiences', items: [
+      { label: 'Edge of Space', href: '#experiences' }, { label: 'Antarctica', href: '#experiences' },
+      { label: 'Africa', href: '#experiences' }, { label: 'Swiss Alps', href: '#experiences' },
+      { label: 'Wilderness', href: '#experiences' }, { label: 'Maldives', href: '#experiences' },
+      { label: 'Inca Trail', href: '#experiences' }, { label: 'Northern Lights', href: '#experiences' },
+    ] },
+    { label: 'Destinations', href: '#destinations', items: [
+      { label: 'Europe', href: '#destinations' }, { label: 'Asia', href: '#destinations' },
+      { label: 'Africa', href: '#destinations' }, { label: 'The Americas', href: '#destinations' },
+      { label: 'Middle East', href: '#destinations' }, { label: 'Polar regions', href: '#destinations' },
+    ] },
+    { label: 'About us', href: '#about' },
+    { label: 'Blog', href: '#blog' },
+    { label: 'Contact us', href: '#contact' },
+  ] as { label: string; href: string; items?: { label: string; href: string }[] }[],
   hero: {
     // Scroll beats over the flight (progress 0 to 1 of the pinned hero). Final beat holds the h1.
     beats: [
