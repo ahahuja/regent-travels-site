@@ -778,6 +778,10 @@ body { counter-reset: sec; }
 :root:not([data-type='regent']) .hero--santorini .hero__beat--0 .hero__line { font-size: var(--t-xl); max-width: 13ch; }
 @media (min-width: 761px) { .hero--santorini .hero__beat--0 { max-width: 62rem; bottom: calc(7vh + 5.5rem); } }
 @media (max-width: 760px) {
-  .hero--santorini .hero__beat--0 { top: 0; bottom: var(--vh-gap); display: flex; flex-direction: column; justify-content: center; }
-  .hero__beat--1, .hero__beat--2, .hero__welcome { bottom: calc(8.5rem + 4svh + var(--vh-gap)); }
+  /* Centred across the screen (Arun: horizontal, not vertical), at its original height. */
+  .hero--santorini .hero__beat--0 { text-align: center; }
+  .hero--santorini .hero__beat--0 .hero__line { margin-inline: auto; }
+  .hero__beat--1, .hero__beat--2 { bottom: calc(8.5rem + 4svh + var(--vh-gap)); }
+  /* Welcome sits low, its buttons just above the AI bar. */
+  .hero__welcome { bottom: calc(6rem + var(--vh-gap)); }
 }
