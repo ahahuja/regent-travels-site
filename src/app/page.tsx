@@ -2,6 +2,7 @@ import { Fraunces } from 'next/font/google';
 import { Departures } from '@/components/Departures';
 import { Boarding } from '@/components/Boarding';
 import { Closing } from '@/components/Closing';
+import { DestMarquee } from '@/components/DestMarquee';
 import { Climb } from '@/components/Climb';
 import { Experiences } from '@/components/Experiences';
 import { Hero } from '@/components/Hero';
@@ -35,6 +36,7 @@ export default function Home() {
       <Departures />
       <Passport />
       <Boarding />
+      <DestMarquee />
       <Closing />
       <AskBar />
     </>

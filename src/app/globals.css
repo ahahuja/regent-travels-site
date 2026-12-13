@@ -1062,3 +1062,13 @@ body { counter-reset: sec; }
   .ws.is-live .ws__split > .ws__split-l { bottom: calc(50% + var(--halfh) + 1.2rem); }
   .ws.is-live .ws__split > .ws__split-r { top: calc(50% + var(--halfh) + 1.2rem); }
 }
+
+/* Destination band before the closing section (Arun, 13 Dec; after Linnea). Pauses under the pointer. */
+.dmq { overflow: hidden; background: var(--cream-1); border-block: 1px solid rgb(var(--ink-rgb) / 0.1); padding-block: clamp(1.1rem, 0.8rem + 1vw, 1.8rem); }
+.dmq__track { list-style: none; margin: 0; padding: 0; gap: 0; animation-duration: 60s; }
+.dmq__track li { display: inline-flex; align-items: center; gap: clamp(1.2rem, 0.8rem + 1.4vw, 2.4rem); padding-right: clamp(1.2rem, 0.8rem + 1.4vw, 2.4rem); white-space: nowrap;
+  font: 500 clamp(1.4rem, 1rem + 1.3vw, 2.2rem)/1.2 var(--f-body); letter-spacing: -0.02em; }
+.dmq__track a { color: var(--navy); text-decoration: none; transition: color 0.3s ease; }
+.dmq__track a:is(:hover, :focus-visible) { color: var(--accent); }
+.dmq:hover .mq__track { animation-play-state: paused; }
+.dmq__sun { width: 0.6em; height: 0.6em; flex: none; color: var(--accent); }
