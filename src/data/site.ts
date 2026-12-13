@@ -206,18 +206,18 @@ export const closing = {
   photo: { desktop: '/contact/dubai-desktop.webp', mobile: '/contact/dubai-mobile.webp', alt: 'Dubai skyline at sunrise, the Burj Khalifa at its centre' },
 };
 
-// Section after the passport: the night globe (Arun, 13 Dec). Every pin is a real Regent page; arcs leave Mumbai.
-// Coordinates are approximate map positions. The aurora pin sits in Arctic Norway as a stand-in (the experience
-// page names no country). Photos: Regent's experience images; Japan and UAE from Unsplash, Greece from the hero.
+// Section after the passport: dawn across the map (Arun, 13 Dec). Scrolling sweeps the sunrise line west across
+// a world at night; each destination wakes as dawn reaches it. Every pin is a real Regent page. Coordinates are
+// approximate; the aurora pin sits in Arctic Norway as a stand-in (the experience page names no country).
+// Photos: Regent's experience images; Japan and UAE from Unsplash, Greece from the hero.
 const xpPin = (slug: string, region: string, at: [number, number]) => {
   const x = xpBy(slug);
   return { name: x.place, region, at, img: x.img, href: x.href };
 };
-export const globe = {
-  label: 'Destinations',
-  title: 'Every journey starts\n*in Mumbai*',
-  lead: 'Spin the globe or pick a pin. Every arc is a trip we plan from home.',
-  home: { name: 'Mumbai', code: 'BOM', at: [72.88, 19.08] as [number, number] },
+export const dawn = {
+  label: 'Begin anywhere',
+  title: 'Where will you\n*wake up next?*',
+  lead: 'Scroll and the sun rises across the map, waking one destination at a time.',
   pins: [
     { name: 'Japan', region: 'Asia', at: [135.8, 35] as [number, number], img: '/globe/japan.webp',
       href: 'https://regenttravels.net/destinations/experience-the-perfect-blend-of-tradition-and-innovation-in-japan/' },
