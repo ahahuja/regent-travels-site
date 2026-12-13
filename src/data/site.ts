@@ -205,3 +205,32 @@ export const closing = {
   cta: { label: 'Plan a trip', href: `mailto:${site.email}?subject=Plan%20a%20trip` },
   photo: { desktop: '/contact/dubai-desktop.webp', mobile: '/contact/dubai-mobile.webp', alt: 'Dubai skyline at sunrise, the Burj Khalifa at its centre' },
 };
+
+// Section after the passport: the night globe (Arun, 13 Dec). Every pin is a real Regent page; arcs leave Mumbai.
+// Coordinates are approximate map positions. The aurora pin sits in Arctic Norway as a stand-in (the experience
+// page names no country). Photos: Regent's experience images; Japan and UAE from Unsplash, Greece from the hero.
+const xpPin = (slug: string, region: string, at: [number, number]) => {
+  const x = xpBy(slug);
+  return { name: x.place, region, at, img: x.img, href: x.href };
+};
+export const globe = {
+  label: 'Destinations',
+  title: 'Every journey starts\n*in Mumbai*',
+  lead: 'Spin the globe or pick a pin. Every arc is a trip we plan from home.',
+  home: { name: 'Mumbai', code: 'BOM', at: [72.88, 19.08] as [number, number] },
+  pins: [
+    { name: 'Japan', region: 'Asia', at: [135.8, 35] as [number, number], img: '/globe/japan.webp',
+      href: 'https://regenttravels.net/destinations/experience-the-perfect-blend-of-tradition-and-innovation-in-japan/' },
+    xpPin('maldives', 'Asia', [73.5, 3.2]),
+    { name: 'UAE', region: 'Asia', at: [55.3, 25.2] as [number, number], img: '/globe/uae.webp',
+      href: 'https://regenttravels.net/destinations/discover-the-glamour-and-modern-luxury-of-the-uae/' },
+    { name: 'Greece', region: 'Europe', at: [25.4, 36.4] as [number, number], img: '/globe/greece.webp',
+      href: 'https://regenttravels.net/destinations/discover-the-ancient-wonders-and-natural-beauty-of-greece/' },
+    xpPin('swiss-alps', 'Europe', [8.6, 46.6]),
+    xpPin('northern-lights', 'Arctic', [18.9, 69.6]),
+    xpPin('masai-mara', 'Africa', [35.1, -1.5]),
+    xpPin('malawi', 'Africa', [34.3, -13.3]),
+    xpPin('machu-picchu', 'South America', [-72.5, -13.2]),
+    xpPin('antarctica', 'Antarctica', [-62, -64.5]),
+  ],
+};
