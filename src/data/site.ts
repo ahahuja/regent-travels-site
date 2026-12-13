@@ -196,12 +196,12 @@ export const steps = {
   cta: { label: 'Plan a trip', href: '#contact' },
 };
 
-// Section 7: closing call to action, a window seat (Arun, 13 Dec). Scrolling lifts the shade, the window
-// opens out to the whole screen, and the contact details land on the view. Photo: Unsplash (replace if Regent has its own).
+// Section 7: closing call to action, after header.design "Landfall" (Arun, 13 Dec). A full-screen view closes
+// down to an aircraft window, the shade comes down, then the window shrinks above the final line.
+// Photo: Unsplash, Dubai at sunrise (replace if Regent has its own).
 export const closing = {
-  title: 'Your window seat\n*is waiting*',
-  lead: 'Tell us where you would like to wake up. We plan the rest, around you.',
+  split: ['Your next journey', '*is boarding*'],
+  title: 'Journeys worth the wait,\n*with Regent Travels*',
   cta: { label: 'Plan a trip', href: `mailto:${site.email}?subject=Plan%20a%20trip` },
-  photo: { desktop: '/contact/window-desktop.webp', mobile: '/contact/window-mobile.webp',
-    alt: 'An aircraft wing above the clouds at sunrise', credit: 'Unsplash' },
+  photo: { desktop: '/contact/dubai-desktop.webp', mobile: '/contact/dubai-mobile.webp', alt: 'Dubai skyline at sunrise, the Burj Khalifa at its centre' },
 };
