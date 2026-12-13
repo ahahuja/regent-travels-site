@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Experiences } from '@/components/Experiences';
 import { Hero } from '@/components/Hero';
 import { AskBar } from '@/components/AskBar';
 import { Tunnel } from '@/components/Tunnel';
@@ -15,9 +16,7 @@ export default function HomeV2() {
     <>
       <Hero hero={site.heroSantorini} variant="santorini" />
       <Tunnel />
-      <section id="experiences" className="next-placeholder" aria-label="Experiences (coming next)">
-        <p className="label">Section 2: Experiences, coming next</p>
-      </section>
+      <Experiences />
       <AskBar />
     </>
   );

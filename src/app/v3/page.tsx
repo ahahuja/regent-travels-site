@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
 import { Fraunces } from 'next/font/google';
+import { Experiences } from '@/components/Experiences';
 import { Hero } from '@/components/Hero';
 import { AskBar } from '@/components/AskBar';
 import { Tunnel } from '@/components/Tunnel';
-import { heroSantoriniV3, tunnelV3 } from '@/data/site';
+import { experiencesV3, heroSantoriniV3, tunnelV3 } from '@/data/site';
 
 // v3 (Arun, 13 Dec): a copy of /v2 with the display face set in Fraunces Regular 400, and Fraunces 400 Italic
 // for selected phrases (*…* in the copy). Body, nav, buttons and the AI bar stay Inter Tight.
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-const sel = ':is(.hero__line,.hero__title,.tunnel__title,.tunnel__num,.tunnel__score,.mmenu__link,.loader__count)';
+const sel = ':is(.hero__line,.hero__title,.tunnel__title,.tunnel__num,.tunnel__score,.mmenu__link,.loader__count,.xp__title,.xp__name)';
 const css = `:root{--f-display:${fraunces.style.fontFamily}, Georgia, serif}
 ${sel}{font-weight:400 !important;letter-spacing:-0.012em !important;font-variation-settings:'SOFT' 0,'WONK' 0;font-optical-sizing:auto}
 .hero__title,.hero__line{line-height:1.02 !important}
@@ -28,9 +29,7 @@ export default function HomeV3() {
       <style>{css}</style>
       <Hero hero={heroSantoriniV3} variant="santorini" />
       <Tunnel data={tunnelV3} />
-      <section id="experiences" className="next-placeholder" aria-label="Experiences (coming next)">
-        <p className="label">Section 2: Experiences, coming next</p>
-      </section>
+      <Experiences data={experiencesV3} />
       <AskBar />
     </>
   );
