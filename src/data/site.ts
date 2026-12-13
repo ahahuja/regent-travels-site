@@ -53,8 +53,18 @@ export const site = {
 export const tunnel = {
   title: 'Where Luxury Meets Meaningful Experiences',
   titleLines: ['Where Luxury Meets', 'Meaningful Experiences'],
+  titleMuted: 'Meaningful', // set in grey, like Linnea's "SLOW"
+  label: 'About Regent',
+  intro: 'Since 2008 we have planned tailor-made itineraries, luxury stays and visa help, with 24/7 support on every trip.',
   body: 'Travel is no longer about where you go, but how deeply you experience it. From serene escapes to culturally rich encounters, every journey is crafted to indulge your senses and enrich your soul.',
   cta: { label: 'Know more', href: '#experiences' },
+  // Arun's real numbers (from the current regenttravels.net).
+  stats: [
+    { value: 17, suffix: '+', label: 'Years of industry expertise' },
+    { value: 99, suffix: '%', label: 'Satisfaction rate' },
+    { value: 11, suffix: 'K+', label: 'Customers' },
+    { value: 2, suffix: 'K+', label: 'Partners globally' },
+  ],
   cards: [
     { img: '/experiences/northern-lights.webp', name: 'Chasing the Northern Lights', place: 'Aurora borealis' },
     { img: '/experiences/machu-picchu.webp', name: 'The Inca Trail, reimagined', place: 'Machu Picchu, Peru' },

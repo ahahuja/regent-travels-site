@@ -18,8 +18,10 @@ const LANES: [number, number, number][] = [
 
 export function TunnelMotion() {
   usePage(() => {
-    const el = document.querySelector<HTMLElement>('.tunnel');
+    const el = document.querySelector<HTMLElement>('.tunnel__pin');
     if (!el || prefersReducedMotion()) return;
+    const words = gsap.utils.toArray<HTMLElement>('.tunnel__w', el);
+    words.forEach((w) => w.classList.add('is-dim'));
     const cards = gsap.utils.toArray<HTMLElement>('.tunnel__card', el);
     const rings = gsap.utils.toArray<HTMLElement>('.tunnel__ring', el);
     const copy = el.querySelector<HTMLElement>('.tunnel__copy')!;
@@ -29,7 +31,9 @@ export function TunnelMotion() {
     const TRAVEL = NEAR - FAR + GAP * n + 200; // every card has passed by the end
     const start = cards.map((_, i) => FAR - i * GAP);
 
-    const place = (p: number) => {
+    const LAND = 0.8; // cards and copy land together here; the last stretch of the pin inks the lead
+    const place = (raw: number) => {
+      const p = Math.min(1, raw / LAND);
       const d = p * TRAVEL;
       cards.forEach((c, i) => {
         const z = start[i] + d;
@@ -52,6 +56,9 @@ export function TunnelMotion() {
       copy.style.opacity = String(0.2 + 0.8 * Math.min(1, e * 1.4));
       copy.style.filter = e >= 0.999 ? 'none' : `blur(${(1 - e) * 6}px)`;
       copy.style.transform = `scale(${0.22 + 0.78 * e})`;
+      // Lead: words fill grey → navy, Linnea style, from just before landing to the end of the pin.
+      const lit = Math.round(gsap.utils.clamp(0, 1, (raw - 0.66) / 0.3) * words.length);
+      words.forEach((w, i) => w.classList.toggle('is-dim', i >= lit));
     };
     place(0);
 
@@ -59,6 +66,12 @@ export function TunnelMotion() {
       trigger: el, start: 'top top', end: 'bottom bottom', scrub: 0.6,
       onUpdate: (s) => place(s.progress),
       onRefresh: (s) => place(s.progress),
+    });
+    // Metrics count up once as they scroll in.
+    gsap.utils.toArray<HTMLElement>('.tunnel__num [data-count]').forEach((n) => {
+      const to = Number(n.dataset.count); const o = { v: 0 }; n.textContent = '0';
+      gsap.to(o, { v: to, duration: 1.6, ease: 'power2.out', onUpdate: () => (n.textContent = String(Math.round(o.v))),
+        scrollTrigger: { trigger: n, start: 'top 92%', once: true } });
     });
     // Idle: the rings breathe very slightly while nobody scrolls.
     const idle = { t: 0 };
