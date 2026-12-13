@@ -773,59 +773,11 @@ body { counter-reset: sec; }
    Centred in its area, so a bottom margin of 2x lifts it by x. */
 @media (min-width: 901px) { .alt.is-live .alt__text { margin-bottom: 22vh; } }
 
-/* ── Signature experiences, option B: the polaroid trip album (Arun, 13 Dec) ─────────────── */
-.alb { position: relative; background: var(--cream-2); color: var(--navy); }
-.alb__stage { position: relative; padding: clamp(4rem, 3rem + 4vw, 7rem) var(--gutter); }
-.alb__bg, .alb__flash, .alb__count { display: none; }
-.alb__head { position: relative; z-index: 3; margin-bottom: 2.5rem; }
-/* Static album: prints laid out loosely, each at its resting angle. */
-.alb__prints { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: clamp(1.5rem, 1rem + 2vw, 3rem); }
-.alb__print { rotate: calc(var(--tilt) * 0.35); }
-.pol { --pp: clamp(0.85rem, 0.6rem + 0.6vw, 1.25rem); display: grid; gap: 0.55rem; padding: var(--pp) var(--pp) calc(var(--pp) * 1.1); background: #fbf9f5; color: #2a2421;
-  box-shadow: 0 1px 0 rgb(0 0 0 / 0.04), 0 24px 50px -24px rgb(26 21 19 / 0.45); }
-.pol__top { display: flex; justify-content: space-between; margin-bottom: 0.35rem; font: 500 0.625rem/1 var(--f-body); letter-spacing: 0.16em; text-transform: uppercase; color: rgb(42 36 33 / 0.7); }
-.pol__photo { position: relative; margin: 0 0 0.4rem; aspect-ratio: 16 / 10; overflow: hidden; background: #e8e3da; }
-.pol__photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.pol__haze { position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 45%, #f4f1ea, #e9e4da); opacity: 0; pointer-events: none; }
-.pol__name { margin: 0; font: 400 clamp(1.5rem, 1rem + 1.4vw, 2.3rem)/1.02 var(--f-display); letter-spacing: -0.012em; }
-.pol__place { font: italic 400 0.9rem/1.2 var(--f-display); color: rgb(42 36 33 / 0.7); }
-.pol__line { font-size: 0.875rem; line-height: 1.5; color: rgb(42 36 33 / 0.72); }
-.pol__foot { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 0.5rem; }
-.pol__cta { color: #2a2421; box-shadow: inset 0 0 0 1.5px #2a2421; }
-.pol__of { font: 500 0.625rem/1 var(--f-body); letter-spacing: 0.16em; text-transform: uppercase; color: rgb(42 36 33 / 0.55); white-space: nowrap; }
-
-/* Live: one pinned stage; the photo fills it; prints stack in the centre and pile up in the corner. */
-.alb.is-live .alb__pin { height: 720vh; }
-.alb.is-live .alb__stage { position: sticky; top: 0; height: 100svh; padding: 0; overflow: clip; isolation: isolate; }
-.alb.is-live .alb__bg { display: block; position: absolute; inset: 0; z-index: -2; background: #1a1513; }
-.alb__bgimg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; animation: alb-drift 24s ease-in-out infinite alternate; }
-@keyframes alb-drift { from { scale: 1.04; } to { scale: 1.1; translate: -1% -1%; } }
-/* Hairline grid (20% white) and a soft scrim so the chips and pile read on bright photos. */
-.alb__grid { position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.2)) 25% 0 / 1px 100% no-repeat,
-    linear-gradient(rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.2)) 75% 0 / 1px 100% no-repeat,
-    linear-gradient(90deg, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.2)) 0 50% / 100% 1px no-repeat,
-    linear-gradient(rgb(26 21 19 / 0.28), transparent 30%, transparent 65%, rgb(26 21 19 / 0.35)); }
-.alb.is-live .alb__flash { display: block; position: absolute; inset: 0; z-index: 4; background: #fff; opacity: 0; pointer-events: none; }
-.alb.is-live .alb__head { position: absolute; z-index: 3; left: var(--gutter); top: calc(clamp(5rem, 3.6rem + 3.4vw, 7.5rem) + 1.25rem); margin: 0; }
-:root:not([data-type='regent']) .alb.is-live .alb__head > .label { background: radial-gradient(circle at 1em 50%, var(--accent) 0.2em, transparent 0.23em), rgb(251 249 245 / 0.92); color: #2a2421; }
-.alb.is-live .alb__count { display: block; position: absolute; z-index: 3; right: var(--gutter); top: calc(clamp(5rem, 3.6rem + 3.4vw, 7.5rem) + 1.25rem); margin: 0;
-  padding: 0.55em 0.8em; border-radius: 6px; background: rgb(251 249 245 / 0.92); font: 500 0.6875rem/1 var(--f-body); letter-spacing: 0.14em; color: #2a2421; }
-.alb.is-live .alb__prints { display: block; position: absolute; inset: 0; }
-.alb.is-live .alb__print { --pw: clamp(19rem, 13rem + 13vw, 28rem); position: absolute; left: 50%; top: calc(50% + 1.5vh); width: min(var(--pw), calc((100svh - 15rem) * 0.72));
-  translate: -50% -50%; rotate: none; transform-origin: 50% 50%; will-change: transform; cursor: pointer; }
-.alb.is-live .alb__print.is-active { cursor: auto; }
-.alb.is-live .alb__print:not(.is-active):hover .pol { translate: 0 -10px; }
-.alb.is-live .pol { transition: translate 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
-.alb.is-live .alb__print.is-active .pol { animation: alb-breathe 6s ease-in-out infinite alternate; }
-@keyframes alb-breathe { from { rotate: -0.5deg; } to { rotate: 0.5deg; } }
-.alb.is-live .pol__haze { opacity: 1; }
-.alb.is-live .alb__print:not(.is-active) .pol__cta { pointer-events: none; }
-@media (max-width: 700px) {
-  .alb.is-live .alb__print { width: min(86vw, calc((100svh - 13rem) * 0.7)); top: calc(50% + 0.5rem); }
-  .alb.is-live .pol__line { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .alb.is-live .alb__head { top: calc(5rem + 0.75rem); }
-  .alb.is-live .alb__count { top: calc(5rem + 0.75rem); }
+/* Hero beats (Arun, 13 Dec): "Every great journey…" at the same size as "Planned around you…"; on phones it sits
+   centred in the screen, and the later beats and the welcome sit higher, clear of the AI bar. */
+:root:not([data-type='regent']) .hero--santorini .hero__beat--0 .hero__line { font-size: var(--t-xl); max-width: 13ch; }
+@media (min-width: 761px) { .hero--santorini .hero__beat--0 { max-width: 62rem; bottom: calc(7vh + 5.5rem); } }
+@media (max-width: 760px) {
+  .hero--santorini .hero__beat--0 { top: 0; bottom: var(--vh-gap); display: flex; flex-direction: column; justify-content: center; }
+  .hero__beat--1, .hero__beat--2, .hero__welcome { bottom: calc(8.5rem + 4svh + var(--vh-gap)); }
 }
-@media (max-height: 760px) and (min-width: 701px) { .alb.is-live .pol__line { display: none; } }
-@media (prefers-reduced-motion: reduce) { .alb__bgimg, .alb__print .pol { animation: none !important; } }
