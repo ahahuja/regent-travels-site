@@ -658,3 +658,13 @@ body { counter-reset: sec; }
 .is-scrolled .header, .is-scrolled.header-on-dark .header { background: transparent; box-shadow: none; backdrop-filter: blur(12px); }
 .header-on-dark .header { --hdr-line: rgb(255 255 255 / 0.2); }
 .header [data-zone].on-dark { --hdr-line: rgb(255 255 255 / 0.2); }
+
+/* ---- AI bar: same Vita glass as the nav (blur 12px, no tint), colours follow what is behind it (Arun, 13 Dec) ---- */
+.askbar__field, .is-scrolled .askbar__field { background: transparent; backdrop-filter: blur(12px);
+  color: var(--navy); border-color: rgb(var(--ink-rgb) / 0.14); box-shadow: none; transition: color 0.4s ease, border-color 0.4s ease; }
+.askbar__field.on-dark { color: #fff; border-color: rgb(255 255 255 / 0.2); }
+.askbar__field :is(.askbar__input, .askbar__ghost, .askbar__btn) { color: inherit; }
+.askbar__field:not(.on-dark) .askbar__ghost { text-shadow: none; }
+.askbar__field:not(.on-dark) .askbar__btn:is(:hover, :focus-visible), .askbar__field:not(.on-dark) .askbar__plus[aria-expanded='true'] { background: rgb(var(--ink-rgb) / 0.08); }
+.askbar__field .askbar__mic.is-on { color: #fff; }
+.askbar__field:focus-within { border-color: rgb(var(--accent-rgb) / 0.6); }

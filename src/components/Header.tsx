@@ -58,11 +58,11 @@ export function Header() {
     const tone = () => {
       raf = 0;
       const el = bar.current; if (!el) return;
-      const parts = el.querySelectorAll<HTMLElement>('[data-zone]');
-      const hb = el.getBoundingClientRect();
-      const y = Math.max(2, hb.top + hb.height / 2);
+      // Every [data-zone] on the page (bar parts here, the AI bar field) samples the page behind its own middle.
+      const parts = document.querySelectorAll<HTMLElement>('[data-zone]');
       parts.forEach((part) => {
         const r = part.getBoundingClientRect(); if (!r.width) return;
+        const y = Math.max(2, Math.min(innerHeight - 2, r.top + r.height / 2));
         let dark = 0;
         const xs = [0.2, 0.5, 0.8].map((f) => r.left + r.width * f);
         xs.forEach((x) => {

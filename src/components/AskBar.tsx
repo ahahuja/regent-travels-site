@@ -60,7 +60,7 @@ export function AskBar() {
           <li key={s}><button type="button" className="askbar__idea" onClick={() => { setValue(s); setOpen(false); input.current?.focus(); }}>{s}</button></li>
         ))}
       </ul>
-      <div className="askbar__field">
+      <div className="askbar__field" data-zone>
         <button type="button" className="askbar__btn askbar__plus" aria-label="Show trip ideas" aria-expanded={open} aria-controls="askbar-ideas" onClick={() => setOpen((o) => !o)}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
         </button>
