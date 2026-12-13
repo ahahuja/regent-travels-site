@@ -881,8 +881,10 @@ body { counter-reset: sec; }
 @media (prefers-reduced-motion: reduce) { .stamp { animation: none !important; opacity: 0.88 !important; scale: 1 !important; } }
 .motion .pp .pp__head { grid-column: auto; grid-row: auto; margin: 0; }
 .pp__run { justify-self: stretch; width: 100%; }
-/* Passport on phones: the headline fills the width (Arun, 13 Dec). */
+/* Passport on phones: headline at its usual size, but its box spans the full width so the line runs across (Arun, 13 Dec). */
 @media (max-width: 900px) {
-  :root:not([data-type='regent']) .pp__title { font-size: 13.6vw; line-height: 0.98; text-wrap: balance; }
-  .pp.is-live .pp__book { --ph: min(calc((100svh - 27rem) / 2), calc(var(--pw) * 0.8)); }
+  .pp .pp__intro { justify-items: stretch; }
+  .pp .pp__head, .pp .pp__title { width: 100%; max-width: none; text-wrap: wrap; }
+  .pp .pp__head > .label { justify-self: start; }
+  .pp.is-live :is(.pp__rating, .pp__count) { justify-self: start; }
 }
