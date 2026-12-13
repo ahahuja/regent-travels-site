@@ -110,7 +110,7 @@ export const heroSantoriniV3 = {
     { at: [0.28, 0.42], label: 'Tailor-made', line: 'Planned around you, from the first idea to the *last mile.*' },
     { at: [0.5, 0.64], label: '70+ countries', line: 'Some views are worth *every step.*' },
   ],
-  title: 'Welcome to *Regent Travels*',
+  title: '*Welcome to* Regent Travels',
 };
 export const tunnelV3 = { ...tunnel, titleLines: ['Where Luxury Meets', '*Meaningful Experiences*'] };
 
