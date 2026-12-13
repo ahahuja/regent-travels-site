@@ -14,7 +14,7 @@ const INK_IN = { filter: 'blur(20px)', opacity: 0, scale: 0.9 };
 const INK_OUT = { filter: 'blur(14px)', opacity: 0, scale: 1.04 };
 
 export function HeroMotion({ frames }: { frames: { desktop: Set; mobile: Set } }) {
-  usePage(() => {
+  usePage(({ intro }) => {
     const el = document.querySelector<HTMLElement>('.hero');
     if (!el || prefersReducedMotion()) return;
     const q = gsap.utils.selector(el);
@@ -108,7 +108,11 @@ export function HeroMotion({ frames }: { frames: { desktop: Set; mobile: Set } }
 
     // Opening beat inks in once the page is ready (it's on screen before any scroll).
     const first = q('.hero__beat--0')[0];
-    if (first) gsap.from(first.querySelectorAll('.label, .word'), { ...INK_IN, duration: 1.5, stagger: 0.07, delay: 0.2 });
+    if (first) {
+      const words = first.querySelectorAll('.label, .word');
+      gsap.set(words, INK_IN); // hidden until the loader/star reveal hands over
+      intro.to(words, { filter: 'blur(0px)', opacity: 1, scale: 1, duration: 1.5, stagger: 0.07, ease: 'power2.out', clearProps: 'filter' }, 0.1);
+    }
 
     // Idle: the cloud view breathes very slightly while nobody scrolls.
     const idle = gsap.to(canvas, { scale: 1.025, duration: 6, ease: 'sine.inOut', yoyo: true, repeat: -1 });

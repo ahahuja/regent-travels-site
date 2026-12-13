@@ -45,6 +45,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <span className="loader__count" data-loader-out><span data-loader-count>0</span>%</span>
           </div>
           <div className="loader__bar" data-loader-bar />
+          {/* v2 intro: a navy star that opens into the hero (after lightshiprv.com). Hidden on other pages. */}
+          <div className="loader__star" aria-hidden="true" />
         </div>
         <Header />
         <main id="main" tabIndex={-1}>{children}</main>
