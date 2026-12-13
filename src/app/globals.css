@@ -653,3 +653,8 @@ body { counter-reset: sec; }
 /* The open menu panel always wins. */
 .menu-open .header [data-zone] { color: #fff; }
 :root.menu-open .header { box-shadow: none; background: transparent; backdrop-filter: none; }
+
+/* ---- Nav glass exactly as Vita (Arun, 13 Dec): no tint, no shadow, blur 12px; hairlines 20% white (ink on light ground so they still show) ---- */
+.is-scrolled .header, .is-scrolled.header-on-dark .header { background: transparent; box-shadow: none; backdrop-filter: blur(12px); }
+.header-on-dark .header { --hdr-line: rgb(255 255 255 / 0.2); }
+.header [data-zone].on-dark { --hdr-line: rgb(255 255 255 / 0.2); }

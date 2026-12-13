@@ -9,6 +9,7 @@ import { FlightCta } from './FlightCta';
 import { RollLabel } from './RollLabel';
 import { site } from '@/data/site';
 import { startScroll, stopScroll } from '@/engine';
+import { hideLine } from '@/motion/hideLine';
 
 const Chevron = () => (
   <svg className="nav-chev" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -41,7 +42,7 @@ export function Header() {
       const y = scrollY, d = y - last; last = y;
       if (busy.current || el.contains(document.activeElement)) { el.classList.remove('is-away'); acc = 0; return; }
       acc = Math.sign(d) === Math.sign(acc) ? acc + d : d; // small jitters don't flip it
-      if (y < 80) el.classList.remove('is-away');
+      if (y < hideLine()) el.classList.remove('is-away');
       else if (acc > 6) el.classList.add('is-away');
       else if (acc < -6) el.classList.remove('is-away');
     };

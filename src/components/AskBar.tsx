@@ -9,6 +9,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { prefersReducedMotion } from '@/engine';
 import { usePage } from '@/engine/next';
 import { askBar } from '@/data/site';
+import { hideLine } from '@/motion/hideLine';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -44,7 +45,7 @@ export function AskBar() {
     // Step aside while scrolling down, back on scroll up (never while the field is in use).
     ScrollTrigger.create({ start: 0, end: 'max', onUpdate: (s) => {
       if (bar.contains(document.activeElement)) return;
-      bar.classList.toggle('is-away', s.direction === 1 && s.scroll() > 80);
+      bar.classList.toggle('is-away', s.direction === 1 && s.scroll() > hideLine());
     } });
     return () => tl.kill();
   });
