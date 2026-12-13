@@ -118,8 +118,7 @@ export function DawnMotion() {
       return best;
     };
     const move = (e: PointerEvent) => { const i = near(e); cv.style.cursor = i >= 0 ? 'pointer' : ''; if (i !== s.hover) { s.hover = i; draw(); } };
-    const click = (e: PointerEvent) => { const i = near(e); if (i >= 0) location.href = pins[i].href; };
-    cv.addEventListener('pointermove', move); cv.addEventListener('click', click as EventListener);
+    cv.addEventListener('pointermove', move);
 
     layout();
     let fade: ScrollTrigger[] = [];
@@ -149,7 +148,7 @@ export function DawnMotion() {
     const ro = new ResizeObserver(() => { layout(); draw(); }); ro.observe(stage);
     return () => {
       sweep?.kill(); fade.forEach((f) => f.kill()); ro.disconnect();
-      cv.removeEventListener('pointermove', move); cv.removeEventListener('click', click as EventListener);
+      cv.removeEventListener('pointermove', move);
       el.classList.remove('is-live'); el.style.cssText = ''; delete el.dataset.tone;
     };
   });

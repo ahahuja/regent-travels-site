@@ -1089,6 +1089,10 @@ body { counter-reset: sec; }
 .ft__base { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: clamp(3rem, 2rem + 3vw, 5rem); padding-top: 1.2rem;
   border-top: 1px solid rgb(var(--ground-rgb) / 0.15); font-size: 0.85rem; color: rgb(var(--ground-rgb) / 0.6); }
 .ft__base p { margin: 0; }
+.ft__credit { display: flex; align-items: center; gap: 8px; }
+.tpc { display: inline-flex; align-items: center; min-height: 24px; opacity: 0.85; transition: opacity 0.3s ease; }
+.tpc:is(:hover, :focus-visible) { opacity: 1; }
+.tpc img { display: block; width: 209px; height: 16px; }
 .ft__mark { display: flex; justify-content: center; overflow: hidden; margin: clamp(1rem, 0.5rem + 2vw, 2.5rem) calc(var(--gutter) * -1) 0; padding: 0;
   font: 400 17.4vw/0.8 var(--f-display); letter-spacing: -0.03em; white-space: nowrap; color: var(--cream-1); }
 .ft__mark span { display: inline-block; padding-bottom: 0.06em; }

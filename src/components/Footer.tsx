@@ -41,6 +41,10 @@ export function Footer() {
       </div>
       <div className="ft__base">
         <p>© Regent Travels, since {site.founded}. All rights reserved.</p>
+        <p className="ft__credit">Website designed by
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <a className="tpc" href="https://www.thepixelcollective.in/" target="_blank" rel="noopener" aria-label="The Pixel Collective, opens in a new tab"><img src="/credit/pixel-collective.svg" width="209" height="16" alt="" /></a>
+        </p>
         <a href="#">Back to top</a>
       </div>
       <p className="ft__mark" aria-hidden="true">{[...site.name].map((ch, i) => <span key={i}>{ch === ' ' ? ' ' : ch}</span>)}</p>
