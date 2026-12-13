@@ -77,4 +77,18 @@ export const tunnel = {
   ],
 };
 
+// Floating AI trip bar (after the jiro.build Tripleo template). Suggestions are typed out in turn.
+export const askBar = {
+  label: 'Describe the trip you have in mind',
+  suggestions: [
+    'Plan a honeymoon in the Maldives',
+    'Chase the Northern Lights for five nights',
+    'A Swiss Alps rail journey in June',
+    'A family safari in the Masai Mara',
+    'Walk the Inca Trail to Machu Picchu',
+    'An Antarctica expedition next winter',
+  ],
+  action: '#contact', // the brief is kept in sessionStorage('regent:brief') for the enquiry step
+};
+
 export type Site = typeof site;
