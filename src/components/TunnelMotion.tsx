@@ -46,12 +46,12 @@ export function TunnelMotion() {
         ring.style.transform = `translate(-50%, -50%) translateZ(${z}px)`;
         ring.style.opacity = String(gsap.utils.clamp(0, 1, (z + 3400) / 1200) * gsap.utils.clamp(0, 1, (700 - z) / 700));
       });
-      // Copy: faint and soft at first, sharp by a third of the way, then holds (it does not leave).
-      const k = gsap.utils.clamp(0, 1, p / 0.32);
-      const e = 1 - Math.pow(1 - k, 3);
-      copy.style.opacity = String(0.22 + 0.78 * e);
-      copy.style.filter = e >= 0.999 ? 'none' : `blur(${(1 - e) * 8}px)`;
-      copy.style.transform = `scale(${0.72 + 0.28 * e})`; // approaches the viewer, as in the reference
+      // Copy: starts tiny, faint and soft deep in the tunnel and approaches over the same scroll as the cards,
+      // arriving full size and sharp exactly as the last card leaves. It then holds (it does not leave).
+      const e = p < 1 ? p * (2 - p) * 0.5 + p * 0.5 : 1; // gentle ease-out, linear enough to track the cards
+      copy.style.opacity = String(0.2 + 0.8 * Math.min(1, e * 1.4));
+      copy.style.filter = e >= 0.999 ? 'none' : `blur(${(1 - e) * 6}px)`;
+      copy.style.transform = `scale(${0.22 + 0.78 * e})`;
     };
     place(0);
 
