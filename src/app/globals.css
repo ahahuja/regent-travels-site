@@ -672,3 +672,97 @@ body { counter-reset: sec; }
 /* "Where Luxury Meets" section: content centred in the screen (equal room above and below), so it sits midway
    between the nav and the AI bar (Arun, 13 Dec). */
 .motion .tunnel__stage { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); }
+
+/* ── Section 3: the altitude climb (Arun, 13 Dec) ─────────────── */
+/* Undo: ?xp=index shows the earlier pinned index instead. */
+:root:not([data-xp='index']) .xp { display: none; }
+:root[data-xp='index'] .alt { display: none; }
+
+.alt { --alt-r: 18px; --alt-sky: var(--cream-1); position: relative; background: var(--cream-1); color: var(--navy); }
+.alt__stage { position: relative; padding: clamp(4rem, 3rem + 4vw, 7rem) var(--gutter); }
+.alt__head { position: relative; z-index: 1; }
+.alt__title .it { color: var(--accent); }
+/* Static list (no JS / reduced motion): photo beside its text, the height first. */
+.alt__list { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(2.5rem, 2rem + 3vw, 5rem); }
+.alt__stop { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gutter); row-gap: 1.25rem; align-items: center; }
+.alt__photo { grid-column: 6 / -1; margin: 0; border-radius: var(--alt-r); overflow: hidden; aspect-ratio: 16 / 10; background: rgb(var(--ink-rgb) / 0.08); }
+.alt__photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.alt__text { grid-column: 1 / span 5; grid-row: 1; display: grid; gap: 0.8rem; justify-items: start; }
+.alt__height { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.6em; font: 500 var(--t-s)/1.3 var(--f-body); color: rgb(var(--ink-rgb) / 0.62); }
+.alt__height b { font-weight: 600; color: var(--accent); letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
+.alt__name { font: 400 clamp(1.9rem, 1.2rem + 2vw, 3.2rem)/1.04 var(--f-display); letter-spacing: -0.012em; margin: 0; }
+.alt__place { font: italic 400 var(--t-s)/1.2 var(--f-display); color: rgb(var(--ink-rgb) / 0.7); }
+.alt__line { font-size: var(--t-lead, 1rem); line-height: 1.6; color: rgb(var(--ink-rgb) / 0.72); max-width: 40ch; }
+.alt__cta { margin-top: 0.4rem; }
+.alt__sky, .alt__meter, .alt__ruler, .alt__count { display: none; }
+@media (max-width: 900px) { .alt__photo, .alt__text { grid-column: 1 / -1; } .alt__text { grid-row: 2; } }
+
+/* Live: one pinned stage, everything stacked in a 3-column grid (text | ruler | photo). */
+.alt.is-live .alt__pin { height: 680vh; }
+.alt.is-live .alt__stage { position: sticky; top: 0; height: 100svh; overflow: clip; isolation: isolate; background: var(--alt-sky);
+  padding: calc(clamp(5rem, 3.6rem + 3.4vw, 7.5rem) + clamp(1rem, 0.6rem + 1.2vw, 2rem)) var(--gutter) calc(5.5rem + env(safe-area-inset-bottom, 0px));
+  display: grid; column-gap: clamp(1rem, 0.5rem + 1.5vw, 2.5rem); row-gap: 1rem;
+  grid-template-columns: minmax(0, 5fr) minmax(4.5rem, 0.9fr) minmax(0, 6.4fr); grid-template-rows: auto 1fr auto;
+  grid-template-areas: 'head ruler photo' 'text ruler photo' 'meter ruler photo';
+  transition: color 0.6s ease; }
+.alt.is-live .alt__head { grid-area: head; margin: 0; }
+.alt.is-live :is(.alt__list, .alt__stop) { display: contents; }
+.alt.is-live .alt__photo { grid-area: photo; aspect-ratio: auto; height: 100%; min-height: 0; z-index: 1;
+  will-change: clip-path; box-shadow: 0 30px 60px -40px rgb(var(--ink-deep-rgb) / 0.6); }
+.alt.is-live .alt__photo img { filter: brightness(1.06) contrast(1.02); will-change: translate, scale; }
+.alt.is-live .alt__text { grid-area: text; align-self: center; z-index: 2; opacity: 0; translate: 0 1.2rem; filter: blur(6px); pointer-events: none;
+  transition: opacity 0.5s ease, translate 0.7s cubic-bezier(0.16, 1, 0.3, 1), filter 0.5s ease; }
+.alt.is-live .alt__stop.is-active .alt__text { opacity: 1; translate: 0 0; filter: none; pointer-events: auto; transition-delay: 0.08s; }
+.alt.is-live .alt__height { display: none; } /* the altimeter carries it */
+
+/* Altimeter */
+.alt.is-live .alt__meter { grid-area: meter; display: grid; grid-template-columns: auto auto; justify-content: start; align-items: baseline; column-gap: 0.25em; margin: 0; z-index: 2; }
+.alt__num { font: 400 clamp(3.6rem, 1.4rem + 7vw, 9rem)/0.9 var(--f-display); letter-spacing: -0.03em; font-variant-numeric: lining-nums tabular-nums; }
+.alt__unit { font: italic 400 clamp(1.4rem, 0.8rem + 1.8vw, 2.6rem)/1 var(--f-display); color: var(--accent); }
+.alt__above { grid-column: 1 / -1; margin-top: 0.6rem; font: 500 0.6875rem/1 var(--f-body); letter-spacing: 0.16em; text-transform: uppercase; color: rgb(var(--ink-rgb) / 0.55); }
+
+/* Ruler: powers of ten, the eight stops as dots, an orange marker riding the climb. */
+.alt.is-live .alt__ruler { grid-area: ruler; display: block; position: relative; margin: 0.5rem 0; z-index: 2; }
+.alt__track { position: absolute; left: 0.5rem; top: 0; bottom: 0; width: 1px; background: rgb(var(--ink-rgb) / 0.2); }
+.alt__mark { position: absolute; left: 0.5rem; bottom: calc(var(--y) * 100%); translate: 0 50%; display: flex; align-items: center; gap: 0.45rem;
+  font: 500 0.625rem/1 var(--f-body); letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; color: rgb(var(--ink-rgb) / 0.5); }
+.alt__mark i { width: 0.5rem; height: 1px; background: currentColor; }
+.alt__dot { position: absolute; left: 0.5rem; bottom: calc(var(--y) * 100%); width: 0.5rem; height: 0.5rem; translate: -50% 50%; border-radius: 50%;
+  background: var(--alt-sky); box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / 0.45); cursor: pointer; transition: background-color 0.4s, box-shadow 0.4s; }
+.alt__dot.is-past { background: var(--accent); box-shadow: none; }
+.alt__pos { position: absolute; left: 0.5rem; bottom: calc(var(--y, 0) * 100%); width: 0.9rem; height: 2px; translate: -0.25rem 50%; background: var(--accent); border-radius: 2px; }
+.alt__pos::before { content: ''; position: absolute; left: -0.35rem; top: 50%; translate: 0 -50%; border: 0.3rem solid transparent; border-left-color: var(--accent); }
+
+/* Counter */
+.alt.is-live .alt__count { display: block; grid-area: photo; align-self: start; justify-self: end; z-index: 3; margin: 1rem 1.2rem; padding: 0.4em 0.75em; border-radius: 6px;
+  font: 500 0.75rem/1 var(--f-body); letter-spacing: 0.12em; color: #fff; background: rgb(var(--ink-deep-rgb) / 0.35); backdrop-filter: blur(8px); }
+
+/* Sky: stars from Machu Picchu up, a slow aurora at the top (idle motion). */
+.alt.is-live .alt__sky { display: block; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.alt__stars { position: absolute; inset: 0; width: 100%; height: 100%; opacity: var(--alt-stars, 0); }
+.alt__stars circle { fill: #fff; animation: alt-twinkle 4s ease-in-out infinite alternate; }
+@keyframes alt-twinkle { from { opacity: 0.25; } to { opacity: 1; } }
+.alt__aurora { position: absolute; inset: -20% -10% 30% -10%; opacity: var(--alt-aurora, 0); filter: blur(40px);
+  background: radial-gradient(40% 30% at 30% 40%, rgb(64 224 160 / 0.45), transparent 70%), radial-gradient(35% 25% at 65% 30%, rgb(110 140 255 / 0.3), transparent 70%),
+    radial-gradient(30% 22% at 80% 55%, rgb(180 110 255 / 0.22), transparent 70%);
+  animation: alt-aurora 14s ease-in-out infinite alternate; }
+@keyframes alt-aurora { from { translate: -3% 0; scale: 1 1; } to { translate: 3% 2%; scale: 1.08 0.92; } }
+
+/* Night: past the edge of space the ink turns to cream (nav and AI bar follow via data-tone). */
+.alt.is-night { --ink-rgb: 247 244 239; --navy: #f7f4ef; color: #f7f4ef; }
+.alt.is-night .alt__count { background: rgb(255 255 255 / 0.12); }
+:root:not([data-type='regent']) .alt.is-night .alt__head > .label { color: rgb(247 244 239 / 0.75); }
+
+/* Phones: title, photo, text, altimeter stacked; a slim ruler on the right edge. */
+@media (max-width: 900px) {
+  .alt.is-live .alt__pin { height: 600vh; }
+  .alt.is-live .alt__stage { grid-template-columns: minmax(0, 1fr) 1.5rem; grid-template-rows: auto minmax(0, 0.9fr) auto auto; row-gap: 0.9rem;
+    grid-template-areas: 'head ruler' 'photo ruler' 'text ruler' 'meter ruler'; padding-top: calc(5rem + 1rem); }
+  .alt__mark { font-size: 0; gap: 0; }
+  .alt.is-live .alt__line { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .alt.is-live .alt__text { gap: 0.5rem; align-self: start; }
+  .alt.is-live .alt__cta { display: none; }
+  .alt.is-live .alt__name { font-size: clamp(1.6rem, 1.2rem + 2vw, 2.2rem); }
+  .alt__num { font-size: clamp(3rem, 2rem + 6vw, 4.5rem); }
+}
+@media (prefers-reduced-motion: reduce) { .alt__stars circle, .alt__aurora { animation: none; } }

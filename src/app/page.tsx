@@ -1,5 +1,6 @@
 import { Fraunces } from 'next/font/google';
 import { Departures } from '@/components/Departures';
+import { Climb } from '@/components/Climb';
 import { Experiences } from '@/components/Experiences';
 import { Hero } from '@/components/Hero';
 import { AskBar } from '@/components/AskBar';
@@ -11,7 +12,7 @@ import { experiencesV3, heroSantoriniV3, tunnelV3 } from '@/data/site';
 const fraunces = Fraunces({ subsets: ['latin'], style: ['normal', 'italic'], axes: ['opsz', 'SOFT', 'WONK'], display: 'swap' });
 
 
-const sel = ':is(.hero__line,.hero__title,.tunnel__title,.tunnel__num,.tunnel__score,.mmenu__link,.loader__count,.xp__title,.xp__name,.dep__title,.dep__name)';
+const sel = ':is(.hero__line,.hero__title,.tunnel__title,.tunnel__num,.tunnel__score,.mmenu__link,.loader__count,.xp__title,.xp__name,.alt__num,.dep__title,.dep__name)';
 const css = `:root{--f-display:${fraunces.style.fontFamily}, Georgia, serif}
 ${sel}{font-weight:400 !important;letter-spacing:-0.012em !important;font-variation-settings:'SOFT' 0,'WONK' 0;font-optical-sizing:auto}
 .hero__title,.hero__line{line-height:1.02 !important}
@@ -25,7 +26,9 @@ export default function Home() {
       <style>{css}</style>
       <Hero hero={heroSantoriniV3} variant="santorini" />
       <Tunnel data={tunnelV3} marquee />
-      <Experiences data={experiencesV3} />
+      {/* Section 3 is now the altitude climb (Arun, 13 Dec); ?xp=index brings back the pinned index for comparison. */}
+      <Climb />
+      <Experiences data={experiencesV3} id="experiences-index" />
       <Departures />
       <AskBar />
     </>

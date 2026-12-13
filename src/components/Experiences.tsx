@@ -5,10 +5,10 @@ import { experiences } from '@/data/site';
 import { rich, plain } from './rich';
 import { ExperiencesMotion } from './ExperiencesMotion';
 
-export function Experiences({ data = experiences }: { data?: typeof experiences }) {
+export function Experiences({ data = experiences, id = 'experiences' }: { data?: typeof experiences; id?: string }) {
   const { label, title, items } = data;
   return (
-    <section id="experiences" className="xp" aria-labelledby="xp-title">
+    <section id={id} className="xp" aria-labelledby="xp-title">
       <div className="xp__pin">
         <div className="xp__stage">
           <div className="xp__head">

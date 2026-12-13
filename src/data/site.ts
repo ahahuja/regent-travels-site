@@ -133,3 +133,25 @@ export const experiencesV3 = { ...experiences, title: '*Eight journeys,* one of 
 export const tunnelV3 = { ...tunnel, titleLines: ['Where Luxury Meets', '*Meaningful Experiences*'] };
 
 export type Site = typeof site;
+
+// Section 3 (Arun, 13 Dec, option 1 "The altitude climb"): the same eight signature experiences, ordered by how
+// high each one takes you, from an overwater villa to the aurora. Altitudes are real, rounded reference figures:
+// Lake Malawi's surface 468 m; Masai Mara reserve 1,500 to 2,180 m (its floor used); Oberalp Pass, the Glacier
+// Express's highest point, 2,033 m; Machu Picchu 2,430 m; MiG-29 edge-of-space flights advertise about 20 km
+// (17 km guaranteed); the aurora's lower edge sits around 100 km. Captions are verbatim from Regent's pages.
+const xpBy = (slug: string) => experiences.items.find((x) => x.slug === slug)!;
+export const climb = {
+  label: 'Signature experiences',
+  title: '*From sea level* to the edge of space',
+  stops: [
+    { ...xpBy('maldives'), alt: 0, where: 'Sea level, overwater' },
+    { ...xpBy('antarctica'), alt: 0, where: 'Sea level, by expedition ship' },
+    { ...xpBy('malawi'), alt: 468, where: 'Lake Malawi' },
+    { ...xpBy('masai-mara'), alt: 1500, where: 'The Mara plains' },
+    { ...xpBy('swiss-alps'), alt: 2033, where: 'Oberalp Pass, Glacier Express' },
+    { ...xpBy('machu-picchu'), alt: 2430, where: 'The Incan citadel' },
+    { ...xpBy('edge-of-space'), alt: 20000, where: 'About 20 km, in a MiG-29' },
+    { ...xpBy('northern-lights'), alt: 100000, where: 'Where the aurora begins' },
+  ],
+  explore: 'Explore the journey',
+};
