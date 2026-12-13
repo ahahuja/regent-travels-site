@@ -769,3 +769,6 @@ body { counter-reset: sec; }
 /* Climb: no visible title; each trip's text sits vertically centred in the stage, the altimeter stays bottom-left (Arun, 13 Dec). */
 .alt.is-live .alt__text { grid-row: 1 / -1; grid-column: 1; align-self: center; }
 @media (max-width: 900px) { .alt.is-live .alt__text { grid-area: text; align-self: start; } }
+/* Climb text ~100px higher on a 900px-tall desktop, scaling with screen height (Arun, 13 Dec). Phones unchanged.
+   Centred in its area, so a bottom margin of 2x lifts it by x. */
+@media (min-width: 901px) { .alt.is-live .alt__text { margin-bottom: 22vh; } }
