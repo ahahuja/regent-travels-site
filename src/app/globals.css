@@ -890,3 +890,8 @@ body { counter-reset: sec; }
 }
 /* Passport on phones: a small gap under the 01 / 06 counter (the cover overhangs the pages by 0.7rem). */
 @media (max-width: 900px) { .pp.is-live .pp__book { margin-top: 1.4rem; --ph: min(calc((100svh - 23rem) / 2), calc(var(--pw) * 0.8)); } }
+/* Phones: less air between the departures board and the passport (Arun, 13 Dec). */
+@media (max-width: 900px) {
+  .dep { padding-bottom: 1.5rem; }
+  .pp.is-live .pp__stage { padding-top: calc(5rem + 0.4rem); }
+}
