@@ -23,7 +23,7 @@ const GoogleMark = () => (
   </svg>
 );
 import { RollLabel } from './RollLabel';
-import { plain, segments } from './rich';
+import { plain, rich, segments } from './rich';
 import { TunnelMotion } from './TunnelMotion';
 
 // Four-point star used between marquee repeats (after Voyara's "Kyoto ✦ Kyoto" band).
@@ -61,7 +61,7 @@ export function Tunnel({ data = tunnel, marquee = false }: { data?: typeof tunne
                 <span className="mq" aria-hidden="true">
                   {[0, 1].map((k) => (
                     <span key={k} className="mq__track">
-                      {[0, 1].map((i) => <span key={i} className="mq__item">{plain(title)}<Spark /></span>)}
+                      {[0, 1].map((i) => <span key={i} className="mq__item">{titleLines.map((l) => <span key={l} className="mq__part">{rich(l)}</span>)}<Spark /></span>)}
                     </span>
                   ))}
                 </span>
