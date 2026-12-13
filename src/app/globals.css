@@ -555,7 +555,7 @@ body:has(.askbar) .hero__cue { bottom: calc(2vh + 5.5rem); }
 body { counter-reset: sec; }
 :root:not([data-type='regent']) :is(.tunnel__title, .xp__title, .dep__title, .pp__title, .bp-sec__title) { font-size: var(--t-section); line-height: 1.02; }
 :root:not([data-type='regent']) .hero--santorini .hero__beat--0 .hero__line { font-size: clamp(2.2rem, 0.8rem + 2.9vw, 3.6rem); }
-:root:not([data-type='regent']) .hero__title { font-size: var(--t-xl); } /* matches the beats (Arun, 13 Dec) */
+:root:not([data-type='regent']) .hero__title { font-size: calc(var(--t-xl) * 1.1); } /* beats' size + 10% (Arun, 13 Dec) */
 /* Italic accents: serif italic in orange (not on the white title over the film). */
 :root:not([data-type='regent']) :is(.tunnel__title, .xp__title, .dep__title, .pp__title, .bp-sec__title, .hero__line) .it { color: var(--accent); }
 :root:not([data-type='regent']) .tunnel__title .is-muted.it { color: var(--accent); }
