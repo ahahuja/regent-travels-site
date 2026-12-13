@@ -1003,10 +1003,10 @@ body { counter-reset: sec; }
   .bp-art--l { left: calc(var(--gutter) + 2vw); }
   .bp-art--r { right: calc(var(--gutter) + 2vw); }
 }
-.bp-art__float { animation: bp-float 6s ease-in-out infinite alternate; }
-.bp-art__float--slow { animation-duration: 8s; }
-@keyframes bp-float { to { translate: 0 -10px; } }
-@media (prefers-reduced-motion: reduce) { .bp-art__float { animation: none; } }
+/* Dashes march slowly toward the plane. */
+.bp-art__route { animation: bp-route 2.4s linear infinite; }
+@keyframes bp-route { to { stroke-dashoffset: -24; } }
+@media (prefers-reduced-motion: reduce) { .bp-art__route { animation: none; } }
 @media (max-width: 760px) {
   :root:not([data-bp='side']) .bp-sec.is-live .bp-sec__stage { row-gap: 2rem; }
 }
