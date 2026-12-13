@@ -48,4 +48,22 @@ export const site = {
   },
 };
 
+// v2 section 2: the intro tunnel. Destination cards fly out of a perspective tunnel around the copy.
+// Photos and names are Regent's own experience cards from regenttravels.net.
+export const tunnel = {
+  title: 'Where Luxury Meets Meaningful Experiences',
+  body: 'Travel is no longer about where you go, but how deeply you experience it. From serene escapes to culturally rich encounters, every journey is crafted to indulge your senses and enrich your soul.',
+  cta: { label: 'Know more', href: '#experiences' },
+  cards: [
+    { img: '/experiences/northern-lights.webp', name: 'Chasing the Northern Lights', place: 'Aurora borealis' },
+    { img: '/experiences/machu-picchu.webp', name: 'The Inca Trail, reimagined', place: 'Machu Picchu, Peru' },
+    { img: '/experiences/maldives.webp', name: 'A slice of heaven', place: 'Maldives' },
+    { img: '/experiences/masai-mara.webp', name: 'Roam in the wilderness', place: 'Masai Mara, Kenya' },
+    { img: '/experiences/swiss-alps.webp', name: 'Journey through the Swiss Alps', place: 'Swiss Alps' },
+    { img: '/experiences/malawi.webp', name: 'Among stories and traditions', place: 'Malawi' },
+    { img: '/experiences/antarctica.webp', name: 'Ice, vast and untouched', place: 'Antarctica' },
+    { img: '/experiences/edge-of-space.webp', name: 'At the edge of space', place: 'Space flight' },
+  ],
+};
+
 export type Site = typeof site;
