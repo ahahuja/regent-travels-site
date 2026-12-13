@@ -74,15 +74,20 @@ export function DawnMotion() {
         const lon = mapDots[i] / 10, lat = mapDots[i + 1] / 10;
         const [x, y] = px(lon, lat); if (x < -4 || x > W + 4) continue;
         const age = lon - lineLon(L, lat); // degrees since sunrise; the newest light is warmest
-        ctx.fillStyle = age <= 0 ? 'rgba(242,233,218,0.2)' : age < 25 ? `rgba(255,${Math.round(150 + age * 2.8)},${Math.round(100 + age * 3.3)},0.9)` : 'rgba(246,220,182,0.78)';
-        ctx.fillRect(x - 1, y - 1, 2, 2);
+        const hot = age > 0 && age < 30, r = hot ? 1.4 : 1;
+        ctx.fillStyle = age <= 0 ? 'rgba(242,233,218,0.2)' : hot ? `rgb(255,${Math.round(110 + age * 3.6)},${Math.round(60 + age * 4)})` : 'rgba(255,228,190,0.92)';
+        ctx.fillRect(x - r, y - r, r * 2, r * 2);
       }
       // The line itself.
       if (L < 180 && L > -180) {
-        ctx.save(); ctx.shadowColor = '#ff8a5c'; ctx.shadowBlur = 18;
-        ctx.strokeStyle = 'rgba(255,180,138,0.9)'; ctx.lineWidth = 1.4; ctx.beginPath();
+        ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round'; ctx.shadowColor = '#ff7a3d';
+        ctx.beginPath();
         for (let lat = TOP; lat >= BOT; lat -= 5) { const [x, y] = px(lineLon(L, lat), lat); if (lat === TOP) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
-        ctx.stroke(); ctx.restore();
+        // Soft wide bloom, then a bright core: the sunrise should read from across the room.
+        for (const [w, a, b] of [[70, 0.07, 60], [28, 0.16, 40], [8, 0.35, 24], [2, 1, 14]]) {
+          ctx.lineWidth = w; ctx.shadowBlur = b; ctx.strokeStyle = w === 2 ? 'rgb(255,214,170)' : `rgba(255,122,61,${a})`; ctx.stroke();
+        }
+        ctx.restore();
       }
       // Pins; the newest one dawn has reached is "current".
       let cur = -1, curLon = 999;

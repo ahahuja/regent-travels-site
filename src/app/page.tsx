@@ -37,8 +37,8 @@ export default function Home() {
       <Climb />
       <Experiences data={experiencesV3} id="experiences-index" />
       <Departures />
-      <Passport />
       <Partners />
+      <Passport />
       <Dawn />
       <Boarding />
       <DestMarquee />
