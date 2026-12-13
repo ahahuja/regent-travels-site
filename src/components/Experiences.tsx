@@ -17,7 +17,7 @@ export function Experiences({ data = experiences }: { data?: typeof experiences 
           </div>
           <ol className="xp__list">
             {items.map((x, i) => (
-              <li key={x.slug} className={`xp__item${i === 0 ? ' is-active' : ''}`} data-i={i}>
+              <li key={x.slug} className={`xp__item${i === 0 ? ' is-active' : ''}`} data-i={i} data-hero={`/experiences/featured/${x.slug}.webp`}>
                 <a href={x.href} className="xp__link">
                   <span className="xp__num">{String(i + 1).padStart(2, '0')}</span>
                   <span className="xp__name">{x.name}</span>

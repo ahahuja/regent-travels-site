@@ -28,6 +28,7 @@ void main(){
   vec4 a = texture2D(A, cover(uv + d * m, ia));
   vec4 b = texture2D(B, cover(uv - d * (1. - m), ib));
   vec3 c = mix(b.rgb, a.rgb, k);
+  c = pow(c, vec3(.86)) * 1.06; // the source photos carry a baked-in dark overlay: lift them
   float rim = smoothstep(.0, .06, abs(f * .75 + (1. - uv.y) * .35 - edge)) ; c += (1. - rim) * .06 * step(.001, m) * step(m, .999);
   gl_FragColor = vec4(c, 1.);
 }`;
@@ -63,7 +64,7 @@ export function ExperiencesMotion() {
     const size: [number, number][] = imgs.map(() => [562, 812]);
     const load = (i: number) => {
       if (tex[i] || i < 0 || i >= N) return;
-      const im = new Image(); im.decoding = 'async'; im.src = imgs[i].currentSrc || imgs[i].src;
+      const im = new Image(); im.decoding = 'async'; im.src = items[i].dataset.hero || imgs[i].currentSrc || imgs[i].src;
       im.onload = () => {
         const t = gl.createTexture()!; gl.bindTexture(gl.TEXTURE_2D, t);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im);
