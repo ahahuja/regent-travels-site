@@ -1,9 +1,9 @@
 'use client';
 // Fixed bottom "plan with AI" bar (after the jiro.build Tripleo template). The empty field types out trip ideas
-// in turn; "+" opens them as tappable chips; the mic dictates where the browser supports speech; the plane sends.
+// in turn; "+" opens them as tappable chips; mic and send are demo placeholders for now (Arun: nothing happens yet).
 // It rises in after the page intro, steps aside while scrolling down (so it never sits on content) and returns
 // on scroll up or when focused.
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { prefersReducedMotion } from '@/engine';
@@ -11,8 +11,6 @@ import { usePage } from '@/engine/next';
 import { askBar } from '@/data/site';
 
 gsap.registerPlugin(ScrollTrigger);
-
-type Rec = { start(): void; stop(): void; onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onend: (() => void) | null; lang: string; interimResults: boolean };
 
 const Plane = ({ cls }: { cls: string }) => (
   <svg className={`cta__plane ${cls}`} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -24,16 +22,8 @@ export function AskBar() {
   const root = useRef<HTMLFormElement>(null);
   const ghost = useRef<HTMLSpanElement>(null);
   const input = useRef<HTMLInputElement>(null);
-  const rec = useRef<Rec | null>(null);
   const [value, setValue] = useState('');
   const [open, setOpen] = useState(false);
-  const [canTalk, setCanTalk] = useState(false);
-  const [listening, setListening] = useState(false);
-
-  useEffect(() => {
-    const w = window as unknown as { SpeechRecognition?: new () => Rec; webkitSpeechRecognition?: new () => Rec };
-    setCanTalk(Boolean(w.SpeechRecognition || w.webkitSpeechRecognition));
-  }, []);
 
   usePage(() => {
     const bar = root.current, g = ghost.current;
@@ -62,20 +52,8 @@ export function AskBar() {
   // Demo placeholder (Arun, 13 Dec): sending does nothing yet.
   const submit = (e: React.FormEvent) => { e.preventDefault(); };
 
-  const talk = () => {
-    if (listening) { rec.current?.stop(); return; }
-    const w = window as unknown as { SpeechRecognition?: new () => Rec; webkitSpeechRecognition?: new () => Rec };
-    const R = w.SpeechRecognition || w.webkitSpeechRecognition;
-    if (!R) return;
-    const r = new R(); rec.current = r;
-    r.lang = 'en-IN'; r.interimResults = true;
-    r.onresult = (ev) => setValue(Array.from(ev.results).map((x) => x[0].transcript).join(''));
-    r.onend = () => setListening(false);
-    setListening(true); r.start();
-  };
-
   return (
-    <form ref={root} className={`askbar${value ? ' has-value' : ''}${open ? ' is-open' : ''}`} onSubmit={submit} role="search" aria-label="Plan a trip with AI">
+    <form ref={root} className={`askbar${value ? ' has-value' : ''}${open ? ' is-open' : ''}`} onSubmit={submit} role="search" aria-label="Trip planner (coming soon)">
       <ul className="askbar__ideas" id="askbar-ideas" hidden={!open}>
         {askBar.suggestions.map((s) => (
           <li key={s}><button type="button" className="askbar__idea" onClick={() => { setValue(s); setOpen(false); input.current?.focus(); }}>{s}</button></li>
@@ -90,11 +68,9 @@ export function AskBar() {
           <input ref={input} className="askbar__input" type="text" value={value} onChange={(e) => setValue(e.target.value)} autoComplete="off" enterKeyHint="send" />
           <span className="askbar__ghost" aria-hidden="true"><span ref={ghost}>{askBar.suggestions[0]}</span><i className="askbar__caret" /></span>
         </label>
-        {canTalk && (
-          <button type="button" className={`askbar__btn askbar__mic${listening ? ' is-on' : ''}`} aria-label={listening ? 'Stop dictation' : 'Speak your trip'} aria-pressed={listening} onClick={talk}>
+                  <button type="button" className="askbar__btn askbar__mic" aria-label="Voice input (coming soon)">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" strokeWidth="1.6" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
           </button>
-        )}
         <button type="submit" className="cta askbar__send" aria-label="Start planning">
           <span className="cta__icon"><Plane cls="cta__plane--a" /><Plane cls="cta__plane--b" /></span>
         </button>
