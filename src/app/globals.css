@@ -596,3 +596,42 @@ body { counter-reset: sec; }
 :root:not([data-type='regent']) :is(.hero__beat--1, .hero__beat--2) .hero__line .it { color: inherit; }
 :root:not([data-type='regent']) .tunnel__title .mq__item .it { color: inherit; }
 :root:not([data-type='regent']) .tunnel__title .mq__item .mq__hl { color: var(--accent); }
+
+/* ---- Main nav: hide on scroll down / show on scroll up (like the AI bar), Vita-style mobile menu (Arun, 13 Dec) ---- */
+.header { transition: background-color 0.5s ease, color 0.5s ease, border-color 0.5s ease, backdrop-filter 0.5s ease, -webkit-backdrop-filter 0.5s ease,
+  translate 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+.header.is-away { translate: 0 calc(-100% - 2px); }
+.header.is-away::before { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .header { transition-property: background-color, color, border-color, backdrop-filter; } }
+
+@media (max-width: 900px) {
+  .header__cta-cell { padding: 0; border-left: 1px solid var(--hdr-line); }
+  /* Vita burger: two lines of different lengths in its own hairline cell; they cross into an X. */
+  .burger { width: clamp(4.5rem, 3.6rem + 3.4vw, 7.5rem); height: 100%; border-radius: 0; background: transparent; color: inherit; }
+  .burger i { width: 1.5rem; margin-left: -0.75rem; height: 1.5px; }
+  .burger i:last-child { width: 0.95rem; margin-left: -0.2rem; }
+  .burger[aria-expanded='true'] i:last-child { width: 1.5rem; margin-left: -0.75rem; }
+}
+/* Panel: dark ground, very large links, each led by a faint "+". */
+.mmenu { background: var(--navy); color: var(--cream-1); }
+.mmenu__item { border-bottom: 0; animation: mm-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(0.08s + var(--n, 0) * 0.06s); }
+.mmenu__item:nth-child(1) { --n: 0; } .mmenu__item:nth-child(2) { --n: 1; } .mmenu__item:nth-child(3) { --n: 2; }
+.mmenu__item:nth-child(4) { --n: 3; } .mmenu__item:nth-child(5) { --n: 4; }
+@keyframes mm-rise { from { opacity: 0; translate: 0 1.2rem; } }
+.mmenu__link { justify-content: flex-start; gap: 0.12em; padding: 0.22em 0; font: 400 clamp(2.4rem, 1.4rem + 5vw, 3.6rem)/1.05 var(--f-display); letter-spacing: -0.03em; color: inherit; }
+.mmenu__plus { display: inline-block; font: 300 0.8em/1 var(--f-body); color: rgb(var(--ground-rgb) / 0.35); transition: rotate 0.45s cubic-bezier(0.16, 1, 0.3, 1), color 0.3s; }
+.mmenu__link[aria-expanded='true'] .mmenu__plus { rotate: 45deg; color: var(--accent); }
+.mmenu__link:is(:hover, :focus-visible) .mmenu__plus { color: var(--accent); }
+.mmenu__sub { padding: 0.2rem 0 1rem 2.2rem !important; }
+.mmenu__sub a { color: rgb(var(--ground-rgb) / 0.7); }
+.mmenu__foot { justify-items: stretch; animation: mm-rise 0.7s 0.35s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.mmenu__contact { color: rgb(var(--ground-rgb) / 0.6); text-align: center; }
+/* Full-width white pill. */
+.mmenu .mmenu__cta { display: flex; width: 100%; }
+.mmenu .mmenu__cta .cta__pill { flex: 1; justify-content: center; background: #fff; color: var(--navy); }
+.mmenu .mmenu__cta .cta__icon { background: #fff; color: var(--navy); }
+/* Bar over the open panel: white logo, white text, light hairlines. */
+.menu-open .header { color: #fff; --hdr-line: rgb(255 255 255 / 0.18); translate: none; }
+.menu-open .header__logo { opacity: 0; }
+.menu-open .header__logo--white { opacity: 1; }
+@media (max-width: 900px) { .header__brand { border-right: 0; } }

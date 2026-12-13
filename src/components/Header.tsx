@@ -1,8 +1,10 @@
 'use client';
 // Header bar after vita-travel.webflow.io: logo cell | links | CTA cell, clear at the top, glass from the first
 // scroll. Links per Arun's screenshot: uppercase, Experiences and Destinations open a dropdown (hover or click).
-// Phones: the plane CTA becomes a hamburger that opens a full-screen menu.
-import { useEffect, useState } from 'react';
+// Phones: the plane CTA becomes a hamburger that opens a full-screen menu (after Vita: dark panel, very large
+// links with a faint "+", full-width white pill near the bottom).
+// Like the AI bar (Arun, 13 Dec): the bar steps away while scrolling down and comes back on scroll up.
+import { useEffect, useRef, useState } from 'react';
 import { FlightCta } from './FlightCta';
 import { RollLabel } from './RollLabel';
 import { site } from '@/data/site';
@@ -28,10 +30,29 @@ export function Header() {
     if (menu) stopScroll(); else startScroll();
   }, [menu]);
 
+  // Hide on scroll down, show on scroll up (never while a menu is open or focus is inside the bar).
+  const bar = useRef<HTMLElement>(null);
+  const busy = useRef(false);
+  useEffect(() => { busy.current = menu || drop !== null; }, [menu, drop]);
+  useEffect(() => {
+    let last = scrollY, acc = 0;
+    const onScroll = () => {
+      const el = bar.current; if (!el) return;
+      const y = scrollY, d = y - last; last = y;
+      if (busy.current || el.contains(document.activeElement)) { el.classList.remove('is-away'); acc = 0; return; }
+      acc = Math.sign(d) === Math.sign(acc) ? acc + d : d; // small jitters don't flip it
+      if (y < 80) el.classList.remove('is-away');
+      else if (acc > 6) el.classList.add('is-away');
+      else if (acc < -6) el.classList.remove('is-away');
+    };
+    addEventListener('scroll', onScroll, { passive: true });
+    return () => removeEventListener('scroll', onScroll);
+  }, []);
+
   const close = () => { setMenu(false); setDrop(null); };
 
   return (
-    <header className="header">
+    <header className="header" ref={bar}>
       <a href="#main" className="header__brand" aria-label={`${site.name}, home`} onClick={close}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className="header__logo" src="/logo-colour.svg" alt="" width={381} height={180} />
@@ -71,19 +92,19 @@ export function Header() {
                 {n.items ? (
                   <>
                     <button type="button" className="mmenu__link" aria-expanded={acc === n.label} onClick={() => setAcc((a) => (a === n.label ? null : n.label))}>
-                      {n.label}<Chevron />
+                      <span className="mmenu__plus" aria-hidden="true">+</span>{n.label}
                     </button>
                     <ul className="mmenu__sub" hidden={acc !== n.label}>
                       {n.items.map((it) => <li key={it.label}><a href={it.href} onClick={close}>{it.label}</a></li>)}
                     </ul>
                   </>
-                ) : <a href={n.href} className="mmenu__link" onClick={close}>{n.label}</a>}
+                ) : <a href={n.href} className="mmenu__link" onClick={close}><span className="mmenu__plus" aria-hidden="true">+</span>{n.label}</a>}
               </li>
             ))}
           </ul>
         </nav>
         <div className="mmenu__foot">
-          <FlightCta href="#contact" label="Plan a trip" />
+          <FlightCta href="#contact" label="Plan a trip" className="mmenu__cta" />
           <p className="mmenu__contact">
             <a href={`tel:${site.phones[0].replace(/\s/g, '')}`}>{site.phones[0]}</a>
             <a href={`mailto:${site.email}`}>{site.email}</a>
