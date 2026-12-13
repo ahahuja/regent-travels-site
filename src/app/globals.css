@@ -1071,7 +1071,7 @@ body { counter-reset: sec; }
 .dmq__track a { color: var(--navy); text-decoration: none; transition: color 0.3s ease; }
 .dmq__track a:is(:hover, :focus-visible) { color: var(--accent); }
 .dmq:hover .mq__track { animation-play-state: paused; }
-.dmq__sun { width: 0.6em; height: 0.6em; flex: none; color: var(--accent); }
+.dmq__sun { width: 0.7em; height: 0.7em; flex: none; background: var(--accent); -webkit-mask: url(/star.svg) center / contain no-repeat; mask: url(/star.svg) center / contain no-repeat; }
 
 /* Footer (Arun, 13 Dec): ink ground, link columns, giant wordmark rising out of the bottom edge. */
 .ft { position: relative; background: var(--navy); color: var(--cream-1); overflow: hidden; padding: clamp(4rem, 3rem + 3vw, 6.5rem) var(--gutter) 0; }
@@ -1140,13 +1140,14 @@ body { counter-reset: sec; }
 .pt { overflow: hidden; padding: clamp(2.5rem, 2rem + 2vw, 4rem) 0 clamp(3rem, 2rem + 3vw, 5rem); background: var(--cream-1); text-align: center; }
 .pt__title { margin: 0 var(--gutter) clamp(1.5rem, 1rem + 1.5vw, 2.5rem); font: 400 clamp(1.6rem, 1.2rem + 1.2vw, 2.4rem)/1.1 var(--f-display); letter-spacing: -0.01em; color: var(--navy); }
 .pt__title .it { font-style: italic; color: var(--accent); }
-.pt__mq { -webkit-mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.pt__mq { width: 100%; -webkit-mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
 .pt__track { background: var(--cream-1); list-style: none; margin: 0; padding: 0; gap: 0; animation-duration: 50s; }
 .pt__track li { display: grid; place-items: center; width: clamp(8rem, 6rem + 5vw, 11rem); height: clamp(3.4rem, 3rem + 1.4vw, 4.6rem); margin-right: clamp(2rem, 1.5rem + 2vw, 3.5rem); }
 .pt__track img { width: auto; height: auto; max-width: 100%; max-height: clamp(3.4rem, 3rem + 1.4vw, 4.6rem); object-fit: contain; mix-blend-mode: multiply; filter: grayscale(1) contrast(1.1); opacity: 0.75;
   transition: filter 0.4s ease, opacity 0.4s ease; }
 .pt__track li:hover img { filter: none; opacity: 1; }
 .pt:hover .mq__track { animation-play-state: paused; }
+@media (max-width: 760px) { .pt__mq { -webkit-mask: none; mask: none; } }
 /* Dawn, immersive layout (Arun, 13 Dec): every line of the intro on one line, centred; the map full width below. */
 .dw__intro { max-width: none; text-align: center; }
 .dw__head { justify-items: center; }
