@@ -1,7 +1,7 @@
 // v2 section 2: a pinned perspective tunnel (after the 21st.dev "perspective tunnel hero"). Scrolling carries
 // Regent's destination cards out of the depth of a ringed tunnel, past the copy and off screen. The copy lands
 // in the Linnea "about" layout (big caps headline, hairline, label column + lead) and stays; the metrics row
-// follows below once the pin releases. Server markup is the static version (no JS / reduced motion).
+// sit inside the same landing block. Server markup is the static version (no JS / reduced motion).
 import { tunnel } from '@/data/site';
 import { RollLabel } from './RollLabel';
 import { TunnelMotion } from './TunnelMotion';
@@ -44,17 +44,17 @@ export function Tunnel() {
                 {body.split(' ').map((w, i) => <span key={i} className="tunnel__w">{w} </span>)}
               </p>
             </div>
+            <ul className="tunnel__stats">
+              {stats.map((s) => (
+                <li key={s.label} className="tunnel__stat">
+                  <p className="tunnel__num"><span data-count={s.value}>{s.value}</span>{s.suffix}</p>
+                  <p className="tunnel__stat-label">{s.label}</p>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </div>
-      <ul className="tunnel__stats">
-        {stats.map((s) => (
-          <li key={s.label} className="tunnel__stat">
-            <p className="tunnel__num"><span data-count={s.value}>{s.value}</span>{s.suffix}</p>
-            <p className="tunnel__stat-label">{s.label}</p>
-          </li>
-        ))}
-      </ul>
       <TunnelMotion />
     </section>
   );
