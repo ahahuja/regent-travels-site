@@ -129,7 +129,7 @@ export const heroSantoriniV3 = {
   ],
   title: '*Welcome to* Regent Travels',
 };
-export const experiencesV3 = { ...experiences, label: 'Signature destinations', title: '*Eight journeys,* one of a kind' };
+export const experiencesV3 = { ...experiences, title: '*Eight journeys,* one of a kind' };
 export const tunnelV3 = { ...tunnel, titleLines: ['Where Luxury Meets', '*Meaningful Experiences*'] };
 
 export type Site = typeof site;
