@@ -1,6 +1,8 @@
 'use client';
-// Scroll → depth. One driver (progress 0..1 of the pinned tunnel) places every card and ring in 3D space.
-// Cards start deep (far, small, faint), travel towards the camera and fade as they pass it.
+// Scroll → depth, after the 21st.dev perspective tunnel. One driver (progress 0..1 of the pinned section) places
+// every card and ring in 3D: cards stream out of the vanishing point in a tight ring around the copy, tilted,
+// grow as they near, fly over the copy and off the edges. The copy goes from faint and soft to sharp as the
+// cards arrive (the ink-bleed values, scrubbed) and stays sharp at the end.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { prefersReducedMotion } from '@/engine';
@@ -8,10 +10,10 @@ import { usePage } from '@/engine/next';
 
 gsap.registerPlugin(ScrollTrigger);
 
-// Lanes around the centre, in % of the stage (x, y). The middle stays clear for the copy.
-const LANES: [number, number][] = [
-  [-33, -22], [31, -26], [-37, 20], [35, 22], [-14, -36], [15, 35], [-41, -2], [41, 2],
-  [24, -38], [-26, 34], [39, -12], [-39, -30], [6, -40], [-6, 40], [31, 34], [-31, 8],
+// Positions around the centre (vw, vh) at the card's own depth, plus a tilt (deg). Close to the middle, like the reference.
+const LANES: [number, number, number][] = [
+  [-16, -14, -8], [15, -18, 9], [-19, 12, 6], [18, 13, -10], [-5, -22, 4], [6, 20, -6], [-24, -2, -12], [24, 2, 11],
+  [11, -24, -5], [-12, 22, 8], [22, -9, 7], [-21, -17, -9], [2, -12, 12], [-3, 14, -7], [16, 21, 5], [-17, 4, 10],
 ];
 
 export function TunnelMotion() {
@@ -20,29 +22,36 @@ export function TunnelMotion() {
     if (!el || prefersReducedMotion()) return;
     const cards = gsap.utils.toArray<HTMLElement>('.tunnel__card', el);
     const rings = gsap.utils.toArray<HTMLElement>('.tunnel__ring', el);
+    const copy = el.querySelector<HTMLElement>('.tunnel__copy')!;
     const n = cards.length;
-    const FAR = -5200, NEAR = 1000, SPAN = NEAR - FAR; // camera sits at z = perspective (1100px)
-    const TRAVEL = SPAN + 3600; // so every card has passed by the end of the scroll
-    const start = cards.map((_, i) => FAR - (i / n) * 3600); // staggered depths: a steady stream
+    const FAR = -3400, NEAR = 900;
+    const GAP = 3000 / n; // depth between consecutive cards: a steady stream
+    const TRAVEL = NEAR - FAR + GAP * n + 200; // every card has passed by the end
+    const start = cards.map((_, i) => FAR - i * GAP);
 
     const place = (p: number) => {
       const d = p * TRAVEL;
       cards.forEach((c, i) => {
         const z = start[i] + d;
-        const [x, y] = LANES[i % LANES.length];
-        const fadeIn = gsap.utils.clamp(0, 1, (z - FAR) / 1400);
-        const fadeOut = gsap.utils.clamp(0, 1, (NEAR - z) / 700);
-        const o = Math.min(fadeIn, fadeOut);
+        const [lx, ly, r] = LANES[i % LANES.length];
+        const x = lx * 1.3, y = ly * 1.25;
+        const o = Math.min(gsap.utils.clamp(0, 1, (z - FAR) / 900), gsap.utils.clamp(0, 1, (NEAR - z) / 350));
         c.style.visibility = o <= 0.01 ? 'hidden' : 'visible';
         c.style.opacity = String(o);
-        c.style.transform = `translate3d(${x}vw, ${y}vh, ${z}px)`;
-        c.style.zIndex = String(Math.round(z + 6000)); // nearer cards paint over farther ones
+        c.style.zIndex = String(Math.round(z + 5000));
+        c.style.transform = `translate3d(${x}vw, ${y}vh, ${z}px) rotateZ(${r}deg) rotateY(${-x * 0.35}deg) rotateX(${y * 0.3}deg)`;
       });
-      rings.forEach((r, i) => {
-        const z = ((i / rings.length) * 6000 + d * 0.6) % 6000 - 5200;
-        r.style.transform = `translate(-50%, -50%) translateZ(${z}px)`;
-        r.style.opacity = String(gsap.utils.clamp(0, 1, (z + 5200) / 1500) * gsap.utils.clamp(0, 1, (900 - z) / 900));
+      rings.forEach((ring, i) => {
+        const z = ((i / rings.length) * 4200 + d * 0.5) % 4200 - 3400;
+        ring.style.transform = `translate(-50%, -50%) translateZ(${z}px)`;
+        ring.style.opacity = String(gsap.utils.clamp(0, 1, (z + 3400) / 1200) * gsap.utils.clamp(0, 1, (700 - z) / 700));
       });
+      // Copy: faint and soft at first, sharp by a third of the way, then holds (it does not leave).
+      const k = gsap.utils.clamp(0, 1, p / 0.32);
+      const e = 1 - Math.pow(1 - k, 3);
+      copy.style.opacity = String(0.22 + 0.78 * e);
+      copy.style.filter = e >= 0.999 ? 'none' : `blur(${(1 - e) * 8}px)`;
+      copy.style.transform = `scale(${0.72 + 0.28 * e})`; // approaches the viewer, as in the reference
     };
     place(0);
 
@@ -51,7 +60,7 @@ export function TunnelMotion() {
       onUpdate: (s) => place(s.progress),
       onRefresh: (s) => place(s.progress),
     });
-    // Idle: the rings drift very slowly while nobody scrolls, so the tunnel never looks frozen.
+    // Idle: the rings breathe very slightly while nobody scrolls.
     const idle = { t: 0 };
     const breathe = gsap.to(idle, { t: 1, duration: 9, ease: 'sine.inOut', yoyo: true, repeat: -1,
       onUpdate: () => el.style.setProperty('--drift', String(idle.t)) });

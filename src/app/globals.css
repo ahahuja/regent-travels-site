@@ -206,43 +206,42 @@ html:not(.motion) .hero__cue { display: none; }
 
 .next-placeholder { min-height: 70vh; display: grid; place-items: center; background: var(--cream-1); color: var(--navy); }
 
-/* ── v2 section 2: perspective tunnel ── */
+/* ── v2 section 2: perspective tunnel (after the 21st.dev perspective-tunnel hero) ── */
 .tunnel { position: relative; background: var(--cream-1); color: var(--navy); }
-.motion .tunnel { height: 420vh; }
+.motion .tunnel { height: 380vh; }
 .tunnel__stage { position: relative; min-height: 100svh; display: grid; place-items: center; padding: 18vh var(--gutter); overflow: clip; }
 .motion .tunnel__stage { position: sticky; top: 0; height: 100svh; padding: 0 var(--gutter); isolation: isolate; }
 .tunnel__stage::before { content: ''; position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(60% 55% at 50% 50%, rgb(26 115 232 / 0.10), transparent 70%); }
+  background: radial-gradient(45% 50% at 50% 50%, rgb(26 115 232 / 0.11), transparent 75%); }
 .tunnel__space { display: none; }
-.motion .tunnel__space { display: block; position: absolute; inset: 0; perspective: 1100px; pointer-events: none; }
-.tunnel__ring { position: absolute; left: 50%; top: 50%; width: 150vmax; aspect-ratio: 1; border-radius: 50%;
-  border: 1.5px solid rgb(26 115 232 / 0.22); scale: calc(1 + var(--drift, 0) * 0.03); }
-.tunnel__cards { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; order: 2; }
-/* Perspective lives on each layer (not the stage) and nothing preserves 3D, so the copy and header always stay on top;
-   cards are depth-sorted with z-index from the driver. */
-.motion .tunnel__cards { position: absolute; inset: 0; z-index: 1; perspective: 1100px; display: block; pointer-events: none; }
-.motion .tunnel__space { z-index: 0; }
-.tunnel__card { width: clamp(9rem, 6rem + 9vw, 15rem); margin: 0; }
-.motion .tunnel__card { position: absolute; left: 50%; top: 50%; margin: calc(clamp(9rem, 6rem + 9vw, 15rem) * -0.72) 0 0 calc(clamp(9rem, 6rem + 9vw, 15rem) * -0.5);
-  visibility: hidden; will-change: transform, opacity; }
-.tunnel__card img { display: block; width: 100%; aspect-ratio: 562 / 812; height: auto; object-fit: cover; border-radius: var(--radius);
-  box-shadow: 0 24px 50px -20px rgb(0 37 69 / 0.45); }
-.tunnel__name { margin-top: 0.6rem; font-family: var(--f-display); font-weight: 600; font-size: 0.95rem; line-height: 1.15; letter-spacing: -0.01em; }
-.tunnel__name .label { display: block; margin-bottom: 0.3rem; color: rgb(0 37 69 / 0.6); font-size: 0.66rem; }
-.tunnel__copy { position: relative; z-index: 3; max-width: 46rem; text-align: center; display: grid; justify-items: center; gap: calc(var(--u) * 2.5); margin-bottom: 3rem; }
-.motion .tunnel__copy { margin: 0; padding: 2.5rem 2rem; }
-/* A soft cream window behind the copy: cards emerge from the depth behind it and only show fully once past the text. */
-.motion .tunnel__copy::before { content: ''; position: absolute; inset: -18% -22%; z-index: -1; pointer-events: none;
-  background: radial-gradient(closest-side, rgb(251 248 243 / 0.97), rgb(251 248 243 / 0.9) 62%, rgb(251 248 243 / 0) 100%); }
+.motion .tunnel__space { display: block; position: absolute; inset: 0; z-index: 0; perspective: 1000px; pointer-events: none; }
+.tunnel__ring { position: absolute; left: 50%; top: 50%; width: 110vmax; aspect-ratio: 1; border-radius: 50%;
+  border: 1px solid rgb(26 115 232 / 0.16); scale: calc(1 + var(--drift, 0) * 0.03); }
+/* Copy sits under the flying cards, as in the reference. */
+.tunnel__copy { position: relative; z-index: 1; max-width: 46rem; text-align: center; display: grid; justify-items: center; gap: calc(var(--u) * 2.5); margin-bottom: 3rem; }
+.motion .tunnel__copy { margin: 0; will-change: transform, opacity, filter; }
 .tunnel__title { font-family: var(--f-display); font-weight: 700; font-size: var(--t-xl); line-height: 0.95; letter-spacing: -0.035em; text-wrap: balance; }
-.tunnel__body { max-width: 38rem; font-size: var(--t-m); font-weight: 500; line-height: 1.45; color: rgb(0 37 69 / 0.75); text-wrap: pretty; }
+.tunnel__body { max-width: 36rem; font-size: var(--t-m); font-weight: 500; line-height: 1.45; color: rgb(0 37 69 / 0.75); text-wrap: pretty; }
 .btn--line { color: var(--navy); box-shadow: inset 0 0 0 1.5px var(--navy); }
 .btn--line:hover, .btn--line:focus-visible { color: #fff; box-shadow: inset 0 0 0 1.5px var(--accent); }
-.tunnel__cue { position: absolute; bottom: 4vh; left: 50%; translate: -50% 0; color: rgb(0 37 69 / 0.55); display: none; }
+/* Cards: static collage without motion; absolutely placed and driven in 3D with it. */
+.tunnel__cards { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; }
+.motion .tunnel__cards { position: absolute; inset: 0; z-index: 2; perspective: 1000px; display: block; pointer-events: none; }
+.tunnel__card { --w: clamp(8.5rem, 5.5rem + 8vw, 13.5rem); --ar: 562 / 812; position: relative; width: var(--w); margin: 0;
+  aspect-ratio: var(--ar); border-radius: 14px; overflow: hidden; box-shadow: 0 30px 60px -24px rgb(0 37 69 / 0.5); }
+.tunnel__card--square { --ar: 1 / 1; --w: clamp(8rem, 5rem + 7.5vw, 12.5rem); }
+.tunnel__card--wide { --ar: 4 / 3; --w: clamp(9.5rem, 6rem + 9vw, 15rem); }
+.motion .tunnel__card { position: absolute; left: 50%; top: 50%; translate: -50% -50%; visibility: hidden; will-change: transform, opacity; }
+.tunnel__card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.tunnel__card::after { content: ''; position: absolute; inset: 55% 0 0; background: linear-gradient(transparent, rgb(0 20 40 / 0.6)); }
+.tunnel__name { position: absolute; left: 0.7rem; right: 0.7rem; bottom: 0.6rem; z-index: 1; color: #fff;
+  font-family: var(--f-body); font-weight: 600; font-size: 0.62rem; line-height: 1.25; letter-spacing: 0.12em; text-transform: uppercase; }
+.tunnel__name span { display: block; margin-top: 0.15rem; font-weight: 500; letter-spacing: 0.08em; opacity: 0.75; text-transform: none; font-size: 0.6rem; }
+.tunnel__cue { position: absolute; bottom: 4vh; left: 50%; translate: -50% 0; color: rgb(0 37 69 / 0.5); display: none; }
 .motion .tunnel__cue { display: block; }
 @media (max-width: 760px) {
-  .motion .tunnel { height: 360vh; }
-  .tunnel__card { width: 8.5rem; }
-  .motion .tunnel__card { margin: -6.15rem 0 0 -4.25rem; }
-  .motion .tunnel__copy { padding: 2rem 1rem; }
+  .motion .tunnel { height: 330vh; }
+  .tunnel__card { --w: 7.5rem; }
+  .tunnel__card--square { --w: 7rem; }
+  .tunnel__card--wide { --w: 8.5rem; }
 }

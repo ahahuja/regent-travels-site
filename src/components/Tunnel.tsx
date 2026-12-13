@@ -17,17 +17,17 @@ export function Tunnel() {
         </div>
         <ul className="tunnel__cards">
           {flights.map((c, i) => (
-            <li key={i} className="tunnel__card" aria-hidden={c.dup || undefined}>
+            <li key={i} className={`tunnel__card tunnel__card--${['tall', 'square', 'wide', 'tall'][i % 4]}`} aria-hidden={c.dup || undefined}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={c.img} alt={c.dup ? '' : `${c.name}, ${c.place}`} width={562} height={812} loading="lazy" decoding="async" />
-              <p className="tunnel__name"><span className="label">{c.place}</span>{c.name}</p>
+              <p className="tunnel__name">{c.name}<span>{c.place}</span></p>
             </li>
           ))}
         </ul>
         <div className="tunnel__copy">
-          <h2 id="tunnel-title" className="tunnel__title" data-split="words">{title}</h2>
-          <p className="tunnel__body" data-split="lines" data-delay="0.2">{body}</p>
-          <a href={cta.href} className="btn btn--line tunnel__cta" data-reveal="fade" data-delay="0.4"><RollLabel text={cta.label} /></a>
+          <h2 id="tunnel-title" className="tunnel__title">{title}</h2>
+          <p className="tunnel__body">{body}</p>
+          <a href={cta.href} className="btn btn--line tunnel__cta"><RollLabel text={cta.label} /></a>
         </div>
         <p className="tunnel__cue label" aria-hidden="true">Keep scrolling</p>
       </div>
