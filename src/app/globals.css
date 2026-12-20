@@ -1037,6 +1037,7 @@ body { counter-reset: sec; }
 
 /* Live: pinned, one driver (ClosingMotion). */
 .ws.is-live .ws__pin { height: 380vh; }
+@media (max-width: 760px) { .ws.is-live .ws__pin { height: 300vh; } } /* phones: shorter shade sequence (Arun, 20 Dec) */
 .ws.is-live .ws__stage { position: sticky; top: 0; height: 100svh; }
 .ws.is-live .ws__frame { display: block; position: absolute; inset: 0; z-index: 1; will-change: transform; }
 .ws.is-live .ws__view { position: absolute; inset: 0; overflow: hidden; will-change: clip-path; }
