@@ -11,12 +11,12 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-const zodiak = localFont({ src: './fonts/zodiak300.woff2', weight: '300', display: 'swap', variable: '--v5-display' });
-const switzer = localFont({ src: './fonts/switzer400.woff2', weight: '400', display: 'swap', variable: '--v5-text' });
+const outfit = localFont({ src: './fonts/outfit.woff2', weight: '100 900', display: 'swap', variable: '--v5-sans' });
+const squarePeg = localFont({ src: './fonts/square-peg.woff2', weight: '400', display: 'swap', variable: '--v5-hand' });
 
 export default function HomeV5() {
   return (
-    <div className={`v5-page ${zodiak.variable} ${switzer.variable}`}>
+    <div className={`v5-page ${outfit.variable} ${squarePeg.variable}`}>
       <header className="v5-top">
         <a href="/v5" aria-label="Regent Travels, home">
           {/* eslint-disable-next-line @next/next/no-img-element */}

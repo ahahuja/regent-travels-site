@@ -67,7 +67,7 @@ export function Horizon() {
     const stage = $('.v5-stage'), grip = $('.v5-sun');
 
     // x is a share of the screen width; everything else is in screen heights.
-    const scene = { x: 0.2, y: -0.008, r: 0.072, day: 0.12, heat: 1, sky: 0, land: 0, zoom: 0, noon: 0, air: 0, tide: 0, glide: 0, north: 0, glow: 0, polar: 0, drift: 0, deep: 0, alps: 0, train: -1.3, wild: 0, herd: 1.7, fog: 0, inca: 0, space: 0, round: 0 };
+    const scene = { x: 0.3, y: -0.008, r: 0.072, day: 0.12, heat: 1, sky: 0, land: 0, zoom: 0, noon: 0, air: 0, tide: 0, glide: 0, north: 0, glow: 0, polar: 0, drift: 0, deep: 0, alps: 0, train: -1.3, wild: 0, herd: 1.7, fog: 0, inca: 0, space: 0, round: 0 };
     const rise = { y: -0.1, day: -0.12 };
     const pull = { x: 0, y: 0 };
     const stir = { x: 0, y: 0.3, s: 0, toX: 0, toY: 0.3, toS: 0 }; // the lights follow the pointer, slowly
@@ -170,6 +170,8 @@ export function Horizon() {
     // The journey. Words above the line rise with the sky, words below it sink with the sea.
     const beat = (sel: string, from: number, to?: number) => {
       tl.fromTo(`${sel} > *`, { autoAlpha: 0, y: 46 }, { autoAlpha: 1, y: 0, duration: 0.6, stagger: 0.12, ease: 'power2.out', immediateRender: true }, from);
+      // the handwriting is written, left to right
+      tl.fromTo(`${sel} .v5-hand`, { clipPath: 'inset(-50% 105% -50% -10%)' }, { clipPath: 'inset(-50% -10% -50% -10%)', duration: 0.6, ease: 'power1.inOut', immediateRender: true }, from + 0.1);
       if (to) tl.to(`${sel} > *`, { autoAlpha: 0, y: 34, duration: 0.5, ease: 'power2.in' }, to);
     };
     const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: el, start: 'top top', end: 'bottom bottom', scrub: true } });
@@ -186,7 +188,7 @@ export function Horizon() {
       .to(scene, { zoom: 1, duration: 3.6, ease: 'sine.out' }, 6.4)
       .fromTo('.v5-shade', { opacity: 0 }, { opacity: 1, duration: 1.2 }, 7);
     beat('.v5-hour', 1.15, 2.6);
-    beat('.v5-first', 4.9, 5.8);
+    beat('.v5-first', 4.8, 6);
     beat('.v5-valley', 7.5, 9.9);
 
     // The balloon burns down into the setting sun. The valley dims, water runs over it, and as night opens out from the last
@@ -293,7 +295,7 @@ export function Horizon() {
 
         <div className="v5-hero">
           <h1>
-            <span className="v5-hero__up"><span>Extraordinary journeys,</span></span>{' '}
+            <span className="v5-hero__up"><span><i className="v5-hand">Extraordinary</i> <b>journeys,</b></span></span>{' '}
             <span className="v5-hero__down"><span>thoughtfully curated around you.</span></span>
           </h1>
           <div className="v5-foot">
@@ -302,58 +304,58 @@ export function Horizon() {
         </div>
 
         <div className="v5-beat v5-hour">
-          <p className="v5-big">Every place has an hour when it is most itself.</p>
+          <p className="v5-big"><i className="v5-hand">Every place has an hour</i> <b>when it is most itself.</b></p>
           <p className="v5-text">Tell us how you like to travel. We plan your days around those hours.</p>
         </div>
 
         <div className="v5-beat v5-first">
-          <p className="v5-big">The sky gets there first.</p>
+          <p className="v5-big"><i className="v5-hand">The sky gets</i> <b>there first.</b></p>
         </div>
 
         <div className="v5-beat v5-place v5-valley">
-          <h2 className="v5-big">Among stories and traditions</h2>
+          <h2 className="v5-big"><i className="v5-hand">Among stories</i> <b>and traditions</b></h2>
           <p className="v5-text">Drift over the stone valleys of Cappadocia while the villages below are still waking up.</p>
           <a className="v5-btn" href="#plan">Plan This Experience</a>
         </div>
 
         <div className="v5-beat v5-place v5-north">
-          <h2 className="v5-big">Chasing the Northern Lights</h2>
+          <h2 className="v5-big"><i className="v5-hand">Chasing the</i> <b>Northern Lights</b></h2>
           <p className="v5-text">A quiet Arctic shore, a warm coat, and a sky that never moves the same way twice.</p>
           <a className="v5-btn" href="#plan">Plan This Experience</a>
         </div>
 
         <div className="v5-beat v5-place v5-alps">
-          <h2 className="v5-big">Journey through Swiss Alps</h2>
+          <h2 className="v5-big"><i className="v5-hand">Journey through</i> <b>Swiss Alps</b></h2>
           <p className="v5-text">A window seat on the slow red train, with a lake on one side and the peaks on the other.</p>
           <a className="v5-btn" href="#plan">Plan This Experience</a>
         </div>
 
         <div className="v5-beat v5-dry">
-          <p className="v5-big">Then the land lies down flat.</p>
+          <p className="v5-big"><i className="v5-hand">Then the land</i> <b>lies down flat.</b></p>
         </div>
 
         <div className="v5-beat v5-place v5-wild">
-          <h2 className="v5-big">Roam in the wilderness</h2>
+          <h2 className="v5-big"><i className="v5-hand">Roam in the</i> <b>wilderness</b></h2>
           <p className="v5-text">Late afternoon on the African plains, when the heat lets go and the herds start to move.</p>
           <a className="v5-btn" href="#plan">Plan This Experience</a>
         </div>
 
         <div className="v5-beat v5-walk">
-          <p className="v5-big">Walk far enough and the clouds are below you.</p>
+          <p className="v5-big"><i className="v5-hand">Walk far enough and</i> <b>the clouds are below you.</b></p>
         </div>
 
         <div className="v5-beat v5-place v5-inca">
-          <h2 className="v5-big">The Inca Trail, reimagined</h2>
+          <h2 className="v5-big"><b>The Inca Trail,</b> <i className="v5-hand">reimagined</i></h2>
           <p className="v5-text">Reach Machu Picchu as the sun does, while cloud still clings to the stones.</p>
           <a className="v5-btn" href="#plan">Plan This Experience</a>
         </div>
 
         <div className="v5-beat v5-high">
-          <p className="v5-big">Go higher still, and even the horizon bends.</p>
+          <p className="v5-big"><i className="v5-hand">Go higher still, and</i> <b>even the horizon bends.</b></p>
         </div>
 
         <div className="v5-beat v5-place v5-space">
-          <h2 className="v5-big">At the edge of space</h2>
+          <h2 className="v5-big"><i className="v5-hand">At the</i> <b>edge of space</b></h2>
           <p className="v5-text">A black sky, the curve of the Earth, and a sunrise seen from above.</p>
           <a className="v5-btn" href="#plan">Plan This Experience</a>
         </div>

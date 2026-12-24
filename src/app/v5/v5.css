@@ -1,8 +1,8 @@
 /* /v5, "One horizon". Every rule hangs off .v5-* or :root:has(.v5-page), so nothing here reaches the other pages. */
-:root:has(.v5-page) { --v5-night: #07060c; --v5-ink: #1b1016; --v5-white: #fffaf4; --v5-sun: #ff9a4d; --v5-edge: clamp(24px, 2.8vw, 56px); --v5-horizon: 61%; background: var(--v5-night); }
+:root:has(.v5-page) { --v5-night: #07060c; --v5-ink: #1b1016; --v5-white: #fffaf4; --v5-sun: #ff9a4d; --v5-pen: #ffcb2e; --v5-edge: clamp(24px, 2.8vw, 56px); --v5-horizon: 61%; background: var(--v5-night); }
 :root:has(.v5-page) :is(#loader, #curtain, .header) { display: none !important; }
 
-.v5-page { background: var(--v5-night); color: var(--v5-white); font: 400 1.0625rem/1.5 var(--v5-text), system-ui, sans-serif; --on: var(--v5-white); }
+.v5-page { background: var(--v5-night); color: var(--v5-white); font: 500 1.0625rem/1.5 var(--v5-sans), system-ui, sans-serif; --on: var(--v5-white); }
 .v5-page.is-day { --on: var(--v5-ink); }
 .v5-page :is(h1, h2, p) { margin: 0; }
 .v5-page a { color: inherit; text-decoration: none; }
@@ -19,7 +19,7 @@
 .v5-top nav > a:not(.v5-btn):is(:hover, :focus-visible)::after { scale: 1 1; }
 
 /* The button fills from below, like light coming up. */
-.v5-btn { position: relative; display: inline-flex; align-items: center; min-height: 52px; padding: 0 26px; background: var(--v5-white); color: var(--v5-ink) !important; overflow: hidden; isolation: isolate; white-space: nowrap; }
+.v5-btn { position: relative; display: inline-flex; align-items: center; min-height: 52px; padding: 0 26px; background: var(--v5-white); color: var(--v5-ink) !important; overflow: hidden; isolation: isolate; white-space: nowrap; font-weight: 600; }
 .v5-btn::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--v5-sun); translate: 0 101%; transition: translate 0.55s cubic-bezier(0.16, 1, 0.3, 1); }
 .v5-btn:is(:hover, :focus-visible)::before { translate: 0 0; }
 .v5-btn:active { scale: 0.98; }
@@ -28,38 +28,44 @@
 .v5-stage { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 560px; overflow: clip; background: var(--v5-night); }
 .v5-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .v5-shade { position: absolute; inset: var(--v5-horizon) 0 0; background: linear-gradient(transparent, rgb(27 12 4 / 0.72) 55%); opacity: 0; pointer-events: none; }
-.v5-line { position: absolute; top: var(--v5-horizon); left: 0; right: 0; height: 1px; background: var(--v5-sun); transform-origin: 70% 50%; z-index: 9; }
+.v5-line { position: absolute; top: var(--v5-horizon); left: 0; right: 0; height: 1px; background: var(--v5-sun); transform-origin: 80% 50%; z-index: 9; }
 .v5-veil { position: absolute; inset: 0; background: var(--v5-night); z-index: 8; pointer-events: none; }
 
-.v5-page :is(h1, .v5-big), .v5-page h1 span { font-family: var(--v5-display), Georgia, serif; font-weight: 300; letter-spacing: -0.035em; word-spacing: 0.05em; line-height: 1.02; text-wrap: balance; }
+/* Every headline is two hands: heavy capitals, and a handwritten line that runs over their edge. */
+.v5-page :is(h1, .v5-big) { font-weight: 900; letter-spacing: -0.035em; line-height: 0.86; }
+.v5-page :is(h1, .v5-big) b { display: block; white-space: nowrap; font-weight: inherit; text-transform: uppercase; }
+.v5-hand { position: relative; z-index: 1; display: block; width: max-content; margin: 0 0 -0.26em 0.1em; font: 400 1em/0.8 var(--v5-hand), cursive; letter-spacing: 0; color: var(--v5-pen); -webkit-text-stroke: 0.012em; text-shadow: 0 0 0.35em rgb(20 8 2 / 0.4); rotate: -4deg; transform-origin: 0 100%; }
+b + .v5-hand { margin: -0.16em 0 0 2.4em; }
 .v5-hero { color: var(--on); transition: color 0.6s; }
-.v5-hero h1 { font-size: min(8.6vw, 17.6vh); }
+.v5-hero h1 { font-size: min(12vw, 23vh); }
 .v5-hero h1 > span { position: absolute; left: var(--v5-edge); display: block; overflow: clip; white-space: nowrap; }
 .v5-hero h1 > span > span { display: block; }
-.v5-hero__up { bottom: calc(100% - var(--v5-horizon) + 2px); padding: 0.05em 0.1em 0.16em 0; margin-left: -0.04em; }
-.v5-hero__down { top: calc(var(--v5-horizon) + 0.45em); font-size: 0.47em; letter-spacing: -0.03em; padding: 0.02em 0.1em 0.24em 0; }
+.v5-hero__up { bottom: calc(100% - var(--v5-horizon) + 2px); padding: 0.3em 0.1em 0.1em 0; margin-left: -0.04em; }
+.v5-hero__down { top: calc(var(--v5-horizon) + 0.45em); font-size: 0.24em; font-weight: 600; letter-spacing: -0.01em; text-transform: uppercase; padding: 0.02em 0.1em 0.24em 0; }
 .v5-foot { position: absolute; inset: auto var(--v5-edge) 34px; display: flex; justify-content: flex-end; }
 
-.v5-beat { position: absolute; top: calc(var(--v5-horizon) + 4.5vh); left: var(--v5-edge); right: var(--v5-edge); display: grid; gap: 1.1rem; justify-items: start; }
-.v5-big { font-size: min(4.9vw, 9.4vh); max-width: 17ch; }
+.v5-beat { position: absolute; top: calc(var(--v5-horizon) + 4vh); left: var(--v5-edge); right: var(--v5-edge); display: grid; gap: 1.1rem; justify-items: start; }
+.v5-big { font-size: min(5.6vw, 10.4vh); }
 .v5-text { max-width: 25rem; font-size: 1.1875rem; }
-.v5-hour { grid-template-columns: 1fr auto; align-items: end; color: var(--v5-ink); }
+.v5-hour { grid-template-columns: max-content minmax(0, 21rem); justify-content: space-between; gap: 2rem; align-items: end; color: var(--v5-ink); }
 :is(.v5-first, .v5-walk, .v5-inca) { color: var(--v5-ink); }
-.v5-first .v5-big { max-width: 9ch; }
+/* Over pale sky and cloud the pen changes to red. */
+:is(.v5-hour, .v5-first, .v5-walk, .v5-inca) { --v5-pen: #d02c12; }
+:is(.v5-hour, .v5-first, .v5-walk, .v5-inca) .v5-hand { text-shadow: none; }
 /* Night water stays dark enough for white words, however bright the sky gets. */
-:is(.v5-north, .v5-alps, .v5-dry, .v5-wild)::before { content: ''; position: absolute; inset: -4vh calc(var(--v5-edge) * -1) -40vh; z-index: -1; background: linear-gradient(transparent, rgb(4 8 20 / 0.55) 30%); }
-.v5-wild::before { background: linear-gradient(transparent, rgb(26 12 3 / 0.62) 30%); }
+:is(.v5-north, .v5-alps, .v5-dry, .v5-wild)::before { content: ''; position: absolute; inset: -4vh calc(var(--v5-edge) * -1) -40vh; z-index: -1; background: linear-gradient(transparent, rgb(4 8 20 / 0.6) 18%); }
+.v5-wild::before { background: linear-gradient(transparent, rgb(26 12 3 / 0.68) 20%); }
 /* The words keep to the open cloud beside the citadel. */
 .v5-inca { grid-template-columns: auto 1fr; right: 52%; }
-.v5-place.v5-inca .v5-big { font-size: min(4.9vw, 9vh); max-width: 14ch; }
+.v5-place.v5-inca .v5-big { font-size: min(5.6vw, 10.4vh); }
 .v5-inca .v5-text { max-width: 21rem; }
 /* The last place turns the page over: the words stand in the black above the line, only the button hangs under it. */
 .v5-place.v5-space { top: 0; bottom: 0; grid-template: 1fr auto auto / 1fr; justify-items: center; text-align: center; padding-bottom: 5.5vh; pointer-events: none; }
-.v5-place.v5-space .v5-big { align-self: end; font-size: min(8vw, 14.5vh); }
-.v5-space .v5-text { max-width: none; margin-bottom: 41vh; }
+.v5-place.v5-space .v5-big { align-self: end; font-size: min(9.4vw, 17vh); }
+.v5-space .v5-text { max-width: none; margin-bottom: 36vh; }
 .v5-space .v5-btn { pointer-events: auto; }
 .v5-place { grid-template-columns: 1fr auto; align-items: end; gap: 1.4rem 2rem; }
-.v5-place .v5-big { grid-column: 1 / -1; max-width: none; font-size: min(6.6vw, 12vh); }
+.v5-place .v5-big { grid-column: 1 / -1; max-width: none; font-size: min(8vw, 14.4vh); }
 
 .v5-sun { position: absolute; left: 0; top: 0; border-radius: 50%; cursor: grab; touch-action: none; z-index: 5; }
 .v5-sun:focus-visible { outline-offset: 2px; }
