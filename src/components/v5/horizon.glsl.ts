@@ -220,6 +220,7 @@ vec3 aurora(vec2 p, int n) {
 
 // One elephant, filmed walking and cut out frame by frame. walked is in screen heights, so no foot ever slides.
 vec4 elephant(vec2 p, float at, float tall, float walked) {
+  p.y += .021 + tall * .088; // soles on the ground, a little this side of the line
   vec2 q = vec2((p.x - at) / (tall * 1.5) + .5, 1. - p.y / tall);
   if (q.x < 0. || q.x > 1. || q.y < 0. || q.y > 1.) return vec4(0);
   float f = fract(walked / (tall * .32)) * 24., i = floor(f), lod = log2(267. / (tall * uRes.y));
@@ -227,7 +228,7 @@ vec4 elephant(vec2 p, float at, float tall, float walked) {
   float j = mod(i + 1., 24.);
   vec4 a = textureLod(uWalk, (vec2(mod(i, 6.), floor(i / 6.)) + q) / vec2(6., 4.), lod);
   vec4 b = textureLod(uWalk, (vec2(mod(j, 6.), floor(j / 6.)) + q) / vec2(6., 4.), lod);
-  a = mix(a, b, f - i);
+  a = mix(a, b, smoothstep(.36, .64, f - i));
   return vec4(a.rgb, smoothstep(.18, .82, a.a)); // legs swing over rather than fade over
 }
 
@@ -235,6 +236,8 @@ vec3 stand(vec3 c, vec4 g, float haze, vec3 dust) { // the low sun is behind the
   vec3 k = pow(g.rgb, vec3(2.2)) * mix(vec3(.26, .14, .10), vec3(.46, .33, .24), uDay);
   return mix(c, mix(k, dust, haze), g.a);
 }
+
+vec3 shade(vec3 c, vec2 p, float at, float tall) { return c * (1. - .5 * smoothstep(1., .2, length((p - vec2(at, -.022)) / vec2(tall * .62, .011)))); }
 
 // Trees a long way off, one nearer, and a family of elephants crossing between them.
 vec3 herd(vec2 p, vec3 c) {
@@ -252,10 +255,12 @@ vec3 herd(vec2 p, vec3 c) {
   vec3 who[5] = vec3[5](vec3(-.44, .235, .0), vec3(-.10, .195, .37), vec3(.40, .215, .61), vec3(.78, .180, .2), vec3(1.32, .22, .8));
   for (int i = 4; i >= 0; i--) {
     float at = who[i].x + uHerd; at += 2.9 * max(0., ceil((-1.3 - at) / 2.9)); // those who leave on the left come round again
-    vec4 e = elephant(p + vec2(0., .033), at, who[i].y, who[i].z * .2 - uHerd);
+    c = shade(c, p, at, who[i].y);
+    vec4 e = elephant(p, at, who[i].y, who[i].z * .2 - uHerd);
     c = stand(c, e, .04 + (.235 - who[i].y) * 1.1, dust);
   }
-  return stand(c, elephant(p + vec2(0., .029), uCalf.x, .115, uCalf.y), .05, dust);
+  c = shade(c, p, uCalf.x, .115);
+  return stand(c, elephant(p, uCalf.x, .115, uCalf.y), .05, dust);
 }
 
 // Grass in rows, far to near, moved by the wind and lit from behind.
@@ -430,8 +435,8 @@ void main() {
   }
   if (uWild > .001) {
     if (p.y < .01) c = grass(p, c, 0); // the field first, so the feet stand in it
-    if (p.y > -.03 && p.y < .40) c = herd(p, c);
-    if (p.y > -.03 && p.y < .02) c = grass(p, c, 2);
+    if (p.y > -.04 && p.y < .40) c = herd(p, c);
+    if (p.y > -.04 && p.y < .02) c = grass(p, c, 3);
   }
   // Film-like response, a little grain, soft corners.
   c *= 1. - .22 * dot(p * vec2(.55, .9), p * vec2(.55, .9));
