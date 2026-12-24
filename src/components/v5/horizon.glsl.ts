@@ -1,5 +1,6 @@
 // The living picture behind /v5, drawn every frame: sky, sea, the sun that becomes a balloon, the valley it leads to,
-// the lagoon that valley gives way to, and the northern night after its sunset.
+// the lagoon that valley gives way to, the northern night after its sunset, and the ice
+// where the light comes back.
 // One unit is the screen height, and (0, 0) is the middle of the horizon.
 export const frag = `#version 300 es
 precision highp float;
@@ -8,10 +9,11 @@ uniform vec2 uRes;
 uniform float uTime, uHorizon, uDay, uHeat, uSky, uLand, uZoom;
 uniform float uNoon, uAir, uTide, uGlide; // the lagoon: its palette, its sky opening, its water arriving, and our way across it
 uniform float uNorth, uGlow; // the north: mountains rising out of the dark, then the lights above them
-uniform vec3 uStir;  // where the visitor pulls the lights: x, y, strength
+uniform float uPolar, uDrift, uDeep; // the south: its long dawn, the iceberg arriving, and the water clearing under it
+uniform vec3 uStir;  // where the visitor pulls the lights, or shines one under water: x, y, strength
 uniform vec3 uSun;   // x, y, radius
 uniform vec3 uTouch; // x, y, strength of the ripple under the pointer
-uniform sampler2D uValley, uBalloon, uIsland, uMountains;
+uniform sampler2D uValley, uBalloon, uIsland, uMountains, uIce;
 
 float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p) {
@@ -36,6 +38,9 @@ vec3 air(vec2 p, int detail) {
   low = mix(low, vec3(.80, .66, .47), n); mid = mix(mid, vec3(.27, .56, .72), n); high = mix(high, vec3(.036, .20, .44), n);
   // Far from the last sunset the red leaves the line and the night turns blue.
   low = mix(low, vec3(.020, .050, .075), uNorth); mid = mix(mid, vec3(.012, .030, .062), uNorth); high = mix(high, vec3(.005, .011, .034), uNorth);
+  // Polar dawn: rose on the line under a cold, clean blue.
+  float s = .55 + uDay * 1.25;
+  low = mix(low, vec3(.92, .47, .36) * s, uPolar); mid = mix(mid, vec3(.27, .25, .39) * s, uPolar); high = mix(high, vec3(.030, .065, .155) * s, uPolar);
   vec3 c = mix(mix(low, mid, smoothstep(0., .22, y)), high, smoothstep(.12, .75, y));
   vec2 q = p - uSun.xy;
   float near = exp(-length(q * vec2(.55, 1.5)) * 3.4);
@@ -83,6 +88,7 @@ vec4 body(vec2 p, float soft) {
   float burn = smoothstep(uHeat * 1.5 - wide, uHeat * 1.5 + wide, dot(b.rgb, vec3(.33)) + .28 * (d / r));
   vec3 hot = mix(vec3(1.9, .56, .15), vec3(2.6, 1.15, .52), smoothstep(-1., 1., q.y / r)) * mix(1., 1.35, uDay);
   hot = mix(hot, vec3(3.6, 2.7, 1.75), uNoon * smoothstep(.45, .95, uDay));
+  hot = mix(hot, vec3(3., 1.9, 1.15), uPolar);
   vec3 c = mix(hot, cloth + inside, max(burn * smoothstep(.0, .18, cool), smoothstep(.7, .95, cool)));
   return vec4(c, cover);
 }
@@ -105,7 +111,30 @@ vec4 mountains(vec2 p) {
   if (uv.x < 0. || uv.x > 1. || uv.y < 0.) return vec4(0);
   vec4 c = texture(uMountains, vec2(uv.x, min(uv.y, .995)));
   vec3 g = pow(c.rgb, vec3(2.2)) * (vec3(.10, .15, .25) + vec3(.07, .19, .13) * uGlow);
-  return vec4(mix(g, air(vec2(p.x, .02), 0), .22 + .35 * smoothstep(.55, 1., uv.y)), c.a);
+  float haze = smoothstep(.0, .6, uPolar); // they stay behind in the morning haze
+  return vec4(mix(g, air(vec2(p.x, .02), 0), .22 + .35 * smoothstep(.55, 1., uv.y)), c.a * (1. - haze));
+}
+
+// One iceberg for the whole scene. at is its middle on the line; a negative width turns it round.
+vec4 berg(vec2 p, float at, float wide) {
+  vec2 uv = vec2(.5 + (p.x - at) / wide, 1. - p.y / (abs(wide) * .37));
+  if (uv.x < 0. || uv.x > 1. || uv.y < 0.) return vec4(0);
+  vec4 c = texture(uIce, vec2(uv.x, min(uv.y, .995)));
+  return vec4(pow(c.rgb, vec3(2.2)), c.a);
+}
+float berth() { return uRes.x / uRes.y * .20 + (1. - uDrift) * 1.5; }
+
+vec3 ice(vec2 p, vec3 c) {
+  vec3 fog = air(vec2(p.x, .03), 0);
+  // Two more, far off, already half sky.
+  vec4 a = berg(p, -.52 + (1. - uDrift) * .5, -.34), b = berg(p, -.80 + (1. - uDrift) * .4, .12);
+  float show = smoothstep(.35, .9, uPolar);
+  c = mix(c, mix(a.rgb * .55, fog, .62), a.a * show); c = mix(c, mix(b.rgb * .5, fog, .78), b.a * show);
+  vec4 g = berg(p, berth(), .86);
+  // Low sun catches the side that faces it and leaves the rest blue.
+  float lum = dot(g.rgb, vec3(.3, .5, .2)), side = smoothstep(.32, .62, lum) * smoothstep(.55, -.25, p.x - berth());
+  vec3 lit = g.rgb * mix(vec3(.50, .60, .86), vec3(1.55, 1.06, .86), side) * (.55 + uDay * 1.0);
+  return mix(c, mix(lit, fog, .10 + .16 * smoothstep(.06, .0, p.y)), g.a);
 }
 
 float stars(vec2 p) {
@@ -149,9 +178,9 @@ vec3 heaven(vec2 p, int detail, float soft) {
   if (m < .999) {
     c = air(p, detail);
     if (uNorth > .001) {
-      if (detail > 0) c += vec3(.80, .88, 1.) * stars(p) * smoothstep(.0, .5, uNorth);
+      if (detail > 0 && uPolar < .5) c += vec3(.80, .88, 1.) * stars(p) * smoothstep(.0, .5, uNorth) * (1. - uPolar * 2.);
       if (uGlow > .001) c += aurora(p, detail > 0 ? 3 : 2) * (detail > 0 ? 1. : .7);
-      vec4 g = mountains(p); c = mix(c, g.rgb, g.a);
+      if (uPolar < .6) { vec4 g = mountains(p); c = mix(c, g.rgb, g.a); }
     }
     if (noon > .001 && uNorth < .5) { vec4 g = island(p + vec2(0, uNorth * .25)); c = mix(c, g.rgb, g.a * (1. - smoothstep(.1, .5, uNorth))); }
   }
@@ -165,7 +194,30 @@ vec3 heaven(vec2 p, int detail, float soft) {
   }
   vec4 b = body(p, soft);
   c += vec3(1.3, .55, .2) * uHeat * exp(-max(length(p - uSun.xy) - uSun.z, 0.) * 9.) * .45;
-  return mix(c, b.rgb, b.a);
+  c = mix(c, b.rgb, b.a);
+  return uDrift > .001 ? ice(p, c) : c;
+}
+
+// Under the line, once the water clears: the body of the iceberg, far larger than what stands above it.
+vec3 under(vec2 p, vec2 g) {
+  float y = -p.y;
+  vec3 water = mix(vec3(.026, .125, .185), vec3(.003, .016, .042), smoothstep(-.04, .36, y));
+  float shaft = noise(vec2((p.x + y * .55) * 9. + uTime * .05, uTime * .12)) * noise(vec2((p.x + y * .5) * 23. - uTime * .07, 4.));
+  water += vec3(.12, .24, .28) * shaft * exp(-y * 7.);
+  vec2 q = p + g * .006 * (1. + y * 3.);
+  float at = berth(), wide = .86 * (1. + .04 * sin(min(y / .40, 1.) * 2.6));
+  vec2 uv = vec2(.5 - (q.x - at) / wide, 1. + q.y / .50); // the same ice turned half round, so both halves meet on the line
+  if (uv.x > 0. && uv.x < 1. && uv.y > 0.) {
+    vec4 c = texture(uIce, uv);
+    vec3 k = pow(c.rgb, vec3(2.2));
+    float l = dot(k, vec3(.33));
+    float lamp = uStir.z * exp(-dot(p - uStir.xy, p - uStir.xy) * 34.);
+    vec3 body = mix(vec3(.008, .055, .11), vec3(.20, .50, .58), smoothstep(.12, .85, l)) * (.16 + .80 * exp(-y * 5.5));
+    body += vec3(.42, .78, .76) * l * l * lamp * 2.;
+    body += vec3(.10, .32, .32) * l * pow(noise(q * 34. + g * .5 + uTime * .25), 3.) * exp(-y * 9.) * 2.; // light moving over it
+    water = mix(water, mix(body, water, smoothstep(.0, .55, y) * .62 * (1. - lamp)), c.a);
+  }
+  return water;
 }
 
 vec3 sea(vec2 p) {
@@ -182,6 +234,7 @@ vec3 sea(vec2 p) {
     g += m * vec2(nx - n0, ny - n0) / .12 * a * keep;
     q = m * q; m = m * mat2(.80, .60, -.60, .80); f *= 1.9; a *= .80;
   }
+  g *= 1. - .55 * uPolar; // cold water lies still
   // Rings from the pointer.
   vec2 u = (p - uTouch.xy) * vec2(1., 3.2);
   float ring = length(u);
@@ -203,6 +256,16 @@ vec3 sea(vec2 p) {
     fres = mix(fres, fres * mix(.80, .42, shallow), n);
   }
   vec3 c = mix(deep, mirror, clamp(fres, 0., 1.));
+  if (uDeep > .001) {
+    // The surface clears in soft patches, spreading out from the ice.
+    float d = length((p - vec2(berth(), -.05)) * vec2(.8, 1.6)) + (fbm(p * vec2(3., 7.) + 21., 3) - .5) * .5;
+    float clear = smoothstep(0., .45, uDeep * 1.95 - d);
+    vec3 below = under(p, g);
+    below += mirror * .05 * slope; // a trace of surface, so it still reads as water
+    c = mix(c, below, clear);
+    float lip = smoothstep(.007, .0, abs(y - .003 - g.y * .0016)) * clear;
+    return c + vec3(.45, .62, .62) * lip * .5;
+  }
   // The far edge dissolves into the air.
   vec3 far = uTide > .001 ? heaven(vec2(p.x, .003), 0, .02) : air(vec2(p.x, .012), 0);
   return mix(far, c, smoothstep(0., .022, y) * .85 + .15);
