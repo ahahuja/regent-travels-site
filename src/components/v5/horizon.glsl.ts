@@ -1,6 +1,6 @@
 // The living picture behind /v5, drawn every frame: sky, sea, the sun that becomes a balloon, the valley it leads to,
-// the lagoon that valley gives way to, the northern night after its sunset, and the ice
-// where the light comes back.
+// the lagoon that valley gives way to, the northern night after its sunset, the ice
+// where the light comes back, and the mountain lake that ice came from.
 // One unit is the screen height, and (0, 0) is the middle of the horizon.
 export const frag = `#version 300 es
 precision highp float;
@@ -10,10 +10,11 @@ uniform float uTime, uHorizon, uDay, uHeat, uSky, uLand, uZoom;
 uniform float uNoon, uAir, uTide, uGlide; // the lagoon: its palette, its sky opening, its water arriving, and our way across it
 uniform float uNorth, uGlow; // the north: mountains rising out of the dark, then the lights above them
 uniform float uPolar, uDrift, uDeep; // the south: its long dawn, the iceberg arriving, and the water clearing under it
+uniform float uAlps, uTrain; // the Alps coming out of the mist, and where the front of the train is
 uniform vec3 uStir;  // where the visitor pulls the lights, or shines one under water: x, y, strength
 uniform vec3 uSun;   // x, y, radius
 uniform vec3 uTouch; // x, y, strength of the ripple under the pointer
-uniform sampler2D uValley, uBalloon, uIsland, uMountains, uIce;
+uniform sampler2D uValley, uBalloon, uIsland, uMountains, uIce, uPeaks;
 
 float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p) {
@@ -41,6 +42,9 @@ vec3 air(vec2 p, int detail) {
   // Polar dawn: rose on the line under a cold, clean blue.
   float s = .55 + uDay * 1.25;
   low = mix(low, vec3(.92, .47, .36) * s, uPolar); mid = mix(mid, vec3(.27, .25, .39) * s, uPolar); high = mix(high, vec3(.030, .065, .155) * s, uPolar);
+  // Alpine morning. Lower the sun and it goes back to first light on the peaks.
+  float m = uAlps * smoothstep(.25, .8, uDay);
+  low = mix(low, vec3(.80, .66, .50), m); mid = mix(mid, vec3(.36, .53, .66), m); high = mix(high, vec3(.085, .22, .42), m);
   vec3 c = mix(mix(low, mid, smoothstep(0., .22, y)), high, smoothstep(.12, .75, y));
   vec2 q = p - uSun.xy;
   float near = exp(-length(q * vec2(.55, 1.5)) * 3.4);
@@ -137,6 +141,51 @@ vec3 ice(vec2 p, vec3 c) {
   return mix(c, mix(lit, fog, .10 + .16 * smoothstep(.06, .0, p.y)), g.a);
 }
 
+// A red train on the lake shore. Four coaches, drawn from the front backwards.
+vec4 train(vec2 p, float soft) {
+  float back = uTrain - p.x, k = floor(back / .152), x = back - k * .152;
+  if (k < 0. || k > 3. || p.y < 0. || p.y > .045) return vec4(0);
+  float nose = k < .5 ? max(0., p.y - .012) * .55 : 0., tail = k > 2.5 ? max(0., p.y - .012) * .55 : 0.;
+  float cover = smoothstep(.0015 - soft, .0015 + soft, x - nose) * smoothstep(.1505 + soft, .1505 - soft, x + tail);
+  float body = cover * smoothstep(.0055 - soft, .0055 + soft, p.y) * smoothstep(.0345 + soft, .0345 - soft, p.y);
+  float light = .45 + uDay * .65;
+  vec3 red = vec3(.47, .028, .026) * (.72 + .5 * smoothstep(.006, .03, p.y));
+  vec3 c = mix(red, vec3(.62, .60, .56), smoothstep(.0305 - soft, .0305 + soft, p.y)); // pale roof
+  c = mix(c, vec3(.80, .74, .64), smoothstep(.0009 + soft, .0009, abs(p.y - .0125)) * .8);
+  // Tall windows holding a piece of the sky, with two doors to a coach.
+  float w = fract((x - .008) / .0152), n = floor((x - .008) / .0152), pane = soft / .0152;
+  float glass = smoothstep(.10 - pane, .10 + pane, w) * smoothstep(.90 + pane, .90 - pane, w) * smoothstep(.0165 - soft, .0165 + soft, p.y) * smoothstep(.0275 + soft, .0275 - soft, p.y);
+  if (n < 0. || n > 8.) glass = 0.;
+  c = mix(c, mix(vec3(.03, .045, .06), vec3(.42, .56, .66), smoothstep(.2, .95, w * .5 + (p.y - .0165) * 45.)) , glass);
+  c = mix(c, vec3(1.8, 1.05, .45), glass * smoothstep(.6, .25, uDay) * .8); // lamps on, early
+  if (n == 2. || n == 6.) c = mix(c, vec3(.70, .66, .60), smoothstep(.06 + pane, .06, min(w, 1. - w)) * smoothstep(.007, .008, p.y) * smoothstep(.030, .029, p.y));
+  // Bogies, and the dark gap between coaches.
+  float wheel = min(abs(x - .024), abs(x - .128));
+  float under = cover * smoothstep(.0062 + soft, .0062 - soft, p.y) * max(.8, smoothstep(.0135 + soft, .0135 - soft, wheel));
+  float gap = (k < 2.5 || x < .075) && (k > .5 || x > .075) ? smoothstep(.029 + soft, .029 - soft, p.y) * smoothstep(.006, .008, p.y) : 0.;
+  float a = max(max(body, under), gap * step(min(x, .152 - x), .004));
+  return vec4(mix(mix(vec3(.018), c * light, body), air(vec2(p.x, .04), 0), .10), a);
+}
+
+// The mist lifts off the peaks first and off the shore last.
+vec3 alps(vec2 p, vec3 c, float soft) {
+  float aspect = uRes.x / uRes.y, wide = max(1.75, aspect * 1.05);
+  vec2 uv = vec2(.5 + (p.x + .018 * (1. - uAlps)) / wide, 1. - p.y / (wide * .2563));
+  float mist = clamp(1.75 - uAlps * 2.05 + (.30 - p.y) * 1.5 + (fbm(vec2(p.x * 2.2 + uTime * .02, p.y * 7.), 3) - .5) * .7, 0., 1.);
+  float day = smoothstep(.25, .8, uDay);
+  if (uv.y > 0.) {
+    vec4 t = texture(uPeaks, vec2(uv.x, min(uv.y, .995)));
+    vec3 k = pow(t.rgb, vec3(2.2)), glow = vec3(.98, .42, .32) * (.25 + smoothstep(.02, .42, p.y)); // alpenglow holds to the tops
+    k = k * mix(glow, vec3(1.0, .97, .92), day) + vec3(.012, .016, .024) * day;
+    k = mix(k, air(vec2(p.x, .05), 0), .10 + .10 * smoothstep(.12, .0, p.y));
+    c = mix(c, k, t.a * (1. - mist));
+  }
+  float bank = smoothstep(.0058 + soft, .0058 - soft, p.y);
+  c = mix(c, vec3(.17, .155, .14) * (.6 + .6 * noise(vec2(p.x * 420., p.y * 300.))) * (.35 + .65 * day), bank * (1. - mist));
+  vec4 r = train(p - vec2(0., .0045), soft);
+  return mix(c, r.rgb, r.a * (1. - mist));
+}
+
 float stars(vec2 p) {
   vec2 g = p * 62., i = floor(g);
   float h = hash(i + 3.);
@@ -195,7 +244,8 @@ vec3 heaven(vec2 p, int detail, float soft) {
   vec4 b = body(p, soft);
   c += vec3(1.3, .55, .2) * uHeat * exp(-max(length(p - uSun.xy) - uSun.z, 0.) * 9.) * .45;
   c = mix(c, b.rgb, b.a);
-  return uDrift > .001 ? ice(p, c) : c;
+  if (uDrift > .001 && uAlps < .5) c = mix(ice(p, c), c, smoothstep(.0, .5, uAlps)); // the ice goes back into the mist
+  return uAlps > .001 ? alps(p, c, max(soft * .7, .0007)) : c;
 }
 
 // Under the line, once the water clears: the body of the iceberg, far larger than what stands above it.
@@ -234,7 +284,7 @@ vec3 sea(vec2 p) {
     g += m * vec2(nx - n0, ny - n0) / .12 * a * keep;
     q = m * q; m = m * mat2(.80, .60, -.60, .80); f *= 1.9; a *= .80;
   }
-  g *= 1. - .55 * uPolar; // cold water lies still
+  g *= 1. - .55 * uPolar - .15 * uAlps; // cold water lies still
   // Rings from the pointer.
   vec2 u = (p - uTouch.xy) * vec2(1., 3.2);
   float ring = length(u);
@@ -247,6 +297,8 @@ vec3 sea(vec2 p) {
   float fres = mix(.92, .30, smoothstep(0., .42, y)) * mix(.72, 1.12, slope);
   vec3 deep = three(vec3(.004, .008, .016), vec3(.012, .035, .055), vec3(.02, .085, .11), uDay);
   float n = uNoon * smoothstep(.45, .95, uDay);
+  deep = mix(deep, vec3(.008, .040, .052) * (.3 + uDay), uAlps);
+  fres *= 1. - uAlps * .68 * smoothstep(.05, .22, y); // a dark lake, once we look down into it
   if (n > .001) {
     // Clear, shallow water: pale sand shows through near us, deepening to blue towards the line.
     vec2 s = w * vec2(.55, .8) + g * .10;
