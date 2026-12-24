@@ -13,7 +13,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 const HORIZON = 0.61; // share of the screen height above the line; the same number places the words in v5.css
 const vert = '#version 300 es\nin vec2 a; void main() { gl_Position = vec4(a, 0, 1); }';
-const names = ['uRes', 'uTime', 'uHorizon', 'uDay', 'uHeat', 'uSky', 'uLand', 'uZoom', 'uSun', 'uTouch', 'uNoon', 'uAir', 'uTide', 'uGlide', 'uNorth', 'uGlow', 'uStir', 'uPolar', 'uDrift', 'uDeep', 'uAlps', 'uTrain', 'uValley', 'uBalloon', 'uIsland', 'uMountains', 'uIce', 'uPeaks'] as const;
+const names = ['uRes', 'uTime', 'uHorizon', 'uDay', 'uHeat', 'uSky', 'uLand', 'uZoom', 'uSun', 'uNoon', 'uAir', 'uTide', 'uGlide', 'uNorth', 'uGlow', 'uStir', 'uPolar', 'uDrift', 'uDeep', 'uAlps', 'uTrain', 'uValley', 'uBalloon', 'uIsland', 'uMountains', 'uIce', 'uPeaks'] as const;
 
 function paint(canvas: HTMLCanvasElement) {
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
@@ -66,7 +66,6 @@ export function Horizon() {
     const scene = { x: 0.2, y: -0.008, r: 0.072, day: 0.12, heat: 1, sky: 0, land: 0, zoom: 0, noon: 0, air: 0, tide: 0, glide: 0, hour: 0, north: 0, glow: 0, late: 0, polar: 0, drift: 0, deep: 0, next: 0, alps: 0, train: -1.3 };
     const rise = { y: -0.1, day: -0.12 };
     const pull = { x: 0, y: 0 };
-    const touch = { x: 0, y: -1, s: 0 };
     const stir = { x: 0, y: 0.3, s: 0, toX: 0, toY: 0.3, toS: 0 }; // the lights follow the pointer, slowly
     const rail = { x: -1.3, led: false, to: 0 }; // the train: scroll brings it in, then the pointer leads it
     let W = 1, H = 1, scale = Math.min(devicePixelRatio, 1.5), dragging = false, seen = true;
@@ -95,7 +94,6 @@ export function Horizon() {
       const x = scene.x * W / H + pull.x + Math.sin(time * 0.31) * 0.006 * bob;
       const y = scene.y + rise.y + pull.y + Math.sin(time * 0.47) * 0.007 * bob;
       const day = gsap.utils.clamp(0, 1, scene.day + rise.day + pull.y * (1.7 - scene.polar * (1 - scene.alps) * 1.3));
-      touch.s *= 0.965;
       const ease = 1 - Math.exp(-Math.min(delta, 100) / 450);
       stir.x += (stir.toX - stir.x) * ease; stir.y += (stir.toY - stir.y) * ease; stir.s += (stir.toS - stir.s) * ease;
       gl.uniform1f(u.uTime, time % 2000);
@@ -121,7 +119,6 @@ export function Horizon() {
       gl.uniform1f(u.uTrain, rail.x);
       gl.uniform3f(u.uStir, stir.x, stir.y, stir.s);
       gl.uniform3f(u.uSun, x, y, scene.r);
-      gl.uniform3f(u.uTouch, touch.x, touch.y, touch.s);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
 
       const d = (scene.r * 2 + 0.03) * H;
@@ -236,7 +233,6 @@ export function Horizon() {
       const px = (e.clientX - W / 2) / H, py = HORIZON - e.clientY / H;
       const below = scene.deep > 0.5;
       stir.toX = px; stir.toY = below ? py : Math.max(py, 0.16); stir.toS = below === py < 0 ? 1 : 0;
-      if (py < 0) { touch.x = px; touch.y = py; touch.s = Math.min(1, touch.s + 0.09); }
       if (scene.train > 0.45 && !dragging) { rail.led = true; rail.to = px + 0.3; }
       if (!dragging) return;
       const reach = W / H / 2 - scene.r;

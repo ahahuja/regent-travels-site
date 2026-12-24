@@ -13,7 +13,6 @@ uniform float uPolar, uDrift, uDeep; // the south: its long dawn, the iceberg ar
 uniform float uAlps, uTrain; // the Alps coming out of the mist, and where the front of the train is
 uniform vec3 uStir;  // where the visitor pulls the lights, or shines one under water: x, y, strength
 uniform vec3 uSun;   // x, y, radius
-uniform vec3 uTouch; // x, y, strength of the ripple under the pointer
 uniform sampler2D uValley, uBalloon, uIsland, uMountains, uIce, uPeaks;
 
 float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -285,10 +284,6 @@ vec3 sea(vec2 p) {
     q = m * q; m = m * mat2(.80, .60, -.60, .80); f *= 1.9; a *= .80;
   }
   g *= 1. - .55 * uPolar - .15 * uAlps; // cold water lies still
-  // Rings from the pointer.
-  vec2 u = (p - uTouch.xy) * vec2(1., 3.2);
-  float ring = length(u);
-  g += normalize(u + 1e-4) * sin(ring * 95. - t * 9.) * exp(-ring * 9.) * uTouch.z * 1.4;
   float flat_ = smoothstep(0., .10, y);
   vec2 r = vec2(p.x + g.x * .085 * (.35 + flat_), abs(y * .92 + .012 + g.y * .115 * (.25 + flat_)));
   float slope = clamp(.5 + g.y * .5, 0., 1.);
