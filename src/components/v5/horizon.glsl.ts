@@ -1,5 +1,5 @@
 // The living picture behind /v5, drawn every frame: sky, sea, the sun that becomes a balloon, the valley it leads to,
-// and the lagoon that valley gives way to.
+// the lagoon that valley gives way to, and the northern night after its sunset.
 // One unit is the screen height, and (0, 0) is the middle of the horizon.
 export const frag = `#version 300 es
 precision highp float;
@@ -7,9 +7,11 @@ out vec4 o;
 uniform vec2 uRes;
 uniform float uTime, uHorizon, uDay, uHeat, uSky, uLand, uZoom;
 uniform float uNoon, uAir, uTide, uGlide; // the lagoon: its palette, its sky opening, its water arriving, and our way across it
+uniform float uNorth, uGlow; // the north: mountains rising out of the dark, then the lights above them
+uniform vec3 uStir;  // where the visitor pulls the lights: x, y, strength
 uniform vec3 uSun;   // x, y, radius
 uniform vec3 uTouch; // x, y, strength of the ripple under the pointer
-uniform sampler2D uValley, uBalloon, uIsland;
+uniform sampler2D uValley, uBalloon, uIsland, uMountains;
 
 float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p) {
@@ -32,6 +34,8 @@ vec3 air(vec2 p, int detail) {
   // Midday is the same sky with the milk of the valley morning still in it. Lower the sun and it warms again.
   float n = uNoon * smoothstep(.45, .95, uDay);
   low = mix(low, vec3(.80, .66, .47), n); mid = mix(mid, vec3(.27, .56, .72), n); high = mix(high, vec3(.036, .20, .44), n);
+  // Far from the last sunset the red leaves the line and the night turns blue.
+  low = mix(low, vec3(.020, .050, .075), uNorth); mid = mix(mid, vec3(.012, .030, .062), uNorth); high = mix(high, vec3(.005, .011, .034), uNorth);
   vec3 c = mix(mix(low, mid, smoothstep(0., .22, y)), high, smoothstep(.12, .75, y));
   vec2 q = p - uSun.xy;
   float near = exp(-length(q * vec2(.55, 1.5)) * 3.4);
@@ -94,6 +98,44 @@ vec4 island(vec2 p) {
   return vec4(mix(g, air(vec2(p.x, .02), 0), .16), c.a);
 }
 
+// Lofoten stands up out of the sea, lit by the snow and by whatever the sky is doing.
+vec4 mountains(vec2 p) {
+  float wide = max(1.7, uRes.x / uRes.y * 1.06), tall = wide * .1158;
+  vec2 uv = vec2(.5 + p.x / wide, 1. - p.y / tall - (1. - smoothstep(.25, 1., uNorth)));
+  if (uv.x < 0. || uv.x > 1. || uv.y < 0.) return vec4(0);
+  vec4 c = texture(uMountains, vec2(uv.x, min(uv.y, .995)));
+  vec3 g = pow(c.rgb, vec3(2.2)) * (vec3(.10, .15, .25) + vec3(.07, .19, .13) * uGlow);
+  return vec4(mix(g, air(vec2(p.x, .02), 0), .22 + .35 * smoothstep(.55, 1., uv.y)), c.a);
+}
+
+float stars(vec2 p) {
+  vec2 g = p * 62., i = floor(g);
+  float h = hash(i + 3.);
+  if (h < .86) return 0.;
+  vec2 at = .25 + .5 * vec2(hash(i + 17.), hash(i + 41.));
+  float big = pow((h - .86) / .14, 5.);
+  return smoothstep(.10 + big * .07, .0, length(g - i - at)) * (.22 + big * 1.6) * (.75 + .25 * sin(uTime * (1. + h * 2.) + h * 90.)) * smoothstep(.02, .3, p.y);
+}
+
+// The lights: folded curtains with a sharp lower hem, green at the foot and rose where they thin out.
+vec3 aurora(vec2 p, int n) {
+  vec3 c = vec3(0);
+  float t = uTime, pull = uStir.z * exp(-pow((p.x - uStir.x) * 3.2, 2.));
+  for (int i = 0; i < n; i++) {
+    float k = float(i), x = p.x * (1.15 + k * .35) + k * 5.3 + p.y * (.22 - k * .16);
+    float fold = noise(vec2(x * 1.25 + t * .035, k * 7. + t * .045)), crease = noise(vec2(x * 4.2 - t * .06, k * 3. + 20.));
+    float hem = .15 + k * .105 + (fold - .5) * .36 + (crease - .5) * .07;
+    hem = mix(hem, uStir.y - .05 + k * .05, pull * .55);
+    float h = p.y - hem;
+    float ray = n < 3 ? .45 : .72 * noise(vec2(x * 11. + fold * 9., t * .2 + k)) + .28 * noise(vec2(x * 38. + crease * 7., t * .45 + k)); // water only needs the glow
+    float reach = .05 + .17 * ray * (.5 + fold);
+    float v = smoothstep(-.022 - k * .06, .016, h) * exp(-max(h, 0.) / reach);
+    vec3 tint = mix(vec3(.20, .74, .40), vec3(.50, .20, .42), smoothstep(.03, .30, h));
+    c += tint * v * (.10 + ray * ray * 1.15) * (.06 + smoothstep(.25, .8, noise(vec2(x * 1.1 - t * .05, k + 40.)) + pull * .4)) * (1. - k * .30) * (1. + pull * 1.1);
+  }
+  return c * uGlow;
+}
+
 // How far a new sky has opened outwards from the sun.
 float opened(vec2 p, float amount) {
   float d = length((p - uSun.xy) * vec2(.8, 1.)) + (fbm(p * 3.2 + 4., 3) - .5) * .45;
@@ -106,7 +148,12 @@ vec3 heaven(vec2 p, int detail, float soft) {
   vec3 c = vec3(0);
   if (m < .999) {
     c = air(p, detail);
-    if (noon > .001) { vec4 g = island(p); c = mix(c, g.rgb, g.a); }
+    if (uNorth > .001) {
+      if (detail > 0) c += vec3(.80, .88, 1.) * stars(p) * smoothstep(.0, .5, uNorth);
+      if (uGlow > .001) c += aurora(p, detail > 0 ? 3 : 2) * (detail > 0 ? 1. : .7);
+      vec4 g = mountains(p); c = mix(c, g.rgb, g.a);
+    }
+    if (noon > .001 && uNorth < .5) { vec4 g = island(p + vec2(0, uNorth * .25)); c = mix(c, g.rgb, g.a * (1. - smoothstep(.1, .5, uNorth))); }
   }
   if (m > .001) {
     vec3 v = valley(p);
