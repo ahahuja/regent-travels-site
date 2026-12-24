@@ -141,6 +141,7 @@ export function Horizon() {
       .to(scene, { x: 0.23, y: 0.285, duration: 2.6, ease: 'sine.inOut' }, 5.7)
       .to(scene, { zoom: 1, duration: 3.6, ease: 'sine.out' }, 6.4)
       .fromTo('.v5-shade', { opacity: 0 }, { opacity: 1, duration: 1.2 }, 7);
+    tl.to('.v5-clock', { autoAlpha: 0, duration: 0.4 }, 6.2); // before the ground under it turns dark
     beat('.v5-hour', 1.15, 2.6);
     beat('.v5-first', 4.9, 5.8);
     beat('.v5-place', 7.5);
