@@ -1,9 +1,10 @@
 'use client';
-// The opening of /v5 and its first seven experiences. The horizon stays still while the sun carries the visitor from the
+// The opening of /v5 and its eight experiences. The horizon stays still while the sun carries the visitor from the
 // sea to a valley at sunrise, then to a lagoon at noon, and sets there to bring on the northern night. It comes
 // back up in the far south, over ice, climbs to a mountain lake, and sinks low over
 // the grassland behind a walking herd. Cloud covers
-// them all, and first light finds Machu Picchu above it. Scroll sets the scene, and the sun can be dragged at any time.
+// them all, and first light finds Machu Picchu above it. Then we climb until the line itself bends, a whole day passes under us,
+// and the sun comes up at the minute it did on the first screen. Scroll sets the scene, and the sun can be dragged at any time.
 import { useRef } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -15,7 +16,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 const HORIZON = 0.61; // share of the screen height above the line; the same number places the words in v5.css
 const vert = '#version 300 es\nin vec2 a; void main() { gl_Position = vec4(a, 0, 1); }';
-const names = ['uRes', 'uTime', 'uHorizon', 'uDay', 'uHeat', 'uSky', 'uLand', 'uZoom', 'uSun', 'uNoon', 'uAir', 'uTide', 'uGlide', 'uNorth', 'uGlow', 'uStir', 'uPolar', 'uDrift', 'uDeep', 'uAlps', 'uTrain', 'uWild', 'uHerd', 'uCalf', 'uFog', 'uInca', 'uValley', 'uBalloon', 'uIsland', 'uMountains', 'uIce', 'uPeaks', 'uTree', 'uWalk', 'uInti'] as const;
+const names = ['uRes', 'uTime', 'uHorizon', 'uDay', 'uHeat', 'uSky', 'uLand', 'uZoom', 'uSun', 'uNoon', 'uAir', 'uTide', 'uGlide', 'uNorth', 'uGlow', 'uStir', 'uPolar', 'uDrift', 'uDeep', 'uAlps', 'uTrain', 'uWild', 'uHerd', 'uCalf', 'uFog', 'uInca', 'uSpace', 'uValley', 'uBalloon', 'uIsland', 'uMountains', 'uIce', 'uPeaks', 'uTree', 'uWalk', 'uInti', 'uEarth'] as const;
 
 function paint(canvas: HTMLCanvasElement) {
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
@@ -34,7 +35,7 @@ function paint(canvas: HTMLCanvasElement) {
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   const u = Object.fromEntries(names.map((n) => [n, gl.getUniformLocation(prog, n)])) as Record<(typeof names)[number], WebGLUniformLocation | null>;
   gl.uniform1f(u.uHorizon, HORIZON);
-  ([['uValley', '/v5/valley.webp'], ['uBalloon', '/v5/balloon.webp'], ['uIsland', '/v5/island.webp'], ['uMountains', '/v5/mountains.webp'], ['uIce', '/v5/iceberg.webp'], ['uPeaks', '/v5/alps.webp'], ['uTree', '/v5/acacia.webp'], ['uWalk', '/v5/elephant.webp'], ['uInti', '/v5/inca.webp']] as const).forEach(([name, src], unit) => {
+  ([['uValley', '/v5/valley.webp'], ['uBalloon', '/v5/balloon.webp'], ['uIsland', '/v5/island.webp'], ['uMountains', '/v5/mountains.webp'], ['uIce', '/v5/iceberg.webp'], ['uPeaks', '/v5/alps.webp'], ['uTree', '/v5/acacia.webp'], ['uWalk', '/v5/elephant.webp'], ['uInti', '/v5/inca.webp'], ['uEarth', '/v5/earth.webp']] as const).forEach(([name, src], unit) => {
     const img = new Image();
     img.src = src;
     img.decode().then(() => {
@@ -65,7 +66,7 @@ export function Horizon() {
     const stage = $('.v5-stage'), grip = $('.v5-sun'), clock = $('.v5-clock');
 
     // x is a share of the screen width; everything else is in screen heights.
-    const scene = { x: 0.2, y: -0.008, r: 0.072, day: 0.12, heat: 1, sky: 0, land: 0, zoom: 0, noon: 0, air: 0, tide: 0, glide: 0, hour: 0, north: 0, glow: 0, late: 0, polar: 0, drift: 0, deep: 0, next: 0, alps: 0, train: -1.3, wild: 0, herd: 1.7, fog: 0, inca: 0, dawn: 0 };
+    const scene = { x: 0.2, y: -0.008, r: 0.072, day: 0.12, heat: 1, sky: 0, land: 0, zoom: 0, noon: 0, air: 0, tide: 0, glide: 0, hour: 0, north: 0, glow: 0, late: 0, polar: 0, drift: 0, deep: 0, next: 0, alps: 0, train: -1.3, wild: 0, herd: 1.7, fog: 0, inca: 0, dawn: 0, space: 0, round: 0 };
     const rise = { y: -0.1, day: -0.12 };
     const pull = { x: 0, y: 0 };
     const stir = { x: 0, y: 0.3, s: 0, toX: 0, toY: 0.3, toS: 0 }; // the lights follow the pointer, slowly
@@ -95,7 +96,8 @@ export function Horizon() {
       }
       const bob = 1 - scene.heat;
       const x = scene.x * W / H + pull.x + Math.sin(time * 0.31) * 0.006 * bob;
-      const y = scene.y + rise.y + pull.y + Math.sin(time * 0.47) * 0.007 * bob;
+      const bend = scene.round * 0.504 * (Math.hypot(1.4, x) - 1.4); // in orbit the line falls away to the sides, and the sun with it
+      const y = scene.y - bend + rise.y + pull.y + Math.sin(time * 0.47) * 0.007 * bob;
       const day = gsap.utils.clamp(0, 1, scene.day + rise.day + pull.y * (1.7 - scene.polar * (1 - scene.alps) * 1.3));
       const ease = 1 - Math.exp(-Math.min(delta, 100) / 450);
       stir.x += (stir.toX - stir.x) * ease; stir.y += (stir.toY - stir.y) * ease; stir.s += (stir.toS - stir.s) * ease;
@@ -138,6 +140,7 @@ export function Horizon() {
       gl.uniform1f(u.uHerd, at);
       gl.uniform1f(u.uFog, scene.fog);
       gl.uniform1f(u.uInca, scene.inca);
+      gl.uniform1f(u.uSpace, scene.space);
       gl.uniform2f(u.uCalf, calf.x, calf.walked);
       gl.uniform3f(u.uStir, stir.x, stir.y, stir.s);
       gl.uniform3f(u.uSun, x, y, scene.r);
@@ -147,12 +150,13 @@ export function Horizon() {
       grip.style.width = grip.style.height = `${d}px`;
       grip.style.transform = `translate(${W / 2 + x * H - d / 2}px, ${HORIZON * H - y * H - d / 2}px)`;
       grip.inert = scene.y < -0.12; // while the sun is down there is nothing to hold
-      page.classList.toggle('is-day', (scene.fog > 0.5 && (scene.inca < 0.6 || day > 0.45)) || (day > 0.5 && scene.fog < 0.5 && (scene.polar < 0.5 || scene.alps > 0.5)));
+      page.classList.toggle('is-day', (scene.fog > 0.5 && scene.space < 0.4 && (scene.inca < 0.6 || day > 0.45)) || (day > 0.5 && scene.fog < 0.5 && (scene.polar < 0.5 || scene.alps > 0.5)));
       page.classList.toggle('is-lake', (scene.alps > 0.5 && scene.wild < 0.45) || scene.inca > 0.7);
       // At dawn a lower sun means earlier; from noon on it means later.
       const today = gsap.utils.interpolate(343 + day * 78, 730 + (1 - (scene.next ? 0 : day)) * 530, scene.hour) + scene.late * 165;
-      const south = gsap.utils.interpolate(1630 + (scene.alps ? 0 : day - 0.34) * 700, gsap.utils.interpolate(1960 - (0.85 - day) * 240, gsap.utils.interpolate(2492 + (0.6 - day) * 160, 3266 - (0.72 - day) * 130, scene.dawn), scene.wild), scene.alps);
-      const m = Math.round(gsap.utils.interpolate(today, south, scene.next)) % 1440; // past midnight, into a polar dawn
+      const south = gsap.utils.interpolate(1630 + (scene.alps ? 0 : day - 0.34) * 700, gsap.utils.interpolate(1960 - (0.85 - day) * 240, gsap.utils.interpolate(2492 + (0.6 - day) * 160, 3266 - (0.72 - day) * (scene.space ? -130 : 130), scene.dawn), scene.wild), scene.alps);
+      const orbit = 4672 + pull.y * 90; // once more round, to the minute the page began
+      const m = Math.round(gsap.utils.interpolate(gsap.utils.interpolate(today, south, scene.next), orbit, scene.round)) % 1440; // past midnight, into a polar dawn
       const now = `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
       if (now !== label) { label = now; clock.textContent = now; grip.setAttribute('aria-valuenow', String(m)); grip.setAttribute('aria-valuetext', now); }
     };
@@ -262,8 +266,20 @@ export function Horizon() {
       .to(scene, { y: 0.345, day: 0.72, duration: 4.6, ease: 'sine.out' }, 62.6)
       .to('.v5-part', { autoAlpha: 1, duration: 0.4 }, 68);
     beat('.v5-walk', 60.6, 62.6);
-    beat('.v5-inca', 66.4);
-    tl.set({}, {}, 70);
+    beat('.v5-inca', 66.4, 70);
+
+    // Straight up. The peaks fall away, the line bends, night crosses the Earth, and the sun breaks over the edge of it.
+    tl.to('.v5-part', { autoAlpha: 0, duration: 0.3 }, 69.9)
+      .to(scene, { space: 1, duration: 9.4, ease: 'sine.inOut' }, 70.4)
+      .to(scene, { x: 0.1, y: -0.2, day: 0.12, r: 0.04, duration: 5.4, ease: 'sine.inOut' }, 70.8)
+      .set(scene, { r: 0.024 }, 76.4)
+      .to(scene, { x: 0.3, duration: 4, ease: 'sine.inOut' }, 76.2)
+      .to(scene, { round: 1, duration: 8, ease: 'sine.inOut' }, 72.2)
+      .to(scene, { y: 0.02, duration: 3, ease: 'sine.out' }, 78.4)
+      .to('.v5-again', { autoAlpha: 1, duration: 0.4 }, 82.6);
+    beat('.v5-high', 75, 76.8);
+    beat('.v5-space', 80.4);
+    tl.set({}, {}, 84);
 
     // Taking hold of the sun.
     let sx = 0, sy = 0;
@@ -275,7 +291,7 @@ export function Horizon() {
     };
     const move = (e: PointerEvent) => {
       const px = (e.clientX - W / 2) / H, py = HORIZON - e.clientY / H;
-      const below = scene.deep > 0.5, cloud = scene.inca > 0.9;
+      const below = scene.deep > 0.5, cloud = scene.inca > 0.9 && scene.space < 0.01;
       stir.toX = px; stir.toY = below || cloud ? py : Math.max(py, 0.16); stir.toS = cloud || below === py < 0 ? 1 : 0;
       if (scene.herd < 0.02) { calf.near = !dragging && px < calf.x; calf.to = px; }
       if (scene.train > 0.45 && scene.train < 0.6 && !dragging) { rail.led = true; rail.to = px + 0.3; }
@@ -404,9 +420,20 @@ export function Horizon() {
         </div>
         <p className="v5-part" aria-hidden="true">Part the cloud</p>
 
+        <div className="v5-beat v5-high">
+          <p className="v5-big">Go higher still, and even the horizon bends.</p>
+        </div>
+
+        <div className="v5-beat v5-place v5-space">
+          <h2 className="v5-big">At the edge of space</h2>
+          <p className="v5-text">A black sky, the curve of the Earth, and a sunrise seen from above.</p>
+          <a className="v5-btn" href="#plan">Plan This Experience</a>
+        </div>
+
         <div className="v5-sun" role="slider" tabIndex={0} aria-label="Time of day" aria-orientation="vertical" aria-valuemin={0} aria-valuemax={1439} aria-valuenow={352} data-lenis-prevent-touch>
           <span className="v5-hint" aria-hidden="true">Drag the sun</span>
           <span className="v5-later" aria-hidden="true">Pull it down for sunset</span>
+          <span className="v5-again" aria-hidden="true">Pull the day up</span>
         </div>
         <div className="v5-clock" aria-hidden="true">05:52</div>
         <div className="v5-veil" aria-hidden="true" />

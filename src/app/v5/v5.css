@@ -24,7 +24,7 @@
 .v5-btn:is(:hover, :focus-visible)::before { translate: 0 0; }
 .v5-btn:active { scale: 0.98; }
 
-.v5-day { position: relative; height: 4860vh; /* 68vh for each step of the timeline, plus the last screen */ }
+.v5-day { position: relative; height: 5812vh; /* 68vh for each step of the timeline, plus the last screen */ }
 .v5-stage { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 560px; overflow: clip; background: var(--v5-night); }
 .v5-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .v5-shade { position: absolute; inset: var(--v5-horizon) 0 0; background: linear-gradient(transparent, rgb(27 12 4 / 0.72) 55%); opacity: 0; pointer-events: none; }
@@ -61,6 +61,11 @@
 .v5-place.v5-inca .v5-big { max-width: 14ch; }
 :is(.v5-south, .v5-inca) .v5-text { max-width: 21rem; }
 .v5-slow .v5-big { max-width: 15ch; }
+/* The last place turns the page over: the words stand in the black above the line, only the button hangs under it. */
+.v5-place.v5-space { top: 0; bottom: 0; grid-template: 1fr auto auto / 1fr; justify-items: center; text-align: center; padding-bottom: 5.5vh; pointer-events: none; }
+.v5-place.v5-space .v5-big { align-self: end; font-size: min(8vw, 14.5vh); }
+.v5-space .v5-text { max-width: none; margin-bottom: 41vh; }
+.v5-space .v5-btn { pointer-events: auto; }
 .v5-heaven { color: var(--on); transition: color 0.6s; }
 .v5-place { grid-template-columns: 1fr auto; align-items: end; gap: 1.4rem 2rem; }
 .v5-place .v5-big { grid-column: 1 / -1; max-width: none; font-size: min(6.6vw, 12vh); }
@@ -68,17 +73,19 @@
 .v5-sun { position: absolute; left: 0; top: 0; border-radius: 50%; cursor: grab; touch-action: none; z-index: 5; }
 .v5-sun:focus-visible { outline-offset: 2px; }
 .is-held .v5-sun { cursor: grabbing; }
-:is(.v5-hint, .v5-later) { position: absolute; left: 100%; top: calc(50% + 14px); padding-left: 10px; white-space: nowrap; font-size: 0.9375rem; }
-.is-held .v5-later { opacity: 0 !important; }
+:is(.v5-hint, .v5-later, .v5-again) { position: absolute; left: 100%; top: calc(50% + 14px); padding-left: 10px; white-space: nowrap; font-size: 0.9375rem; }
+/* Held, the sun needs no caption. */
+.is-held :is(.v5-later, .v5-again) { opacity: 0 !important; }
 /* The noon invitation sits under the sun, clear of the clock. */
 .v5-later { left: 50%; top: 100%; translate: -50% 0; padding: 8px 0 0; opacity: 0; visibility: hidden; color: var(--on); }
+.v5-again { left: 50%; top: auto; bottom: 100%; translate: -50% 0; padding: 0 0 8vh; opacity: 0; visibility: hidden; }
 .has-dragged .v5-hint { display: none; }
 .v5-clock { position: absolute; right: var(--v5-edge); top: calc(var(--v5-horizon) + 14px); font-size: 1.0625rem; font-variant-numeric: tabular-nums; color: var(--on); transition: color 0.6s; }
 
 /* Reduced motion, or no graphics card: the places as still screens. */
 .is-still .v5-day { height: auto; }
 .is-still .v5-stage { position: relative; height: auto; }
-.is-still :is(canvas, .v5-line, .v5-veil, .v5-shade, .v5-sun, .v5-clock, .v5-hour, .v5-first, .v5-tide, .v5-late, .v5-stir, .v5-slow, .v5-lamp, .v5-snow, .v5-lead, .v5-dry, .v5-call, .v5-walk, .v5-part) { display: none; }
+.is-still :is(canvas, .v5-line, .v5-veil, .v5-shade, .v5-sun, .v5-clock, .v5-hour, .v5-first, .v5-tide, .v5-late, .v5-stir, .v5-slow, .v5-lamp, .v5-snow, .v5-lead, .v5-dry, .v5-call, .v5-walk, .v5-part, .v5-high) { display: none; }
 .is-still .v5-hero { position: relative; height: 100vh; background: url(/v5/still-sea.webp) 50% 61% / cover; }
 .is-still .v5-beat.v5-place { position: relative; inset: 0; min-height: 100vh; align-content: end; padding: 0 var(--v5-edge) 48px; background: linear-gradient(transparent 55%, rgb(27 12 4 / 0.75)), url(/v5/still-valley.webp) 50% 61% / cover; }
 .is-still .v5-beat.v5-heaven { background: url(/v5/still-lagoon.webp) 50% 61% / cover; color: var(--v5-ink); }
@@ -87,3 +94,4 @@
 .is-still .v5-beat.v5-alps { background: url(/v5/still-alps.webp) 50% 61% / cover; }
 .is-still .v5-beat.v5-wild { background: url(/v5/still-wild.webp) 50% 61% / cover; }
 .is-still .v5-beat.v5-inca { padding-right: 52%; background: url(/v5/still-inca.webp) 50% 61% / cover; }
+.is-still .v5-beat.v5-space { background: url(/v5/still-space.webp) 50% 61% / cover; }
