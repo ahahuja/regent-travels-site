@@ -151,7 +151,6 @@ export function Horizon() {
       grip.style.width = grip.style.height = `${d}px`;
       grip.style.transform = `translate(${W / 2 + x * H - d / 2}px, ${HORIZON * H - y * H - d / 2}px)`;
       grip.inert = scene.y < -0.12; // while the sun is down there is nothing to hold
-      page.classList.toggle('is-day', (scene.fog > 0.5 && scene.space < 0.4 && (scene.inca < 0.6 || day > 0.45)) || (day > 0.5 && scene.fog < 0.5 && (scene.polar < 0.5 || scene.alps > 0.5)));
       const light = Math.round(day * 100);
       if (light !== label) { label = light; grip.setAttribute('aria-valuenow', String(light)); }
     };

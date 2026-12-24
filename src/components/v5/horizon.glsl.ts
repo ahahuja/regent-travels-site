@@ -580,11 +580,17 @@ void main() {
   c *= .82;
   c = (c * (2.51 * c + .03)) / (c * (2.43 * c + .59) + .14);
   c = pow(clamp(c, 0., 1.), vec3(1. / 2.2));
-  // One grade for every place: quiet colours are lifted most, loud ones least, so they all end up equally vivid.
+  // One grade for every place, after Arun's reference: dusk light, blue-black shadows, colour kept for what deserves it.
   float l = dot(c, vec3(.2126, .7152, .0722)), loud = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));
-  float push = .85 + .9 * uAlps * (1. - uWild) - .15 * uWild * (1. - uFog) + .65 * uInca * (1. - uSpace); // snow and cloud need more, gold grass less
-  c = mix(vec3(l), c, 1. + push * (1. - smoothstep(.05, .75, loud)));
-  c = mix(c, c * c * (3. - 2. * c), .35);
+  float push = .55 + .75 * uAlps * (1. - uWild) + .55 * uInca * (1. - uSpace); // snow and cloud need more help than gold grass
+  c = max(mix(vec3(l), c, 1. + push * (1. - smoothstep(.05, .75, loud))), 0.);
+  c.g *= 1. - .17 * smoothstep(.0, .5, min(c.r, c.g) - c.b); // yellow burns down to orange
+  float bright = smoothstep(.12, .7, uDay) * (1. - uSpace); // daylight places come down furthest
+  c = mix(pow(c, vec3(mix(1.12, 1.75, bright))) * mix(vec3(1.), vec3(.90, .89, .95), bright), c, smoothstep(.86, .97, l) * .8); // the sun itself stays lit
+  c *= mix(vec3(1.), vec3(.80, .70, 1.06), smoothstep(.12, .62, p.y) * bright * .75); // violet overhead
+  vec3 base = vec3(.098, .133, .161); // #192229
+  c += base * (1. - c) * (1. - smoothstep(.0, .45, l)) * .75;
+  c = mix(c, base * .9, .82 * smoothstep(-.02, -.42, p.y) + .30 * smoothstep(.25, .66, p.y) * bright);
   c += (hash(gl_FragCoord.xy + fract(uTime) * 91.) - .5) * .022;
   o = vec4(c, 1.);
 }`;
