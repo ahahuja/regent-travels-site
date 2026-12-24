@@ -1,6 +1,6 @@
 // The living picture behind /v5, drawn every frame: sky, sea, the sun that becomes a balloon, the valley it leads to,
 // the lagoon that valley gives way to, the northern night after its sunset, the ice
-// where the light comes back, and the mountain lake that ice came from.
+// where the light comes back, the mountain lake that ice came from, and the grassland the lake dries into.
 // One unit is the screen height, and (0, 0) is the middle of the horizon.
 export const frag = `#version 300 es
 precision highp float;
@@ -11,9 +11,11 @@ uniform float uNoon, uAir, uTide, uGlide; // the lagoon: its palette, its sky op
 uniform float uNorth, uGlow; // the north: mountains rising out of the dark, then the lights above them
 uniform float uPolar, uDrift, uDeep; // the south: its long dawn, the iceberg arriving, and the water clearing under it
 uniform float uAlps, uTrain; // the Alps coming out of the mist, and where the front of the train is
+uniform float uWild, uHerd; // the grass coming up, and how far along the line the herd has walked
+uniform vec2 uCalf;  // the calf keeps its own pace: where it is, and how far it has walked
 uniform vec3 uStir;  // where the visitor pulls the lights, or shines one under water: x, y, strength
 uniform vec3 uSun;   // x, y, radius
-uniform sampler2D uValley, uBalloon, uIsland, uMountains, uIce, uPeaks;
+uniform sampler2D uValley, uBalloon, uIsland, uMountains, uIce, uPeaks, uWalk, uTree;
 
 float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p) {
@@ -44,6 +46,9 @@ vec3 air(vec2 p, int detail) {
   // Alpine morning. Lower the sun and it goes back to first light on the peaks.
   float m = uAlps * smoothstep(.25, .8, uDay);
   low = mix(low, vec3(.80, .66, .50), m); mid = mix(mid, vec3(.36, .53, .66), m); high = mix(high, vec3(.085, .22, .42), m);
+  // Dust and gold over the grassland.
+  float w = smoothstep(0., .75, uWild), dusk = .30 + uDay * 1.15;
+  low = mix(low, vec3(1.05, .50, .17) * dusk, w); mid = mix(mid, mix(vec3(.30, .13, .12), vec3(.66, .43, .24), uDay), w); high = mix(high, mix(vec3(.05, .055, .13), vec3(.24, .29, .33), uDay), w);
   vec3 c = mix(mix(low, mid, smoothstep(0., .22, y)), high, smoothstep(.12, .75, y));
   vec2 q = p - uSun.xy;
   float near = exp(-length(q * vec2(.55, 1.5)) * 3.4);
@@ -170,7 +175,7 @@ vec4 train(vec2 p, float soft) {
 vec3 alps(vec2 p, vec3 c, float soft) {
   float aspect = uRes.x / uRes.y, wide = max(1.75, aspect * 1.05);
   vec2 uv = vec2(.5 + (p.x + .018 * (1. - uAlps)) / wide, 1. - p.y / (wide * .2563));
-  float mist = clamp(1.75 - uAlps * 2.05 + (.30 - p.y) * 1.5 + (fbm(vec2(p.x * 2.2 + uTime * .02, p.y * 7.), 3) - .5) * .7, 0., 1.);
+  float mist = clamp(1.75 - uAlps * 2.05 + (.30 - p.y) * 1.5 + (fbm(vec2(p.x * 2.2 + uTime * .02, p.y * 7.), 3) - .5) * .7 + uWild * 3.2, 0., 1.);
   float day = smoothstep(.25, .8, uDay);
   if (uv.y > 0.) {
     vec4 t = texture(uPeaks, vec2(uv.x, min(uv.y, .995)));
@@ -213,6 +218,90 @@ vec3 aurora(vec2 p, int n) {
   return c * uGlow;
 }
 
+// One elephant, filmed walking and cut out frame by frame. walked is in screen heights, so no foot ever slides.
+vec4 elephant(vec2 p, float at, float tall, float walked) {
+  vec2 q = vec2((p.x - at) / (tall * 1.5) + .5, 1. - p.y / tall);
+  if (q.x < 0. || q.x > 1. || q.y < 0. || q.y > 1.) return vec4(0);
+  float f = fract(walked / (tall * .32)) * 24., i = floor(f), lod = log2(267. / (tall * uRes.y));
+  q = q * .98 + .01;
+  float j = mod(i + 1., 24.);
+  vec4 a = textureLod(uWalk, (vec2(mod(i, 6.), floor(i / 6.)) + q) / vec2(6., 4.), lod);
+  vec4 b = textureLod(uWalk, (vec2(mod(j, 6.), floor(j / 6.)) + q) / vec2(6., 4.), lod);
+  a = mix(a, b, f - i);
+  return vec4(a.rgb, smoothstep(.18, .82, a.a)); // legs swing over rather than fade over
+}
+
+vec3 stand(vec3 c, vec4 g, float haze, vec3 dust) { // the low sun is behind them, so they are nearly dark
+  vec3 k = pow(g.rgb, vec3(2.2)) * mix(vec3(.26, .14, .10), vec3(.46, .33, .24), uDay);
+  return mix(c, mix(k, dust, haze), g.a);
+}
+
+// Trees a long way off, one nearer, and a family of elephants crossing between them.
+vec3 herd(vec2 p, vec3 c) {
+  vec3 dust = air(vec2(p.x, .03), 0);
+  float up = smoothstep(.55, .95, uWild);
+  float ridge = p.y < .06 ? .020 + .030 * fbm(vec2(p.x * 1.6 + 4., 1.), 3) : 0.;
+  c = mix(c, mix(vec3(.16, .10, .09), dust, .80), smoothstep(ridge + .002, ridge - .002, p.y) * step(0., p.y) * up);
+  for (int i = 0; i < 4; i++) {
+    float k = float(i), tall = i == 3 ? .40 : .050 + .022 * hash(vec2(k, 3.)), at = i == 3 ? uRes.x / uRes.y * .39 : -.74 + k * .42 + .1 * hash(vec2(k, 8.));
+    vec2 q = vec2((p.x - at) / (tall * 1.135) + .5, 1. - (p.y + (i == 3 ? .012 : .0)) / tall);
+    if (i == 1) q.x = 1. - q.x;
+    if (q.x > 0. && q.x < 1. && q.y > 0. && q.y < 1.) { vec4 t = texture(uTree, q); t.a *= up; c = stand(c, t, i == 3 ? .07 : .50, dust); }
+  }
+  if (uHerd > 1.69) return c;
+  vec3 who[5] = vec3[5](vec3(-.44, .235, .0), vec3(-.10, .195, .37), vec3(.40, .215, .61), vec3(.78, .180, .2), vec3(1.32, .22, .8));
+  for (int i = 4; i >= 0; i--) {
+    float at = who[i].x + uHerd; at += 2.9 * max(0., ceil((-1.3 - at) / 2.9)); // those who leave on the left come round again
+    vec4 e = elephant(p + vec2(0., .033), at, who[i].y, who[i].z * .2 - uHerd);
+    c = stand(c, e, .04 + (.235 - who[i].y) * 1.1, dust);
+  }
+  return stand(c, elephant(p + vec2(0., .029), uCalf.x, .115, uCalf.y), .05, dust);
+}
+
+// Grass in rows, far to near, moved by the wind and lit from behind.
+vec3 grass(vec2 p, vec3 c, int from) {
+  float t = uTime, y = -p.y, aspect = uRes.x / uRes.y;
+  vec3 dust = air(vec2(p.x, .02), 0);
+  float ragged = (fbm(vec2(p.x * 3., p.y * 8.) + 5., 3) - .5) * .5;
+  float grown = clamp((uWild * 1.75 - .35 - max(y, 0.) * 1.5 + ragged) * 2.6, 0., 1.);
+  if (grown <= 0.) return c;
+  float sun = exp(-abs(p.x - uSun.x) * 2.2), light = .25 + uDay * 1.15;
+  vec3 gold = mix(vec3(.60, .23, .06), vec3(.86, .52, .17), uDay) * light, root = vec3(.085, .042, .016) * light;
+  // Nearest row first, so whatever it hides is never drawn.
+  vec3 front = vec3(0); float left = 1.;
+  float base = .444;
+  for (int i = 18; i >= from && left > .02; i--) {
+    float k = float(i), tall = base * .72 + .012;
+    float h = p.y + base + (noise(vec2(p.x * 1.4 / tall * .25, k * 5.)) - .5) * tall * .5; // no straight rows
+    if (h > 0. && h < tall) {
+      float v = h / tall, f = 26. / tall, near = smoothstep(.05, .42, base);
+      float gust = noise(vec2(p.x * 1.6 - t * .42, k * .22 + t * .1)), clump = noise(vec2(p.x * 1.1 / tall, k * 9.));
+      float x = p.x - ((gust - .3) * .75 + (clump - .5) * .9) * v * v * tall;
+      float cover = 0., tip = 0., soft = max(f / uRes.y, near * .4); // the nearest grass is out of focus
+      for (int j = 0; j < 2; j++) {
+        float q = (x + (float(j) - .5) * v * tall * .32) * f + k * 31.7 + float(j) * 17.3, id = floor(q), r = hash(vec2(id, k + float(j) * 50.));
+        float own = (mix(.35, .7, near) + mix(.65, .3, near) * r) * (.55 + .45 * clump) * grown, w = v / own;
+        if (w > 1.) continue;
+        float a = smoothstep(0., .22, w) * smoothstep(min(.40 * (1. - w * .85) + soft, .499), .40 * (1. - w * .85) - soft * .6, abs(fract(q) - .5));
+        a *= mix(1., smoothstep(1., .55, w), near) * smoothstep(0., .4, grown); // and has no hard ends
+        tip = mix(tip, w * (.55 + .45 * hash(vec2(id, k + 77.))), a / max(a + cover * (1. - a), .001)); cover += a * (1. - cover);
+      }
+      vec3 blade = mix(root, gold * (.55 + 1.5 * sun), pow(tip, 1.3)) * mix(1., .24, near) * (.6 + .7 * gust);
+      front += mix(blade, dust * .8, .45 * smoothstep(.08, .0, base)) * cover * left;
+      left *= 1. - cover;
+    }
+    base /= 1.207;
+  }
+  if (y > 0. && from == 0 && left > .02) {
+    float d = .16 / max(y, .003);
+    float n = fbm(vec2(p.x * d * 3., d * 6.), 3);
+    vec3 field = mix(root * 2.2, gold * .7, smoothstep(.25, .75, n)) * (.55 + .6 * sun) * mix(1., .30, smoothstep(.0, .22, y));
+    field = mix(field, dust * .85, smoothstep(.05, .0, y) * .55);
+    c = mix(c, field, smoothstep(0., .4, grown));
+  }
+  return front + c * left;
+}
+
 // How far a new sky has opened outwards from the sun.
 float opened(vec2 p, float amount) {
   float d = length((p - uSun.xy) * vec2(.8, 1.)) + (fbm(p * 3.2 + 4., 3) - .5) * .45;
@@ -244,7 +333,7 @@ vec3 heaven(vec2 p, int detail, float soft) {
   c += vec3(1.3, .55, .2) * uHeat * exp(-max(length(p - uSun.xy) - uSun.z, 0.) * 9.) * .45;
   c = mix(c, b.rgb, b.a);
   if (uDrift > .001 && uAlps < .5) c = mix(ice(p, c), c, smoothstep(.0, .5, uAlps)); // the ice goes back into the mist
-  return uAlps > .001 ? alps(p, c, max(soft * .7, .0007)) : c;
+  return uAlps > .001 && uWild < .7 ? alps(p, c, max(soft * .7, .0007)) : c;
 }
 
 // Under the line, once the water clears: the body of the iceberg, far larger than what stands above it.
@@ -323,6 +412,7 @@ void main() {
   float px = 1. / uRes.y;
   vec3 c;
   if (p.y > 0.) c = heaven(p, 5, px * 1.5);
+  else if (uWild > .93) c = vec3(0); // all grass by now
   else {
     // The ground follows the sky: daylight runs in from the horizon and the water turns to land under it.
     float d = -p.y + (fbm(vec2(p.x * 2.4, p.y * 7.) + 9., 4) - .5) * .20;
@@ -337,6 +427,11 @@ void main() {
     }
     vec4 b = body(p, px * 1.5); // a low balloon hangs in front of the line; a low sun sinks behind it
     c = mix(c, b.rgb, b.a * smoothstep(.55, .3, uHeat));
+  }
+  if (uWild > .001) {
+    if (p.y < .01) c = grass(p, c, 0); // the field first, so the feet stand in it
+    if (p.y > -.03 && p.y < .40) c = herd(p, c);
+    if (p.y > -.03 && p.y < .02) c = grass(p, c, 2);
   }
   // Film-like response, a little grain, soft corners.
   c *= 1. - .22 * dot(p * vec2(.55, .9), p * vec2(.55, .9));
