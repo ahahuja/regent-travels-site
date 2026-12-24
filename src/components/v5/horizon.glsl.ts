@@ -1,6 +1,7 @@
 // The living picture behind /v5, drawn every frame: sky, sea, the sun that becomes a balloon, the valley it leads to,
 // the lagoon that valley gives way to, the northern night after its sunset, the ice
-// where the light comes back, the mountain lake that ice came from, and the grassland the lake dries into.
+// where the light comes back, the mountain lake that ice came from, the grassland the lake dries into,
+// and the citadel that stands above its own clouds.
 // One unit is the screen height, and (0, 0) is the middle of the horizon.
 export const frag = `#version 300 es
 precision highp float;
@@ -13,9 +14,10 @@ uniform float uPolar, uDrift, uDeep; // the south: its long dawn, the iceberg ar
 uniform float uAlps, uTrain; // the Alps coming out of the mist, and where the front of the train is
 uniform float uWild, uHerd; // the grass coming up, and how far along the line the herd has walked
 uniform vec2 uCalf;  // the calf keeps its own pace: where it is, and how far it has walked
+uniform float uFog, uInca; // cloud climbing over the grass, then sinking until the citadel stands clear of it
 uniform vec3 uStir;  // where the visitor pulls the lights, or shines one under water: x, y, strength
 uniform vec3 uSun;   // x, y, radius
-uniform sampler2D uValley, uBalloon, uIsland, uMountains, uIce, uPeaks, uWalk, uTree;
+uniform sampler2D uValley, uBalloon, uIsland, uMountains, uIce, uPeaks, uWalk, uTree, uInti;
 
 float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p) {
@@ -49,6 +51,9 @@ vec3 air(vec2 p, int detail) {
   // Dust and gold over the grassland.
   float w = smoothstep(0., .75, uWild), dusk = .30 + uDay * 1.15;
   low = mix(low, vec3(1.05, .50, .17) * dusk, w); mid = mix(mid, mix(vec3(.30, .13, .12), vec3(.66, .43, .24), uDay), w); high = mix(high, mix(vec3(.05, .055, .13), vec3(.24, .29, .33), uDay), w);
+  // First light in the Andes: rose and apricot under a clean blue.
+  float a = smoothstep(.1, .9, uFog), early = .35 + uDay * .95;
+  low = mix(low, vec3(.98, .50, .27) * early, a); mid = mix(mid, vec3(.42, .38, .42) * early, a); high = mix(high, vec3(.075, .155, .30) * early, a);
   vec3 c = mix(mix(low, mid, smoothstep(0., .22, y)), high, smoothstep(.12, .75, y));
   vec2 q = p - uSun.xy;
   float near = exp(-length(q * vec2(.55, 1.5)) * 3.4);
@@ -307,6 +312,65 @@ vec3 grass(vec2 p, vec3 c, int from) {
   return front + c * left;
 }
 
+// Where the cloud has thinned: over the citadel by itself, and wherever the visitor points.
+float parted(vec2 p) {
+  float ragged = (fbm(p * vec2(3.2, 5.) + vec2(uTime * .03, 8.), 4) - .5);
+  float d = length((p - vec2(.37, -.13)) * vec2(.95, 1.75)) + ragged * .55;
+  float own = smoothstep(.62, .32, d) * smoothstep(.62, 1., uInca);
+  vec2 q = p - uStir.xy;
+  return max(own, uStir.z * smoothstep(.34, .06, length(q * vec2(1., 1.35)) + ragged * .22) * smoothstep(.9, 1., uInca)
+    * max(smoothstep(-.03, .05, p.y), smoothstep(-.24, .0, p.x))); // never from behind the words
+}
+
+// Heaped cloud: round tops with sharp valleys between them.
+float heaped(vec2 p, int n) {
+  float a = .5, s = 0.;
+  for (int i = 0; i < n; i++) { float v = abs(noise(p) * 2. - 1.); s += a * (1. - v * v); p = mat2(1.6, 1.2, -1.2, 1.6) * p + 7.; a *= .48; }
+  return s;
+}
+
+// Banks of cloud, far to near, each with a lit crest and a blue belly. behind picks the ones the mountains stand in front of.
+vec3 banks(vec2 p, vec3 c, int from, int to) {
+  float t = uTime, early = .30 + uDay * 1.0;
+  float open = to > 3 && uInca > .5 ? parted(p) : 0.;
+  for (int i = from; i < to; i++) {
+    float k = float(i), size = .55 + k * .34; // nearer banks are bigger and drift faster
+    float rest = .165 - k * .072 - k * k * .010;
+    float top = rest + (1. - smoothstep(0., 1., uInca)) * (.62 + k * .10) - (1. - uFog) * (1.25 + k * .06);
+    vec2 q = vec2(p.x / size * 2.1 + k * 7.3 + t * (.010 + k * .006), p.y / size * 3.4 + k * 3.);
+    vec2 bend = vec2(noise(q * .8 + 3.), noise(q * .8 + 17. - t * .02)) * .9;
+    float body = heaped(q + bend, 5), swell = noise(vec2(q.x * .55, k * 5. + t * .015));
+    float h = top + (swell - .5) * .20 * size + (body - .62) * .26 * size - p.y;
+    float cover = smoothstep(-.004, .055 * size, h);
+    if (cover <= 0.) continue;
+    float lit_ = heaped(q + bend + vec2(clamp((uSun.x - p.x) * .3, -.14, .14), .20), 4); // the same heap a little nearer the sun
+    float crest = exp(-max(h, 0.) / (.13 * size)), sun = exp(-length((p - uSun.xy) * vec2(.8, 1.)) * 1.5);
+    vec3 lit = mix(vec3(.62, .52, .50), vec3(1.18, .74, .47), sun) * early, belly = vec3(.21, .225, .31) * early;
+    vec3 w = mix(belly, lit, smoothstep(0., 1., crest * .62 + (body - lit_) * 1.7 + (body - .52) * 1.1 + sun * .16));
+    c = mix(c, w, cover * (1. - open * (i < 3 ? .93 : 1.)));
+  }
+  return c;
+}
+
+// Machu Picchu. The far ridges, the peak and the ruins keep their own distances, with cloud lying between them.
+vec3 citadel(vec2 p, vec3 c) {
+  float aspect = uRes.x / uRes.y, wide = max(2.0, aspect * 1.17) * (1.06 - .06 * smoothstep(0., 1., uInca)), tall = wide * .75;
+  vec2 uv = vec2(.5 + (p.x - .14) / wide, (.405 - p.y / tall - .0446) / .75); // kept to the right, so the words have the open cloud
+  float show = smoothstep(.02, .10, uInca);
+  c = banks(p, c, 0, 1);
+  vec4 t = uv.y > 0. ? texture(uInti, vec2(uv.x, min(uv.y, .998))) : vec4(0);
+  vec3 k = pow(t.rgb, vec3(2.2)), dust = air(vec2(p.x, .04), 0);
+  float near = smoothstep(.55, .95, t.a), land = smoothstep(.04, .46, t.a);
+  // Take the postcard green down and let the low sun warm what faces it.
+  float l = dot(k, vec3(.3, .55, .15));
+  k = mix(vec3(l), k, .66) * mix(vec3(.62, .50, .60), mix(vec3(.80, .84, 1.0), vec3(1.55, 1.12, .82), smoothstep(.03, .30, l)), smoothstep(.2, .7, uDay)) * (.40 + uDay * .85);
+  k += dust * .012;
+  vec3 far = mix(k * vec3(1.1, 1.05, 1.2), mix(dust, vec3(.13, .20, .31) * (.35 + uDay * .95), .70), .46 + .2 * smoothstep(.40, .05, p.y));
+  c = mix(c, far, land * show);
+  c = banks(p, c, 1, 2);
+  return mix(c, mix(k, dust, .03 + .07 * smoothstep(-.1, .45, p.y)), near * land * show);
+}
+
 // How far a new sky has opened outwards from the sun.
 float opened(vec2 p, float amount) {
   float d = length((p - uSun.xy) * vec2(.8, 1.)) + (fbm(p * 3.2 + 4., 3) - .5) * .45;
@@ -417,7 +481,7 @@ void main() {
   float px = 1. / uRes.y;
   vec3 c;
   if (p.y > 0.) c = heaven(p, 5, px * 1.5);
-  else if (uWild > .93) c = vec3(0); // all grass by now
+  else if (uWild > .93 || uInca > .0) c = vec3(0); // all grass by now
   else {
     // The ground follows the sky: daylight runs in from the horizon and the water turns to land under it.
     float d = -p.y + (fbm(vec2(p.x * 2.4, p.y * 7.) + 9., 4) - .5) * .20;
@@ -433,10 +497,14 @@ void main() {
     vec4 b = body(p, px * 1.5); // a low balloon hangs in front of the line; a low sun sinks behind it
     c = mix(c, b.rgb, b.a * smoothstep(.55, .3, uHeat));
   }
-  if (uWild > .001) {
+  if (uWild > .001 && uInca <= .0) {
     if (p.y < .01) c = grass(p, c, 0); // the field first, so the feet stand in it
     if (p.y > -.04 && p.y < .40) c = herd(p, c);
     if (p.y > -.04 && p.y < .02) c = grass(p, c, 3);
+  }
+  if (uFog > .001) {
+    if (uInca > .0) c = citadel(p, c);
+    c = banks(p, c, uInca > .0 ? 2 : 0, 6);
   }
   // Film-like response, a little grain, soft corners.
   c *= 1. - .22 * dot(p * vec2(.55, .9), p * vec2(.55, .9));
