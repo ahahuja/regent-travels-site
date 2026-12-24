@@ -1,0 +1,213 @@
+/* Homepage v2 only. Every rule hangs off .v2-* or :root:has(.v2-page), so nothing here reaches the homepage at /.
+   Colour comes from the Santorini film: deep sea and white walls, bougainvillea for the one action. Ink is the logo navy. */
+:root:has(.v2-page) {
+  --navy: #08294c; --ink-rgb: 8 41 76; --ink-deep-rgb: 4 22 42;
+  --cream-1: #fff; --ground-rgb: 255 255 255; --cream-2: #e4f1fc; --cream-3: #f1f8fe; --cream-4: #cde6fa;
+  --accent: #b3135f; --accent-rgb: 179 19 95; --accent-soft: #ff9ccb; --accent-soft-rgb: 255 156 203;
+  --sea: #0f4a86; --soft: rgb(8 41 76 / 0.72);
+  --gap: clamp(1.25rem, 2.2vw, 2.5rem); --rest: clamp(5.5rem, 11vw, 11rem);
+}
+
+.v2-page { font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.25rem); line-height: 1.5; }
+.v2-page > :where(section:not(.v2-open, .v2-climb)) { padding: 0 var(--gutter); margin-top: var(--rest); }
+.v2-h2 { font: 400 clamp(2.1rem, 1.1rem + 3.6vw, 4.5rem)/1.04 var(--f-display); letter-spacing: -0.02em; text-wrap: balance; }
+.v2-page > section > * { min-width: 0; overflow-wrap: break-word; }
+.v2-page :is(ul, ol) { list-style: none; padding: 0; }
+.v2-link { display: inline-block; font-weight: 600; border-bottom: 1.5px solid currentColor; padding: 0.35rem 0 0.15rem; }
+.v2-link:is(:hover, :focus-visible) .roll__c > span { transform: translateY(-100%); }
+
+/* The one action: the plane button, in bougainvillea. */
+.v2-cta { background: none; backdrop-filter: none; padding: 0; }
+.v2-cta :is(.btn, .cta__icon) { background: var(--accent); color: #fff; box-shadow: none; min-height: 3.4rem; }
+.v2-cta .cta__icon { width: 3.4rem; height: 3.4rem; }
+.v2-cta .btn { font-size: 1.0625rem; }
+.v2-cta :is(.btn, .cta__icon)::before { background: var(--navy); }
+
+/* Shared header: sentence case at reading size, no boxes. */
+:root:has(.v2-page) .header { border: 0; height: clamp(4.75rem, 3.8rem + 2.2vw, 6.25rem); }
+:root:has(.v2-page) .header__logo { height: clamp(3.2rem, 2.4rem + 1.9vw, 4.8rem); }
+:root:has(.v2-page) :is(.header__brand, .header__cta-cell) { border: 0; }
+:root:has(.v2-page) .header__nav .nav-link { font-size: 1rem; letter-spacing: 0; text-transform: none; text-shadow: none; }
+:root:has(.v2-page) .header__cta { background: none; backdrop-filter: none; padding: 0; }
+:root:has(.v2-page) .header__cta :is(.btn, .cta__icon) { box-shadow: none; }
+:root:has(.v2-page) .header__cta .btn { min-height: 2.75rem; }
+:root:has(.v2-page) .header__cta .cta__icon { width: 2.75rem; height: 2.75rem; }
+:root:has(.v2-page) .mmenu__link { font-size: clamp(2rem, 1.4rem + 3vw, 3rem); }
+
+/* 1. Opening: the skyline stays clear, the words sit on open water. */
+.v2-open { position: relative; background: var(--sea); }
+.motion .v2-open { height: 230vh; }
+.v2-open__stage { position: sticky; top: 0; height: 100svh; min-height: 34rem; overflow: clip; color: #fff; }
+.v2-open :is(picture, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; }
+.v2-open picture img { width: 100%; height: 100%; object-fit: cover; }
+.v2-open__words { position: absolute; left: var(--gutter); top: 39%; }
+.v2-open h1 { font: 400 clamp(2.5rem, 6.1vw, 8rem)/1.02 var(--f-display); letter-spacing: -0.02em; }
+.v2-open h1 span { display: block; }
+.v2-open__words p { margin-top: 1.4rem; max-width: 34ch; font-size: clamp(1.125rem, 1.45vw, 1.6rem); line-height: 1.4; }
+.v2-open__cta { position: absolute; left: var(--gutter); bottom: clamp(2rem, 6svh, 4rem); }
+
+/* 2. What Regent does. */
+.v2-about { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gap); align-items: end; }
+.v2-about__photo { grid-column: 1 / span 7; grid-row: 1 / span 3; width: 100%; }
+.v2-about .v2-h2 { grid-column: 8 / -1; align-self: start; }
+.v2-about__text { grid-column: 8 / -1; margin: 1.6rem 0; max-width: 42ch; }
+.v2-about__facts { grid-column: 8 / -1; display: grid; gap: 0.35rem; margin: 0; }
+.v2-about__facts div { display: flex; justify-content: space-between; align-items: baseline; }
+.v2-about__facts dt { color: var(--soft); }
+.v2-about__facts dd { margin: 0; font-size: clamp(1.4rem, 2vw, 2.2rem); letter-spacing: -0.02em; line-height: 1.2; font-variant-numeric: tabular-nums; }
+
+/* 3. The climb. Static: photo above its words. Live: one pinned stage. */
+.v2-climb { margin-top: var(--rest); }
+.v2-climb__title { padding: 0 var(--gutter) var(--gap); }
+.v2-climb__list { display: grid; gap: 4rem; padding-bottom: 4rem; }
+.v2-climb__photo { overflow: hidden; }
+.v2-climb__photo img { width: 100%; height: 100%; object-fit: cover; }
+.v2-climb__text { padding: 1.2rem var(--gutter) 0; display: grid; gap: 0.4rem var(--gap); justify-items: start; }
+.v2-climb h3 { font: 400 clamp(1.6rem, 1.05rem + 1.25vw, 2.9rem)/1.08 var(--f-display); letter-spacing: -0.015em; }
+.v2-climb__line { max-width: 44ch; }
+.v2-climb__where { color: var(--soft); }
+.v2-climb :is(.v2-climb__meter, .v2-climb__ruler) { display: none; }
+.v2-climb.is-live .v2-climb__pin { height: 620vh; }
+.v2-climb.is-live .v2-climb__stage { position: sticky; top: 0; height: 100svh; overflow: clip; display: grid; grid-template-rows: minmax(0, 1fr) auto auto; transition: color 0.5s ease; }
+.v2-climb.is-live .v2-climb__list { display: contents; }
+.v2-climb.is-live .v2-climb__stop { display: contents; }
+.v2-climb.is-live .v2-climb__photo { grid-area: 1 / 1; will-change: clip-path; }
+.v2-climb.is-live .v2-climb__text { grid-area: 2 / 1; grid-template-columns: 5fr 4fr 3fr; align-content: start; min-height: 10.5rem; opacity: 0; pointer-events: none; transition: opacity 0.35s ease; }
+.v2-climb.is-live .is-active .v2-climb__text { opacity: 1; pointer-events: auto; transition-delay: 0.15s; }
+.v2-climb.is-live .v2-climb__where { grid-column: 1; }
+.v2-climb.is-live .v2-climb__line { grid-area: 1 / 2 / span 2; }
+.v2-climb.is-live .v2-link { grid-column: 2; }
+.v2-climb.is-live .v2-climb__alt { display: none; }
+.v2-climb.is-live .v2-climb__meter { display: block; grid-area: 2 / 1; justify-self: end; align-self: start; padding: 0.9rem var(--gutter) 0; text-align: right; pointer-events: none;
+  font: 400 clamp(2.2rem, 1rem + 3.4vw, 4.6rem)/1.05 var(--f-display); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.v2-climb__meter small { display: block; font-size: 1rem; letter-spacing: 0; opacity: 0.75; }
+.v2-climb.is-live .v2-climb__ruler { display: block; position: relative; height: 3.5rem; margin: 0 calc(var(--gutter) + 0.5rem); }
+.v2-climb__ruler::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: currentColor; opacity: 0.35; }
+.v2-climb__ruler button { position: absolute; left: calc(var(--x) * 100%); top: 50%; width: 1.5rem; height: 1.5rem; translate: -50% -50%; padding: 0; }
+.v2-climb__ruler button::before { content: ''; position: absolute; inset: 0.5rem; border-radius: 50%; background: currentColor; transition: scale 0.2s ease; }
+.v2-climb__ruler button:hover::before { scale: 1.5; }
+.v2-climb__ruler i { position: absolute; left: calc(var(--x, 0) * 100%); top: 50%; width: 1rem; height: 1rem; border-radius: 50%; translate: -50% -50%; background: var(--accent); pointer-events: none; }
+.v2-climb.is-night { color: #fff; --soft: rgb(255 255 255 / 0.8); }
+.v2-climb.is-night .v2-climb__ruler i { background: var(--accent-soft); }
+
+/* 4. Destination finder, on pale water straight after the night sky. */
+.v2-page > .v2-places { margin-top: 0; padding-block: clamp(4.5rem, 8vw, 8rem); background: var(--cream-2); }
+.v2-places__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--gap); }
+.v2-places__search { display: grid; gap: 0.35rem; width: min(100%, 24rem); font-size: 1rem; }
+.v2-places__search input { width: 100%; min-height: 3.4rem; padding: 0 1.1rem; border: 1.5px solid var(--navy); border-radius: 0; background: #fff; font-size: 1.125rem; appearance: none; }
+.v2-places__search input::placeholder { color: rgb(8 41 76 / 0.6); }
+.v2-places__map { width: 100%; margin: var(--gap) 0; }
+.v2-places__map path { fill: none; stroke: #a8cdea; stroke-width: 1.05; stroke-linecap: round; transition: stroke 0.35s ease; }
+.v2-places__map .is-on { stroke: var(--sea); }
+.v2-places__find { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem var(--gap); }
+.v2-places__regions { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-left: -0.9rem; }
+.v2-places__regions button { min-height: 2.75rem; padding: 0 0.9rem; font-size: 1.0625rem; transition: background-color 0.2s, color 0.2s; }
+.v2-places__regions button:hover { background: #fff; }
+.v2-places__regions button[aria-pressed='true'] { background: var(--navy); color: #fff; }
+.v2-places__names { display: flex; flex-wrap: wrap; gap: 0.1em 0.75em; margin-top: 1.4rem; font-size: clamp(1.35rem, 0.9rem + 1.5vw, 2.4rem); line-height: 1.3; letter-spacing: -0.015em; }
+.v2-places__names li { transition: opacity 0.3s ease; }
+.v2-places__names li[inert] { opacity: 0.22; }
+.v2-places__names a:is(:hover, :focus-visible) { color: var(--accent); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.15em; }
+
+/* 5. Hotels: the logos are the evidence, so they get the room. */
+.v2-stays { display: grid; grid-template-columns: repeat(12, 1fr); gap: 1rem var(--gap); }
+.v2-stays .v2-h2 { grid-column: 1 / span 7; }
+.v2-stays > p { grid-column: 9 / -1; align-self: end; max-width: 32ch; }
+.v2-stays ul { grid-column: 1 / -1; margin-top: var(--gap); display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(2.2rem, 4vw, 4.5rem) clamp(2rem, 6vw, 7rem); }
+.v2-stays li { height: clamp(4rem, 6.5vw, 7rem); }
+.v2-stays li img { max-height: 100%; width: 100%; height: 100%; object-fit: contain; filter: grayscale(1) contrast(1.15); mix-blend-mode: multiply; }
+
+/* 6. Reviews: one voice large, five in small type. */
+.v2-reviews { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gap); }
+.v2-reviews .v2-h2 { grid-column: 1 / -1; }
+.v2-reviews__photo { grid-column: 1 / span 5; width: 100%; height: 100%; min-height: 26rem; object-fit: cover; object-position: 72% 50%; }
+.v2-reviews__first { grid-column: 6 / -1; display: grid; align-content: space-between; gap: 1.5rem; }
+.v2-reviews__first blockquote { font-size: clamp(1.4rem, 0.8rem + 1.9vw, 2.7rem); line-height: 1.24; letter-spacing: -0.015em; }
+.v2-reviews :is(figure, blockquote) { margin: 0; }
+.v2-reviews figcaption { color: var(--soft); margin-top: 0.7rem; }
+.v2-reviews__rest { grid-column: 6 / -1; columns: 2; column-gap: var(--gap); margin-top: 1.5rem; font-size: 1.0625rem; }
+.v2-reviews__rest figure { break-inside: avoid; padding-bottom: 2.4rem; }
+
+/* 7. Booking: one boarding pass on the water, torn into its three parts. */
+.v2-page > .v2-steps { padding-block: clamp(4.5rem, 8vw, 8rem) clamp(6rem, 10vw, 10rem); background: var(--sea); color: #fff; overflow: clip; }
+.v2-ticket { --notch: 0.8rem; --at: 0%; margin-top: clamp(2.5rem, 5vw, 5rem); display: grid; grid-template-columns: 1.35fr 1fr 1fr; color: var(--navy); }
+.v2-ticket li { min-height: clamp(18rem, 26vw, 27rem); padding: clamp(1.4rem, 2.4vw, 2.6rem); display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; background: #fff; transform-origin: 0 0;
+  -webkit-mask: radial-gradient(circle at var(--at) 0, transparent var(--notch), #000 calc(var(--notch) + 0.5px)) top / 100% 51% no-repeat, radial-gradient(circle at var(--at) 100%, transparent var(--notch), #000 calc(var(--notch) + 0.5px)) bottom / 100% 51% no-repeat;
+  mask: radial-gradient(circle at var(--at) 0, transparent var(--notch), #000 calc(var(--notch) + 0.5px)) top / 100% 51% no-repeat, radial-gradient(circle at var(--at) 100%, transparent var(--notch), #000 calc(var(--notch) + 0.5px)) bottom / 100% 51% no-repeat; }
+.v2-ticket li:first-child { --at: 100%; }
+.v2-ticket li + li { background: repeating-linear-gradient(0deg, #9fb6cc 0 7px, transparent 7px 14px) 0 0 / 2px 100% no-repeat, #fff; }
+.v2-ticket h3 { font: 400 clamp(3.4rem, 1.4rem + 6.6vw, 8.5rem)/0.95 var(--f-display); letter-spacing: -0.035em; }
+.v2-ticket p { max-width: 34ch; }
+
+/* 8. Questions. */
+.v2-faq { display: grid; grid-template-columns: 5fr 7fr; gap: var(--gap); }
+.v2-faq details { background: var(--cream-3); margin-bottom: 0.5rem; }
+.v2-faq summary { cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 4rem; padding: 1rem 1.4rem; font-size: clamp(1.15rem, 1rem + 0.5vw, 1.5rem); line-height: 1.25; list-style: none; }
+.v2-faq summary::-webkit-details-marker { display: none; }
+.v2-faq summary::after { content: '+'; font-size: 1.5em; line-height: 1; font-weight: 300; }
+.v2-faq [open] summary::after { content: '\2212'; }
+.v2-faq details p { padding: 0 1.4rem 1.4rem; max-width: 56ch; }
+
+/* 9. The window: its shade goes up as you arrive. */
+.v2-page > .v2-close { margin-bottom: var(--rest); display: grid; grid-template-columns: 5fr 7fr; gap: var(--gap); align-items: center; }
+.v2-window { justify-self: center; width: min(100%, 25rem, 58svh); aspect-ratio: 0.7; padding: 8%; border-radius: 999px; background: var(--cream-2); }
+.v2-window__glass { position: relative; height: 100%; border-radius: 999px; overflow: hidden; isolation: isolate; }
+.v2-window__glass img { width: 100%; height: 100%; object-fit: cover; }
+.v2-window__shade { position: absolute; inset: 0; background: linear-gradient(#f6fafd, #dbe8f3); translate: 0 0; }
+.v2-window__shade::after { content: ''; position: absolute; left: 32%; right: 32%; bottom: 2.4%; height: 0.4rem; border-radius: 99px; background: #a9c0d5; }
+html:not(.motion) .v2-window__shade { transform: translateY(-92%); }
+.v2-close__words { display: grid; justify-items: start; gap: 1.5rem; }
+.v2-close__words > p { max-width: 40ch; }
+.v2-close__contact { display: flex; flex-wrap: wrap; gap: 0.3rem 1.6rem; max-width: none !important; }
+.v2-close__contact a { text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; min-height: 1.75rem; }
+/* The trip bar sits here in the page instead of floating over it. */
+.v2-close .askbar, .v2-close .askbar.is-away { position: static; translate: none; opacity: 1 !important; width: min(100%, 38rem); margin: 0.5rem 0 0; padding: 0; pointer-events: auto; }
+.v2-close .askbar__field, .is-scrolled .v2-close .askbar__field { background: #fff; backdrop-filter: none; border: 1.5px solid var(--navy); color: var(--navy); }
+.v2-close .askbar__ideas { justify-content: flex-start; }
+
+/* Footer. */
+.v2-foot { background: var(--navy); color: #fff; padding: clamp(3.5rem, 6vw, 6rem) var(--gutter) 1.75rem; display: grid; grid-template-columns: 1.6fr repeat(4, 1fr); gap: 2.5rem var(--gap); font-size: 1rem; }
+.v2-foot__logo { height: clamp(5rem, 7vw, 7.5rem); width: auto; }
+.v2-foot h2 { font-weight: 600; margin-bottom: 0.7rem; }
+.v2-foot ul { display: grid; gap: 0.35rem; color: rgb(255 255 255 / 0.82); }
+.v2-foot a:is(:hover, :focus-visible) { color: #fff; text-decoration: underline; text-underline-offset: 0.2em; }
+.v2-foot :focus-visible, .v2-steps :focus-visible, .v2-open :focus-visible, .v2-climb.is-night :focus-visible { outline-color: #fff; }
+.v2-foot__base { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem 2rem; padding-top: 1.5rem; font-size: 0.9375rem; color: rgb(255 255 255 / 0.75); }
+.v2-foot__base p:last-child { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+
+@media (max-width: 900px) {
+  .v2-about > *, .v2-stays > *, .v2-reviews > * { grid-column: 1 / -1 !important; grid-row: auto !important; }
+  .v2-about .v2-h2 { margin-top: 1.5rem; }
+  .v2-about__text { margin: 1rem 0; }
+  .v2-reviews__photo { min-height: 0; height: auto; aspect-ratio: 4 / 3; }
+  .v2-faq { grid-template-columns: 1fr; }
+  .v2-foot { grid-template-columns: 1fr 1fr; }
+  .v2-foot__logo { grid-column: 1 / -1; }
+}
+@media (max-width: 760px) {
+  .motion .v2-open { height: 190vh; }
+  .v2-open__words { top: 42%; right: var(--gutter); }
+  .v2-open h1 { font-size: clamp(2.3rem, 10.6vw, 4rem); }
+  .v2-open h1 span { display: inline; }
+  .v2-open__words p { margin-top: 1rem; max-width: 30ch; }
+  .v2-climb.is-live .v2-climb__pin { height: 480vh; }
+  .v2-climb.is-live .v2-climb__text { grid-template-columns: 1fr; min-height: 14.5rem; align-content: start; }
+  .v2-climb.is-live :is(.v2-climb__where, .v2-climb__line, .v2-link) { grid-area: auto; }
+  .v2-climb.is-live .v2-climb__line { line-height: 1.42; }
+  .v2-climb.is-live .v2-climb__meter { grid-area: 1 / 1; align-self: end; justify-self: start; z-index: 1; padding: 2.5rem var(--gutter) 0.8rem; width: 100%; text-align: left; color: #fff; background: linear-gradient(transparent, rgb(4 22 42 / 0.7)); }
+  .v2-climb__meter small { display: inline; }
+  .v2-climb__photo img { object-position: var(--focus, 50%) 50%; }
+  .v2-places__map { width: calc(100% + 2 * var(--gutter)); max-width: none; margin-inline: calc(var(--gutter) * -1); }
+  .v2-places__names { gap: 0.05em 0.6em; font-size: 1.3rem; line-height: 1.55; }
+  .v2-stays ul { grid-template-columns: repeat(2, 1fr); gap: 2rem 2.5rem; }
+  .v2-stays li { height: 4.4rem; }
+  .v2-reviews__rest { columns: 1; margin-top: 0.5rem; }
+  .v2-ticket { grid-template-columns: 1fr; }
+  .v2-ticket li, .v2-ticket li:first-child { min-height: 0; gap: 1rem;
+    -webkit-mask: radial-gradient(circle at 0 var(--at), transparent var(--notch), #000 calc(var(--notch) + 0.5px)) left / 51% 100% no-repeat, radial-gradient(circle at 100% var(--at), transparent var(--notch), #000 calc(var(--notch) + 0.5px)) right / 51% 100% no-repeat;
+    mask: radial-gradient(circle at 0 var(--at), transparent var(--notch), #000 calc(var(--notch) + 0.5px)) left / 51% 100% no-repeat, radial-gradient(circle at 100% var(--at), transparent var(--notch), #000 calc(var(--notch) + 0.5px)) right / 51% 100% no-repeat; }
+  .v2-ticket li + li { background: repeating-linear-gradient(90deg, #9fb6cc 0 7px, transparent 7px 14px) 0 0 / 100% 2px no-repeat, #fff; }
+  .v2-page > .v2-close { grid-template-columns: 1fr; }
+  .v2-window { width: min(62vw, 16rem); }
+  .v2-foot { grid-template-columns: 1fr auto; font-size: 0.9375rem; }
+}
