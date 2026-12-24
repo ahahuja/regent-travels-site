@@ -79,7 +79,8 @@ vec3 valley(vec2 p) {
   float aspect = 1.5, tall = max(1.28, uRes.x / uRes.y / aspect * 1.04);
   vec2 uv = vec2(.5 + (p.x + .04) / (tall * aspect), .497 - p.y / tall);
   vec3 c = texture(uValley, clamp(uv, .002, .998)).rgb;
-  return pow(c, vec3(2.2)) * 1.05;
+  float day = smoothstep(.15, .95, uDay); // evening comes to it too
+  return pow(c, vec3(2.2)) * 1.05 * mix(vec3(.20, .085, .10), vec3(1.), day);
 }
 
 // Sun and balloon are one body: a white-hot disc that cools until the cloth shows. Returns colour and cover.
@@ -388,6 +389,7 @@ vec3 orbit(vec2 p, vec3 sky) {
   vec3 c = vec3(.035, .14, .42) * exp(-alt / .024) * (lit * .9 + burn * .8) + vec3(.34, .60, .82) * exp(-alt / .0075) * (lit * .8 + burn);
   c += vec3(1.5, .52, .14) * exp(-alt / .0042) * burn * 1.5 + vec3(.010, .030, .062) * exp(-alt / .012);
   c += vec3(.80, .88, 1.) * stars(p + 3.) * smoothstep(.01, .05, alt) * (1. - .75 * seen * max(exp(-d * 3.), smoothstep(.1, .4, uSun.y)));
+  c += vec3(.0015, .004, .013) * (1. + 2. * exp(-alt / .09)); // never quite black
   c = mix(sky * mix(1., .25, smoothstep(.0, .5, uSpace) * smoothstep(-.1, .6, p.y)), c, high);
   c = mix(c, vec3(9., 7.4, 5.6), smoothstep(uSun.z + .001, uSun.z - .001, d) * high);
   if (hit > 0. && b > 0.) {
@@ -443,14 +445,15 @@ vec3 heaven(vec2 p, int detail, float soft) {
   float noon = uAir > .001 ? opened(p, uAir) : 0.;
   float m = uSky > .001 ? opened(p, uSky) * (1. - noon) : 0.;
   vec3 c = vec3(0);
+  float ahead = 0.; // how much of a peak stands between us and the setting sun
   if (m < .999) {
     c = air(p, detail);
     if (uNorth > .001) {
-      if (detail > 0 && uPolar < .5) c += vec3(.80, .88, 1.) * stars(p) * smoothstep(.0, .5, uNorth) * (1. - uPolar * 2.);
+      if (detail > 0 && uPolar < .5) c += vec3(.80, .88, 1.) * stars(p) * smoothstep(.0, .5, uNorth) * smoothstep(.22, .0, uDay) * (1. - uPolar * 2.);
       if (uGlow > .001) c += aurora(p, detail > 0 ? 3 : 2) * (detail > 0 ? 1. : .7);
-      if (uPolar < .6) { vec4 g = mountains(p); c = mix(c, g.rgb, g.a); }
+      if (uPolar < .6) { vec4 g = mountains(p); c = mix(c, g.rgb, g.a); ahead = g.a * smoothstep(.7, 1., uHeat); }
     }
-    if (noon > .001 && uNorth < .5) { vec4 g = island(p + vec2(0, uNorth * .25)); c = mix(c, g.rgb, g.a * (1. - smoothstep(.1, .5, uNorth))); }
+    if (noon > .001 && uNoon > .5 && uNorth < .5) { vec4 g = island(p + vec2(0, uNorth * .25)); c = mix(c, g.rgb, g.a * (1. - smoothstep(.1, .5, uNorth))); }
   }
   if (m > .001) {
     vec3 v = valley(p);
@@ -460,7 +463,7 @@ vec3 heaven(vec2 p, int detail, float soft) {
     }
     c = mix(c, v, m);
   }
-  vec4 b = body(p, soft);
+  vec4 b = body(p, soft); b.a *= 1. - ahead;
   c += vec3(1.3, .55, .2) * uHeat * exp(-max(length(p - uSun.xy) - uSun.z, 0.) * 9.) * .45;
   c = mix(c, b.rgb, b.a);
   if (uDrift > .001 && uAlps < .5) c = mix(ice(p, c), c, smoothstep(.0, .5, uAlps)); // the ice goes back into the mist
@@ -577,6 +580,11 @@ void main() {
   c *= .82;
   c = (c * (2.51 * c + .03)) / (c * (2.43 * c + .59) + .14);
   c = pow(clamp(c, 0., 1.), vec3(1. / 2.2));
+  // One grade for every place: quiet colours are lifted most, loud ones least, so they all end up equally vivid.
+  float l = dot(c, vec3(.2126, .7152, .0722)), loud = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));
+  float push = .85 + .9 * uAlps * (1. - uWild) - .15 * uWild * (1. - uFog) + .65 * uInca * (1. - uSpace); // snow and cloud need more, gold grass less
+  c = mix(vec3(l), c, 1. + push * (1. - smoothstep(.05, .75, loud)));
+  c = mix(c, c * c * (3. - 2. * c), .35);
   c += (hash(gl_FragCoord.xy + fract(uTime) * 91.) - .5) * .022;
   o = vec4(c, 1.);
 }`;

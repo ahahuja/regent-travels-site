@@ -9,8 +9,8 @@
 .v5-page :focus-visible { outline: 2px solid var(--on); outline-offset: 6px; }
 .v5-page ::selection { background: var(--v5-sun); color: var(--v5-ink); }
 
-.v5-top { position: fixed; z-index: 50; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 20px var(--v5-edge); color: var(--on); transition: color 0.6s; }
-.v5-top img { display: block; height: 64px; width: auto; transition: filter 0.6s; }
+.v5-top { position: fixed; z-index: 50; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 14px var(--v5-edge); color: var(--on); transition: color 0.6s; }
+.v5-top img { display: block; height: 80px; width: auto; transition: filter 0.6s; }
 .is-day .v5-top img { filter: brightness(0.12); }
 .v5-top nav { display: flex; align-items: center; gap: clamp(18px, 2.4vw, 40px); }
 .v5-top nav > a:not(.v5-btn) { position: relative; padding-block: 10px; }
@@ -24,7 +24,7 @@
 .v5-btn:is(:hover, :focus-visible)::before { translate: 0 0; }
 .v5-btn:active { scale: 0.98; }
 
-.v5-day { position: relative; height: 5812vh; /* 68vh for each step of the timeline, plus the last screen */ }
+.v5-day { position: relative; height: 4466vh; /* 68vh for each step of the timeline, plus the last screen */ }
 .v5-stage { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 560px; overflow: clip; background: var(--v5-night); }
 .v5-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .v5-shade { position: absolute; inset: var(--v5-horizon) 0 0; background: linear-gradient(transparent, rgb(27 12 4 / 0.72) 55%); opacity: 0; pointer-events: none; }
@@ -38,59 +38,40 @@
 .v5-hero h1 > span > span { display: block; }
 .v5-hero__up { bottom: calc(100% - var(--v5-horizon) + 2px); padding: 0.05em 0.1em 0.16em 0; margin-left: -0.04em; }
 .v5-hero__down { top: calc(var(--v5-horizon) + 0.45em); font-size: 0.47em; letter-spacing: -0.03em; padding: 0.02em 0.1em 0.24em 0; }
-.v5-foot { position: absolute; inset: auto var(--v5-edge) 34px; display: flex; justify-content: space-between; align-items: center; }
+.v5-foot { position: absolute; inset: auto var(--v5-edge) 34px; display: flex; justify-content: flex-end; }
 
 .v5-beat { position: absolute; top: calc(var(--v5-horizon) + 4.5vh); left: var(--v5-edge); right: var(--v5-edge); display: grid; gap: 1.1rem; justify-items: start; }
 .v5-big { font-size: min(4.9vw, 9.4vh); max-width: 17ch; }
 .v5-text { max-width: 25rem; font-size: 1.1875rem; }
 .v5-hour { grid-template-columns: 1fr auto; align-items: end; color: var(--v5-ink); }
-:is(.v5-first, .v5-tide, .v5-walk, .v5-inca, .v5-part) { color: var(--v5-ink); }
-:is(.v5-first, .v5-tide) .v5-big { max-width: 9ch; }
+:is(.v5-first, .v5-walk, .v5-inca) { color: var(--v5-ink); }
+.v5-first .v5-big { max-width: 9ch; }
 /* Night water stays dark enough for white words, however bright the sky gets. */
-:is(.v5-north, .v5-snow, .v5-alps, .v5-dry, .v5-wild)::before { content: ''; position: absolute; inset: -4vh calc(var(--v5-edge) * -1) -40vh; z-index: -1; background: linear-gradient(transparent, rgb(4 8 20 / 0.55) 30%); }
-.v5-stir { position: absolute; left: 0; right: 0; bottom: calc(100% - var(--v5-horizon) + 24vh); text-align: center; }
-:is(.v5-lamp, .v5-part) { position: absolute; right: var(--v5-edge); bottom: 34px; }
+:is(.v5-north, .v5-alps, .v5-dry, .v5-wild)::before { content: ''; position: absolute; inset: -4vh calc(var(--v5-edge) * -1) -40vh; z-index: -1; background: linear-gradient(transparent, rgb(4 8 20 / 0.55) 30%); }
 .v5-wild::before { background: linear-gradient(transparent, rgb(26 12 3 / 0.62) 30%); }
-:is(.v5-lead, .v5-call) { position: absolute; right: var(--v5-edge); bottom: calc(100% - var(--v5-horizon) + 7vh); }
-.v5-call { left: 0; right: 0; bottom: calc(100% - var(--v5-horizon) + 30vh); text-align: center; color: var(--v5-ink); }
-.is-lake .v5-clock { color: var(--v5-white); }
-:is(.v5-stir, .v5-lamp, .v5-lead, .v5-call, .v5-part) { font-size: 0.9375rem; opacity: 0; visibility: hidden; pointer-events: none; }
-/* The words keep to the open water beside the ice. */
-:is(.v5-south, .v5-inca) { grid-template-columns: auto 1fr; right: 52%; }
-.v5-place:is(.v5-south, .v5-inca) .v5-big { font-size: min(4.9vw, 9vh); max-width: 9ch; }
-.v5-place.v5-inca .v5-big { max-width: 14ch; }
-:is(.v5-south, .v5-inca) .v5-text { max-width: 21rem; }
-.v5-slow .v5-big { max-width: 15ch; }
+/* The words keep to the open cloud beside the citadel. */
+.v5-inca { grid-template-columns: auto 1fr; right: 52%; }
+.v5-place.v5-inca .v5-big { font-size: min(4.9vw, 9vh); max-width: 14ch; }
+.v5-inca .v5-text { max-width: 21rem; }
 /* The last place turns the page over: the words stand in the black above the line, only the button hangs under it. */
 .v5-place.v5-space { top: 0; bottom: 0; grid-template: 1fr auto auto / 1fr; justify-items: center; text-align: center; padding-bottom: 5.5vh; pointer-events: none; }
 .v5-place.v5-space .v5-big { align-self: end; font-size: min(8vw, 14.5vh); }
 .v5-space .v5-text { max-width: none; margin-bottom: 41vh; }
 .v5-space .v5-btn { pointer-events: auto; }
-.v5-heaven { color: var(--on); transition: color 0.6s; }
 .v5-place { grid-template-columns: 1fr auto; align-items: end; gap: 1.4rem 2rem; }
 .v5-place .v5-big { grid-column: 1 / -1; max-width: none; font-size: min(6.6vw, 12vh); }
 
 .v5-sun { position: absolute; left: 0; top: 0; border-radius: 50%; cursor: grab; touch-action: none; z-index: 5; }
 .v5-sun:focus-visible { outline-offset: 2px; }
 .is-held .v5-sun { cursor: grabbing; }
-:is(.v5-hint, .v5-later, .v5-again) { position: absolute; left: 100%; top: calc(50% + 14px); padding-left: 10px; white-space: nowrap; font-size: 0.9375rem; }
-/* Held, the sun needs no caption. */
-.is-held :is(.v5-later, .v5-again) { opacity: 0 !important; }
-/* The noon invitation sits under the sun, clear of the clock. */
-.v5-later { left: 50%; top: 100%; translate: -50% 0; padding: 8px 0 0; opacity: 0; visibility: hidden; color: var(--on); }
-.v5-again { left: 50%; top: auto; bottom: 100%; translate: -50% 0; padding: 0 0 8vh; opacity: 0; visibility: hidden; }
-.has-dragged .v5-hint { display: none; }
-.v5-clock { position: absolute; right: var(--v5-edge); top: calc(var(--v5-horizon) + 14px); font-size: 1.0625rem; font-variant-numeric: tabular-nums; color: var(--on); transition: color 0.6s; }
 
 /* Reduced motion, or no graphics card: the places as still screens. */
 .is-still .v5-day { height: auto; }
 .is-still .v5-stage { position: relative; height: auto; }
-.is-still :is(canvas, .v5-line, .v5-veil, .v5-shade, .v5-sun, .v5-clock, .v5-hour, .v5-first, .v5-tide, .v5-late, .v5-stir, .v5-slow, .v5-lamp, .v5-snow, .v5-lead, .v5-dry, .v5-call, .v5-walk, .v5-part, .v5-high) { display: none; }
+.is-still :is(canvas, .v5-line, .v5-veil, .v5-shade, .v5-sun, .v5-hour, .v5-first, .v5-dry, .v5-walk, .v5-high) { display: none; }
 .is-still .v5-hero { position: relative; height: 100vh; background: url(/v5/still-sea.webp) 50% 61% / cover; }
 .is-still .v5-beat.v5-place { position: relative; inset: 0; min-height: 100vh; align-content: end; padding: 0 var(--v5-edge) 48px; background: linear-gradient(transparent 55%, rgb(27 12 4 / 0.75)), url(/v5/still-valley.webp) 50% 61% / cover; }
-.is-still .v5-beat.v5-heaven { background: url(/v5/still-lagoon.webp) 50% 61% / cover; color: var(--v5-ink); }
 .is-still .v5-beat.v5-north { background: url(/v5/still-north.webp) 50% 61% / cover; }
-.is-still .v5-beat.v5-south { padding-right: 52%; background: url(/v5/still-south.webp) 50% 61% / cover; }
 .is-still .v5-beat.v5-alps { background: url(/v5/still-alps.webp) 50% 61% / cover; }
 .is-still .v5-beat.v5-wild { background: url(/v5/still-wild.webp) 50% 61% / cover; }
 .is-still .v5-beat.v5-inca { padding-right: 52%; background: url(/v5/still-inca.webp) 50% 61% / cover; }

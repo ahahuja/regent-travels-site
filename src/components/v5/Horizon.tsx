@@ -1,10 +1,11 @@
 'use client';
-// The opening of /v5 and its eight experiences. The horizon stays still while the sun carries the visitor from the
-// sea to a valley at sunrise, then to a lagoon at noon, and sets there to bring on the northern night. It comes
-// back up in the far south, over ice, climbs to a mountain lake, and sinks low over
-// the grassland behind a walking herd. Cloud covers
-// them all, and first light finds Machu Picchu above it. Then we climb until the line itself bends, a whole day passes under us,
-// and the sun comes up at the minute it did on the first screen. Scroll sets the scene, and the sun can be dragged at any time.
+// The opening of /v5 and its six experiences. The horizon stays still while the sun carries the visitor from the
+// sea to a valley at sunrise, and sets there to bring on the northern night. Morning finds a mountain lake, then the
+// sun sinks low over the grassland behind a walking herd. Cloud covers them all, and first light finds Machu Picchu
+// above it. Then we climb until the line itself bends and the sun comes up over the edge of the Earth.
+// Scroll sets the scene, and the sun can be dragged at any time.
+// The Maldives and Antarctica were taken out on 24 Dec 2026. Their paint is still in horizon.glsl.ts and their pictures
+// in public/v5; commit 8179779 has the words and the timeline that played them.
 import { useRef } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -35,7 +36,7 @@ function paint(canvas: HTMLCanvasElement) {
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   const u = Object.fromEntries(names.map((n) => [n, gl.getUniformLocation(prog, n)])) as Record<(typeof names)[number], WebGLUniformLocation | null>;
   gl.uniform1f(u.uHorizon, HORIZON);
-  ([['uValley', '/v5/valley.webp'], ['uBalloon', '/v5/balloon.webp'], ['uIsland', '/v5/island.webp'], ['uMountains', '/v5/mountains.webp'], ['uIce', '/v5/iceberg.webp'], ['uPeaks', '/v5/alps.webp'], ['uTree', '/v5/acacia.webp'], ['uWalk', '/v5/elephant.webp'], ['uInti', '/v5/inca.webp'], ['uEarth', '/v5/earth.webp']] as const).forEach(([name, src], unit) => {
+  ([['uValley', '/v5/valley.webp'], ['uBalloon', '/v5/balloon.webp'], ['uMountains', '/v5/mountains.webp'], ['uPeaks', '/v5/alps.webp'], ['uTree', '/v5/acacia.webp'], ['uWalk', '/v5/elephant.webp'], ['uInti', '/v5/inca.webp'], ['uEarth', '/v5/earth.webp']] as const).forEach(([name, src], unit) => {
     const img = new Image();
     img.src = src;
     img.decode().then(() => {
@@ -63,10 +64,10 @@ export function Horizon() {
     const art = prefersReducedMotion() ? null : paint(canvas);
     if (!art) { page.classList.add('is-still'); return; }
     const { gl, u } = art;
-    const stage = $('.v5-stage'), grip = $('.v5-sun'), clock = $('.v5-clock');
+    const stage = $('.v5-stage'), grip = $('.v5-sun');
 
     // x is a share of the screen width; everything else is in screen heights.
-    const scene = { x: 0.2, y: -0.008, r: 0.072, day: 0.12, heat: 1, sky: 0, land: 0, zoom: 0, noon: 0, air: 0, tide: 0, glide: 0, hour: 0, north: 0, glow: 0, late: 0, polar: 0, drift: 0, deep: 0, next: 0, alps: 0, train: -1.3, wild: 0, herd: 1.7, fog: 0, inca: 0, dawn: 0, space: 0, round: 0 };
+    const scene = { x: 0.2, y: -0.008, r: 0.072, day: 0.12, heat: 1, sky: 0, land: 0, zoom: 0, noon: 0, air: 0, tide: 0, glide: 0, north: 0, glow: 0, polar: 0, drift: 0, deep: 0, alps: 0, train: -1.3, wild: 0, herd: 1.7, fog: 0, inca: 0, space: 0, round: 0 };
     const rise = { y: -0.1, day: -0.12 };
     const pull = { x: 0, y: 0 };
     const stir = { x: 0, y: 0.3, s: 0, toX: 0, toY: 0.3, toS: 0 }; // the lights follow the pointer, slowly
@@ -86,7 +87,7 @@ export function Horizon() {
     const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; });
     io.observe(stage);
 
-    let slow = 0, frames = 0, label = '';
+    let slow = 0, frames = 0, label = -1;
     const draw = (time: number, delta: number) => {
       if (!seen) return;
       // Slower graphics cards get a softer picture before they get a slower one.
@@ -151,14 +152,8 @@ export function Horizon() {
       grip.style.transform = `translate(${W / 2 + x * H - d / 2}px, ${HORIZON * H - y * H - d / 2}px)`;
       grip.inert = scene.y < -0.12; // while the sun is down there is nothing to hold
       page.classList.toggle('is-day', (scene.fog > 0.5 && scene.space < 0.4 && (scene.inca < 0.6 || day > 0.45)) || (day > 0.5 && scene.fog < 0.5 && (scene.polar < 0.5 || scene.alps > 0.5)));
-      page.classList.toggle('is-lake', (scene.alps > 0.5 && scene.wild < 0.45) || scene.inca > 0.7);
-      // At dawn a lower sun means earlier; from noon on it means later.
-      const today = gsap.utils.interpolate(343 + day * 78, 730 + (1 - (scene.next ? 0 : day)) * 530, scene.hour) + scene.late * 165;
-      const south = gsap.utils.interpolate(1630 + (scene.alps ? 0 : day - 0.34) * 700, gsap.utils.interpolate(1960 - (0.85 - day) * 240, gsap.utils.interpolate(2492 + (0.6 - day) * 160, 3266 - (0.72 - day) * (scene.space ? -130 : 130), scene.dawn), scene.wild), scene.alps);
-      const orbit = 4672 + pull.y * 90; // once more round, to the minute the page began
-      const m = Math.round(gsap.utils.interpolate(gsap.utils.interpolate(today, south, scene.next), orbit, scene.round)) % 1440; // past midnight, into a polar dawn
-      const now = `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
-      if (now !== label) { label = now; clock.textContent = now; grip.setAttribute('aria-valuenow', String(m)); grip.setAttribute('aria-valuetext', now); }
+      const light = Math.round(day * 100);
+      if (light !== label) { label = light; grip.setAttribute('aria-valuenow', String(light)); }
     };
     gsap.ticker.add(draw);
 
@@ -170,7 +165,7 @@ export function Horizon() {
       .to(rise, { y: 0, day: 0, duration: 3.4, ease: 'power2.out' }, 0.5)
       .from('.v5-hero__up > span', { yPercent: 105, duration: 1.7, ease: 'expo.out' }, 0.9)
       .from('.v5-hero__down > span', { yPercent: -105, duration: 1.7, ease: 'expo.out' }, 1.05)
-      .from('.v5-top, .v5-foot, .v5-hint', { opacity: 0, duration: 1.2 }, 1.7);
+      .from('.v5-top, .v5-foot', { opacity: 0, duration: 1.2 }, 1.7);
 
     // The journey. Words above the line rise with the sky, words below it sink with the sea.
     const beat = (sel: string, from: number, to?: number) => {
@@ -180,7 +175,7 @@ export function Horizon() {
     const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: el, start: 'top top', end: 'bottom bottom', scrub: true } });
     tl.to('.v5-hero__up', { yPercent: -90, opacity: 0, duration: 0.9, ease: 'power1.in' }, 0)
       .to('.v5-hero__down', { yPercent: 160, opacity: 0, duration: 0.8, ease: 'power1.in' }, 0)
-      .to('.v5-foot, .v5-hint', { autoAlpha: 0, duration: 0.35 }, 0)
+      .to('.v5-foot', { autoAlpha: 0, duration: 0.35 }, 0)
       .to(scene, { y: 0.21, day: 0.62, duration: 2.2, ease: 'sine.inOut' }, 0)
       .to(scene, { x: 0, r: 0.1, duration: 2.2, ease: 'sine.inOut' }, 0.4)
       .to(scene, { r: 0.205, y: 0.27, day: 0.85, duration: 1.7, ease: 'power1.inOut' }, 2.7)
@@ -190,96 +185,63 @@ export function Horizon() {
       .to(scene, { x: 0.23, y: 0.285, duration: 2.6, ease: 'sine.inOut' }, 5.7)
       .to(scene, { zoom: 1, duration: 3.6, ease: 'sine.out' }, 6.4)
       .fromTo('.v5-shade', { opacity: 0 }, { opacity: 1, duration: 1.2 }, 7);
-    tl.to('.v5-clock', { autoAlpha: 0, duration: 0.4 }, 6.2); // before the ground under it turns dark
     beat('.v5-hour', 1.15, 2.6);
     beat('.v5-first', 4.9, 5.8);
     beat('.v5-valley', 7.5, 9.9);
 
-    // From sunrise to noon, by the way we came: the water runs back in, a new sky opens, and the balloon becomes the sun.
-    tl.set(scene, { noon: 1 }, 9)
-      .to('.v5-shade', { opacity: 0, duration: 0.7 }, 9.9)
-      .to(scene, { tide: 1.25, duration: 2, ease: 'sine.inOut' }, 10.2)
-      .to(scene, { air: 1.35, duration: 2, ease: 'sine.inOut' }, 12.9)
-      .to(scene, { heat: 1, duration: 1.6 }, 13)
-      .to(scene, { x: 0.24, y: 0.36, r: 0.055, duration: 2.4, ease: 'sine.inOut' }, 12.9)
-      .to(scene, { hour: 1, duration: 2 }, 12.9)
-      .to(scene, { glide: 1, duration: 5.1, ease: 'sine.out' }, 12.9)
-      .to('.v5-clock', { autoAlpha: 1, duration: 0.3 }, 12.7)
-      .to('.v5-later', { autoAlpha: 1, duration: 0.4 }, 16.2);
-    beat('.v5-tide', 11.6, 12.8);
-    beat('.v5-heaven', 15.2, 18);
+    // The balloon burns down into the setting sun. The valley dims, water runs over it, and as night opens out from the last
+    // light the peaks are already coming up in front of it.
+    tl.to('.v5-shade', { opacity: 0, duration: 0.9 }, 10)
+      .to(scene, { day: 0.3, duration: 2.6, ease: 'sine.inOut' }, 10)
+      .to(scene, { tide: 1.25, duration: 2.6, ease: 'sine.inOut' }, 10.2)
+      .to(scene, { heat: 1, duration: 2 }, 10.4)
+      .to(scene, { x: 0.2, y: 0.09, r: 0.075, duration: 2.8, ease: 'sine.inOut' }, 10.2)
+      .to(scene, { air: 1.35, duration: 2.6, ease: 'sine.inOut' }, 11)
+      .to(scene, { north: 1, duration: 4, ease: 'sine.inOut' }, 10.4)
+      .to(scene, { glide: 1.6, duration: 5, ease: 'sine.inOut' }, 11.4)
+      .to(scene, { y: -0.1, day: 0, duration: 1.8, ease: 'sine.inOut' }, 13)
+      .set(scene, { sky: 0 }, 13.8)
+      .to(scene, { glow: 1, duration: 2.4, ease: 'sine.in' }, 13.6)
+      .to(scene, { y: -0.45, duration: 1 }, 14.8);
+    beat('.v5-north', 15, 18.2);
 
-    // The sun goes down over the lagoon, and the same sea carries on into the northern night.
-    tl.set(scene, { sky: 0 }, 17)
-      .to('.v5-later', { autoAlpha: 0, duration: 0.3 }, 17.9)
-      .to(scene, { y: -0.1, day: 0, duration: 2.6, ease: 'sine.inOut' }, 18)
-      .to(scene, { y: -0.45, duration: 1 }, 20.6)
-      .to(scene, { north: 1, duration: 3, ease: 'sine.inOut' }, 20)
-      .to(scene, { late: 1, duration: 2.6 }, 20.6)
-      .to(scene, { glide: 2.6, duration: 5, ease: 'sine.inOut' }, 19)
-      .to(scene, { glow: 1, duration: 2.6, ease: 'sine.in' }, 22)
-      .to('.v5-stir', { autoAlpha: 1, duration: 0.4 }, 24.6);
-    beat('.v5-late', 19.9, 21.3);
-    beat('.v5-north', 23.3, 26);
-
-    // The lights go out, the sun rolls up low along the line, an iceberg drifts in, and the water clears to show the rest of it.
-    tl.set(scene, { noon: 0, air: 0, x: -0.42 }, 26)
-      .to('.v5-stir', { autoAlpha: 0, duration: 0.3 }, 25.9)
-      .to(scene, { glow: 0, duration: 2 }, 26.1)
-      .to(scene, { next: 1, duration: 4 }, 26.4)
-      .to(scene, { polar: 1, day: 0.34, duration: 3.6, ease: 'sine.inOut' }, 26.6)
-      .to(scene, { x: -0.135, y: 0.055, r: 0.05, duration: 4, ease: 'sine.out' }, 27)
-      .to(scene, { drift: 1, duration: 3.6, ease: 'sine.out' }, 28.8)
-      .to(scene, { deep: 1, duration: 2.4, ease: 'sine.inOut' }, 31.8)
-      .to('.v5-lamp', { autoAlpha: 1, duration: 0.4 }, 34.8);
-    beat('.v5-slow', 27.3, 29.1);
-    beat('.v5-south', 33.4, 36.4);
-
-    // The water closes, mist takes the ice, and what lifts out of it is a mountain lake with a train along the shore.
-    tl.to('.v5-lamp', { autoAlpha: 0, duration: 0.3 }, 36.3)
-      .to(scene, { deep: 0, duration: 2, ease: 'sine.inOut' }, 37)
-      .to(scene, { alps: 1, duration: 4.2, ease: 'sine.inOut' }, 38.6)
-      .to(scene, { day: 0.85, duration: 3.6, ease: 'sine.inOut' }, 38.8)
-      .to(scene, { x: 0.25, y: 0.44, r: 0.045, duration: 4, ease: 'sine.inOut' }, 38.6)
-      .to(scene, { train: 0.46, duration: 3.4, ease: 'sine.out' }, 41)
-      .to('.v5-lead', { autoAlpha: 1, duration: 0.4 }, 44.8);
-    beat('.v5-snow', 36.9, 38.5);
-    beat('.v5-alps', 43.2, 46.4);
+    // The lights go out and the sky pales. Mist takes these peaks and gives back others, over a lake with a train along the shore.
+    tl.set(scene, { air: 0, x: 0.25, r: 0.045 }, 18)
+      .to(scene, { glow: 0, duration: 1.6 }, 18.1)
+      .to(scene, { polar: 1, day: 0.34, duration: 3, ease: 'sine.inOut' }, 18.3)
+      .to(scene, { alps: 1, duration: 4, ease: 'sine.inOut' }, 18.3)
+      .to(scene, { y: 0.44, duration: 2.8, ease: 'sine.out' }, 18.6)
+      .to(scene, { day: 0.85, duration: 2.8, ease: 'sine.inOut' }, 21.3)
+      .to(scene, { train: 0.46, duration: 3.4, ease: 'sine.out' }, 21.2);
+    beat('.v5-alps', 23.4, 26.6);
 
     // The train pulls out, the peaks go into the dust, and grass runs over the lake. A family of elephants walks in before the sun.
-    tl.to('.v5-lead', { autoAlpha: 0, duration: 0.3 }, 46.3)
-      .to(scene, { train: 2.2, duration: 2.4, ease: 'sine.in' }, 46.4)
-      .to(scene, { wild: 1, duration: 4.4, ease: 'sine.inOut' }, 48.4)
-      .to(scene, { x: -0.13, y: 0.125, r: 0.085, day: 0.6, duration: 4.4, ease: 'sine.inOut' }, 48.6)
-      .to(scene, { herd: 0, duration: 4.6, ease: 'sine.out' }, 51.4)
-      .to('.v5-call', { autoAlpha: 1, duration: 0.4 }, 55.8);
-    beat('.v5-dry', 47.1, 48.9);
-    beat('.v5-wild', 54.2, 57.4);
+    tl.to(scene, { train: 2.2, duration: 2.4, ease: 'sine.in' }, 26.6)
+      .to(scene, { wild: 1, duration: 4.4, ease: 'sine.inOut' }, 28.6)
+      .to(scene, { x: -0.13, y: 0.125, r: 0.085, day: 0.6, duration: 4.4, ease: 'sine.inOut' }, 28.8)
+      .to(scene, { herd: 0, duration: 4.6, ease: 'sine.out' }, 31.6);
+    beat('.v5-dry', 27.3, 29.1);
+    beat('.v5-wild', 34.4, 37.6);
 
     // The sun drops behind the herd and cloud climbs over the grass. When it sinks again it is morning, and high in the Andes.
-    tl.to('.v5-call', { autoAlpha: 0, duration: 0.3 }, 57.3)
-      .to(scene, { y: -0.25, day: 0.42, duration: 2.8, ease: 'sine.in' }, 57.7)
-      .to(scene, { fog: 1, duration: 3.6, ease: 'sine.inOut' }, 58)
-      .to(scene, { dawn: 1, duration: 7 }, 59)
-      .set(scene, { x: -0.19, r: 0.05 }, 61.6)
-      .to(scene, { inca: 1, duration: 5.4, ease: 'sine.inOut' }, 61.8)
-      .to(scene, { y: 0.345, day: 0.72, duration: 4.6, ease: 'sine.out' }, 62.6)
-      .to('.v5-part', { autoAlpha: 1, duration: 0.4 }, 68);
-    beat('.v5-walk', 60.6, 62.6);
-    beat('.v5-inca', 66.4, 70);
+    tl.to(scene, { y: -0.25, day: 0.42, duration: 2.8, ease: 'sine.in' }, 37.9)
+      .to(scene, { fog: 1, duration: 3.6, ease: 'sine.inOut' }, 38.2)
+      .set(scene, { x: -0.19, r: 0.05 }, 41.8)
+      .to(scene, { inca: 1, duration: 5.4, ease: 'sine.inOut' }, 42)
+      .to(scene, { y: 0.345, day: 0.72, duration: 4.6, ease: 'sine.out' }, 42.8);
+    beat('.v5-walk', 40.8, 42.8);
+    beat('.v5-inca', 46.6, 50.2);
 
     // Straight up. The peaks fall away, the line bends, night crosses the Earth, and the sun breaks over the edge of it.
-    tl.to('.v5-part', { autoAlpha: 0, duration: 0.3 }, 69.9)
-      .to(scene, { space: 1, duration: 9.4, ease: 'sine.inOut' }, 70.4)
-      .to(scene, { x: 0.1, y: -0.2, day: 0.12, r: 0.04, duration: 5.4, ease: 'sine.inOut' }, 70.8)
-      .set(scene, { r: 0.024 }, 76.4)
-      .to(scene, { x: 0.3, duration: 4, ease: 'sine.inOut' }, 76.2)
-      .to(scene, { round: 1, duration: 8, ease: 'sine.inOut' }, 72.2)
-      .to(scene, { y: 0.02, duration: 3, ease: 'sine.out' }, 78.4)
-      .to('.v5-again', { autoAlpha: 1, duration: 0.4 }, 82.6);
-    beat('.v5-high', 75, 76.8);
-    beat('.v5-space', 80.4);
-    tl.set({}, {}, 84);
+    tl.to(scene, { space: 1, duration: 9.4, ease: 'sine.inOut' }, 50.6)
+      .to(scene, { x: 0.1, y: -0.2, day: 0.12, r: 0.04, duration: 5.4, ease: 'sine.inOut' }, 51)
+      .set(scene, { r: 0.024 }, 56.6)
+      .to(scene, { x: 0.3, duration: 4, ease: 'sine.inOut' }, 56.4)
+      .to(scene, { round: 1, duration: 8, ease: 'sine.inOut' }, 52.4)
+      .to(scene, { y: 0.02, duration: 3, ease: 'sine.out' }, 58.6);
+    beat('.v5-high', 55.2, 57);
+    beat('.v5-space', 60.6);
+    tl.set({}, {}, 64.2);
 
     // Taking hold of the sun.
     let sx = 0, sy = 0;
@@ -287,7 +249,7 @@ export function Horizon() {
     const down = (e: PointerEvent) => {
       dragging = true; grip.setPointerCapture(e.pointerId); gsap.killTweensOf(pull);
       sx = e.clientX - pull.x * H; sy = e.clientY + pull.y * H;
-      page.classList.add('is-held', 'has-dragged');
+      page.classList.add('is-held');
     };
     const move = (e: PointerEvent) => {
       const px = (e.clientX - W / 2) / H, py = HORIZON - e.clientY / H;
@@ -335,7 +297,6 @@ export function Horizon() {
             <span className="v5-hero__down"><span>thoughtfully curated around you.</span></span>
           </h1>
           <div className="v5-foot">
-            <p>Scroll to let the day begin</p>
             <a className="v5-btn" href="#plan">Plan Your Journey</a>
           </div>
         </div>
@@ -355,40 +316,10 @@ export function Horizon() {
           <a className="v5-btn" href="#plan">Plan This Experience</a>
         </div>
 
-        <div className="v5-beat v5-tide">
-          <p className="v5-big">This time, the sea does.</p>
-        </div>
-
-        <div className="v5-beat v5-place v5-heaven">
-          <h2 className="v5-big">A slice of heaven</h2>
-          <p className="v5-text">A quiet island in the Maldives, with nowhere to be until lunch.</p>
-          <a className="v5-btn" href="#plan">Plan This Experience</a>
-        </div>
-
-        <div className="v5-beat v5-late">
-          <p className="v5-big">Some places wait for dark.</p>
-        </div>
-
         <div className="v5-beat v5-place v5-north">
           <h2 className="v5-big">Chasing the Northern Lights</h2>
           <p className="v5-text">A quiet Arctic shore, a warm coat, and a sky that never moves the same way twice.</p>
           <a className="v5-btn" href="#plan">Plan This Experience</a>
-        </div>
-        <p className="v5-stir" aria-hidden="true">Move through the lights</p>
-
-        <div className="v5-beat v5-slow">
-          <p className="v5-big">Further south, morning takes its time.</p>
-        </div>
-
-        <div className="v5-beat v5-place v5-south">
-          <h2 className="v5-big">Ice, vast and untouched</h2>
-          <p className="v5-text">Antarctica at first light. Blue ice, still water, and no sound but your own breath.</p>
-          <a className="v5-btn" href="#plan">Plan This Experience</a>
-        </div>
-        <p className="v5-lamp" aria-hidden="true">Shine a light below</p>
-
-        <div className="v5-beat v5-snow">
-          <p className="v5-big">All ice begins as snow.</p>
         </div>
 
         <div className="v5-beat v5-place v5-alps">
@@ -396,7 +327,6 @@ export function Horizon() {
           <p className="v5-text">A window seat on the slow red train, with a lake on one side and the peaks on the other.</p>
           <a className="v5-btn" href="#plan">Plan This Experience</a>
         </div>
-        <p className="v5-lead" aria-hidden="true">Lead the train along the shore</p>
 
         <div className="v5-beat v5-dry">
           <p className="v5-big">Then the land lies down flat.</p>
@@ -407,7 +337,6 @@ export function Horizon() {
           <p className="v5-text">Late afternoon on the African plains, when the heat lets go and the herds start to move.</p>
           <a className="v5-btn" href="#plan">Plan This Experience</a>
         </div>
-        <p className="v5-call" aria-hidden="true">Point ahead, and the little one hurries</p>
 
         <div className="v5-beat v5-walk">
           <p className="v5-big">Walk far enough and the clouds are below you.</p>
@@ -418,7 +347,6 @@ export function Horizon() {
           <p className="v5-text">Reach Machu Picchu as the sun does, while cloud still clings to the stones.</p>
           <a className="v5-btn" href="#plan">Plan This Experience</a>
         </div>
-        <p className="v5-part" aria-hidden="true">Part the cloud</p>
 
         <div className="v5-beat v5-high">
           <p className="v5-big">Go higher still, and even the horizon bends.</p>
@@ -430,12 +358,7 @@ export function Horizon() {
           <a className="v5-btn" href="#plan">Plan This Experience</a>
         </div>
 
-        <div className="v5-sun" role="slider" tabIndex={0} aria-label="Time of day" aria-orientation="vertical" aria-valuemin={0} aria-valuemax={1439} aria-valuenow={352} data-lenis-prevent-touch>
-          <span className="v5-hint" aria-hidden="true">Drag the sun</span>
-          <span className="v5-later" aria-hidden="true">Pull it down for sunset</span>
-          <span className="v5-again" aria-hidden="true">Pull the day up</span>
-        </div>
-        <div className="v5-clock" aria-hidden="true">05:52</div>
+        <div className="v5-sun" role="slider" tabIndex={0} aria-label="Daylight" aria-orientation="vertical" aria-valuemin={0} aria-valuemax={100} aria-valuenow={12} data-lenis-prevent-touch />
         <div className="v5-veil" aria-hidden="true" />
       </div>
     </section>
