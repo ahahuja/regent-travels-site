@@ -24,7 +24,7 @@
 .v5-btn:is(:hover, :focus-visible)::before { translate: 0 0; }
 .v5-btn:active { scale: 0.98; }
 
-.v5-day { position: relative; height: 780vh; }
+.v5-day { position: relative; height: 1623vh; /* 68vh for each step of the timeline, plus the last screen */ }
 .v5-stage { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 560px; overflow: clip; background: var(--v5-night); }
 .v5-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .v5-shade { position: absolute; inset: var(--v5-horizon) 0 0; background: linear-gradient(transparent, rgb(27 12 4 / 0.72) 55%); opacity: 0; pointer-events: none; }
@@ -44,8 +44,15 @@
 .v5-big { font-size: min(4.9vw, 9.4vh); max-width: 17ch; }
 .v5-text { max-width: 25rem; font-size: 1.1875rem; }
 .v5-hour { grid-template-columns: 1fr auto; align-items: end; color: var(--v5-ink); }
-.v5-first { color: var(--v5-ink); }
+:is(.v5-first, .v5-later) { color: var(--v5-ink); }
 .v5-first .v5-big { max-width: 9ch; }
+/* The words sit on moving water, so they carry a soft shade of it with them. */
+.v5-heaven, .v5-under { text-shadow: 0 0 0.6em rgb(0 38 52 / 0.55), 0 0 1.6em rgb(0 38 52 / 0.5); }
+[class] .v5-btn { text-shadow: none; }
+.v5-heaven .v5-text { margin: -1.6rem -3rem -2.4rem -4rem; padding: 1.6rem 3rem 2.4rem 4rem; max-width: 32rem; background: radial-gradient(closest-side, rgb(0 32 44 / 0.72), rgb(0 32 44 / 0.45) 55%, transparent); }
+.v5-tide { color: var(--v5-white); text-shadow: 0 0 0.7em rgb(27 12 4 / 0.6); }
+.v5-under { top: auto; bottom: 7vh; }
+.v5-under .v5-big { max-width: 9ch; }
 .v5-place { grid-template-columns: 1fr auto; align-items: end; gap: 1.4rem 2rem; }
 .v5-place .v5-big { grid-column: 1 / -1; max-width: none; font-size: min(6.6vw, 12vh); }
 
@@ -59,6 +66,7 @@
 /* Reduced motion, or no graphics card: the two places as two still screens. */
 .is-still .v5-day { height: auto; }
 .is-still .v5-stage { position: relative; height: auto; }
-.is-still :is(canvas, .v5-line, .v5-veil, .v5-shade, .v5-sun, .v5-clock, .v5-hour, .v5-first) { display: none; }
+.is-still :is(canvas, .v5-line, .v5-veil, .v5-shade, .v5-sun, .v5-clock, .v5-hour, .v5-first, .v5-later, .v5-tide, .v5-under) { display: none; }
 .is-still .v5-hero { position: relative; height: 100vh; background: url(/v5/still-sea.webp) 50% 61% / cover; }
 .is-still .v5-beat.v5-place { position: relative; inset: 0; min-height: 100vh; align-content: end; padding: 0 var(--v5-edge) 48px; background: linear-gradient(transparent 55%, rgb(27 12 4 / 0.75)), url(/v5/still-valley.webp) 50% 61% / cover; }
+.is-still .v5-beat.v5-heaven { background: url(/v5/still-lagoon.webp) 50% 61% / cover; }

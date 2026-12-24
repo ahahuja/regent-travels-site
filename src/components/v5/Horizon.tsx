@@ -1,6 +1,6 @@
 'use client';
-// The opening of /v5 and its first change of place. The horizon stays still while the sun carries the visitor from the
-// sea to the first experience. Scroll sets the scene, and the sun can be dragged at any time.
+// The opening of /v5 and its first two experiences. The horizon stays still while the sun carries the visitor from the
+// sea to a valley at sunrise, then to a lagoon at noon. Scroll sets the scene, and the sun can be dragged at any time.
 import { useRef } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -12,7 +12,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 const HORIZON = 0.61; // share of the screen height above the line; the same number places the words in v5.css
 const vert = '#version 300 es\nin vec2 a; void main() { gl_Position = vec4(a, 0, 1); }';
-const names = ['uRes', 'uTime', 'uHorizon', 'uDay', 'uHeat', 'uSky', 'uLand', 'uZoom', 'uSun', 'uTouch', 'uValley', 'uBalloon'] as const;
+const names = ['uRes', 'uTime', 'uHorizon', 'uDay', 'uHeat', 'uSky', 'uLand', 'uZoom', 'uSun', 'uTouch', 'uNoon', 'uFlood', 'uCoral', 'uTurtle', 'uValley', 'uBalloon', 'uLagoon', 'uReef', 'uTurtleTex'] as const;
 
 function paint(canvas: HTMLCanvasElement) {
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
@@ -31,7 +31,7 @@ function paint(canvas: HTMLCanvasElement) {
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   const u = Object.fromEntries(names.map((n) => [n, gl.getUniformLocation(prog, n)])) as Record<(typeof names)[number], WebGLUniformLocation | null>;
   gl.uniform1f(u.uHorizon, HORIZON);
-  ([['uValley', '/v5/valley.webp'], ['uBalloon', '/v5/balloon.webp']] as const).forEach(([name, src], unit) => {
+  ([['uValley', '/v5/valley.webp'], ['uBalloon', '/v5/balloon.webp'], ['uLagoon', '/v5/lagoon.webp'], ['uReef', '/v5/reef.webp'], ['uTurtleTex', '/v5/turtle.webp']] as const).forEach(([name, src], unit) => {
     const img = new Image();
     img.src = src;
     img.decode().then(() => {
@@ -62,10 +62,11 @@ export function Horizon() {
     const stage = $('.v5-stage'), grip = $('.v5-sun'), clock = $('.v5-clock');
 
     // x is a share of the screen width; everything else is in screen heights.
-    const scene = { x: 0.2, y: -0.008, r: 0.072, day: 0.12, heat: 1, sky: 0, land: 0, zoom: 0 };
+    const scene = { x: 0.2, y: -0.008, r: 0.072, day: 0.12, heat: 1, sky: 0, land: 0, zoom: 0, noon: 0, flood: 0, coral: 0, tx: 0.75, ty: -0.2, ts: 0.36 };
     const rise = { y: -0.1, day: -0.12 };
     const pull = { x: 0, y: 0 };
     const touch = { x: 0, y: -1, s: 0 };
+    const swim = { x: 0, y: 0, face: 1 }; // how far the turtle has strayed towards the pointer
     let W = 1, H = 1, scale = Math.min(devicePixelRatio, 1.5), dragging = false, seen = true;
 
     const size = () => {
@@ -89,10 +90,22 @@ export function Horizon() {
         if (frames === 40) { if (slow / 40 > 22 && scale > 0.55) { scale *= 0.8; size(); } slow = frames = 0; }
       }
       const bob = 1 - scene.heat;
-      const x = scene.x * W / H + pull.x + Math.sin(time * 0.31) * 0.006 * bob;
-      const y = scene.y + rise.y + pull.y + Math.sin(time * 0.47) * 0.007 * bob;
+      const give = gsap.utils.clamp(0, 1, 3 - scene.r * 6); // up close the balloon can no longer be moved
+      const x = scene.x * W / H + pull.x * give + Math.sin(time * 0.31) * 0.006 * bob;
+      const y = scene.y + rise.y + pull.y * give + Math.sin(time * 0.47) * 0.007 * bob;
       const day = gsap.utils.clamp(0, 1, scene.day + rise.day + pull.y * 1.7);
       touch.s *= 0.965;
+      const tx = scene.tx * W / H;
+      const near = scene.flood > 0.9 && touch.y > -1;
+      const goX = near ? gsap.utils.clamp(-0.3, 0.3, (touch.x - tx) * 0.5) : 0;
+      const goY = near ? gsap.utils.clamp(-0.06, 0.1, (touch.y - scene.ty) * 0.35) : 0;
+      const ease = 1 - Math.exp(-delta / 1400);
+      if (Math.abs(goX - swim.x) > 0.1) swim.face += ((goX > swim.x ? -1 : 1) - swim.face) * ease * 2.2;
+      swim.x += (goX - swim.x) * ease; swim.y += (goY - swim.y) * ease;
+      gl.uniform1f(u.uNoon, scene.noon);
+      gl.uniform1f(u.uFlood, scene.flood);
+      gl.uniform1f(u.uCoral, scene.coral);
+      gl.uniform4f(u.uTurtle, tx + swim.x, scene.ty + swim.y + Math.sin(time * 0.8) * 0.012, scene.ts, Math.abs(swim.face) < 0.12 ? 0.12 : swim.face);
       gl.uniform1f(u.uTime, time % 2000);
       gl.uniform1f(u.uDay, day);
       gl.uniform1f(u.uHeat, scene.heat);
@@ -106,8 +119,9 @@ export function Horizon() {
       const d = (scene.r * 2 + 0.03) * H;
       grip.style.width = grip.style.height = `${d}px`;
       grip.style.transform = `translate(${W / 2 + x * H - d / 2}px, ${HORIZON * H - y * H - d / 2}px)`;
-      page.classList.toggle('is-day', day > 0.5);
-      const m = Math.round(343 + day * 78);
+      grip.style.pointerEvents = give < 1 || scene.flood > 1.3 ? 'none' : '';
+      page.classList.toggle('is-day', day > 0.5 && (scene.noon < 0.5 || scene.r > 0.62));
+      const m = Math.round(343 + day * 78 + scene.noon * 309);
       const now = `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
       if (now !== label) { label = now; clock.textContent = now; grip.setAttribute('aria-valuenow', String(m)); grip.setAttribute('aria-valuetext', now); }
     };
@@ -144,8 +158,29 @@ export function Horizon() {
     tl.to('.v5-clock', { autoAlpha: 0, duration: 0.4 }, 6.2); // before the ground under it turns dark
     beat('.v5-hour', 1.15, 2.6);
     beat('.v5-first', 4.9, 5.8);
-    beat('.v5-place', 7.5);
-    tl.set({}, {}, 10);
+    beat('.v5-valley', 7.5, 9.9);
+
+    // From sunrise to noon. The balloon drifts over us, burns back into the sun, and leaves us under another sky.
+    tl.to('.v5-shade', { opacity: 0, duration: 0.7 }, 9.9)
+      .to(scene, { x: 0, y: 0.02, r: 1.5, duration: 1.9, ease: 'power2.in' }, 10.2)
+      .to(scene, { heat: 1, duration: 0.9 }, 11.85)
+      .to(scene, { noon: 1, duration: 1 }, 12.1)
+      .to('.v5-clock', { autoAlpha: 1, duration: 0.2 }, 11.9)
+      .to(scene, { r: 0.04, duration: 1.5, ease: 'power2.out' }, 13.35)
+      .to(scene, { x: 0.25, y: 0.4, duration: 1.5, ease: 'power2.out' }, 13.35)
+      // The sky got there first. Now the sea follows, and the rocks turn into coral.
+      .to(scene, { flood: 1, duration: 2, ease: 'sine.inOut' }, 14.9)
+      .to(scene, { coral: 1, duration: 1.4 }, 15.9)
+      .to(scene, { tx: 0.2, duration: 2.6, ease: 'sine.out' }, 15.7)
+      .to('.v5-clock', { autoAlpha: 0, duration: 0.3 }, 14.9)
+      // Under.
+      .to(scene, { flood: 2, duration: 1.9, ease: 'sine.inOut' }, 19.1)
+      .to(scene, { tx: 0.17, ty: 0.06, ts: 0.78, duration: 2.6, ease: 'sine.inOut' }, 19.3);
+    beat('.v5-later', 12.2, 12.9);
+    beat('.v5-tide', 14.1, 15.3);
+    beat('.v5-heaven', 17, 18.9);
+    beat('.v5-under', 20.9);
+    tl.set({}, {}, 22.4);
 
     // Taking hold of the sun.
     let sx = 0, sy = 0;
@@ -157,7 +192,7 @@ export function Horizon() {
     };
     const move = (e: PointerEvent) => {
       const px = (e.clientX - W / 2) / H, py = HORIZON - e.clientY / H;
-      if (py < 0) { touch.x = px; touch.y = py; touch.s = Math.min(1, touch.s + 0.09); }
+      if (py < 0 || scene.flood > 1) { touch.x = px; touch.y = py; touch.s = Math.min(1, touch.s + 0.09); }
       if (!dragging) return;
       const reach = W / H / 2 - scene.r;
       pull.x = gsap.utils.clamp(-reach, reach, scene.x * W / H + (e.clientX - sx) / H) - scene.x * W / H;
@@ -212,13 +247,31 @@ export function Horizon() {
           <p className="v5-big">The sky gets there first.</p>
         </div>
 
-        <div className="v5-beat v5-place">
+        <div className="v5-beat v5-place v5-valley">
           <h2 className="v5-big">Among stories and traditions</h2>
           <p className="v5-text">Drift over the stone valleys of Cappadocia while the villages below are still waking up.</p>
           <a className="v5-btn" href="#plan">Plan This Experience</a>
         </div>
 
-        <div className="v5-sun" role="slider" tabIndex={0} aria-label="Time of day" aria-orientation="vertical" aria-valuemin={343} aria-valuemax={421} aria-valuenow={352} data-lenis-prevent-touch>
+        <div className="v5-beat v5-later">
+          <p className="v5-big">Five hours and one ocean later.</p>
+        </div>
+
+        <div className="v5-beat v5-tide">
+          <p className="v5-big">Now wait for the tide.</p>
+        </div>
+
+        <div className="v5-beat v5-place v5-heaven">
+          <h2 className="v5-big">A slice of heaven</h2>
+          <p className="v5-text">A quiet island in the Maldives, with nowhere to be until lunch.</p>
+          <a className="v5-btn" href="#plan">Plan This Experience</a>
+        </div>
+
+        <div className="v5-beat v5-under">
+          <p className="v5-big">The other slice is down here.</p>
+        </div>
+
+        <div className="v5-sun" role="slider" tabIndex={0} aria-label="Time of day" aria-orientation="vertical" aria-valuemin={343} aria-valuemax={730} aria-valuenow={352} data-lenis-prevent-touch>
           <span className="v5-hint" aria-hidden="true">Drag the sun</span>
         </div>
         <div className="v5-clock" aria-hidden="true">05:52</div>
