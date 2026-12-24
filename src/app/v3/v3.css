@@ -1,0 +1,180 @@
+/* Homepage v3 only. Every rule hangs off .v3-* or :root:has(.v3-page), so nothing here reaches the homepage at /.
+   Navy from the Regent logo, warm sand for the one filled action and the quiet sections. */
+:root:has(.v3-page) {
+  --navy: #08294c; --ink-rgb: 8 41 76; --ink-deep-rgb: 4 22 42;
+  --cream-1: #fff; --ground-rgb: 255 255 255; --cream-2: #efe4db; --cream-3: #f8f2ed; --cream-4: #e4d3c6;
+  --accent: #e6cdbb; --accent-rgb: 230 205 187; --accent-soft: #e6cdbb; --accent-soft-rgb: 230 205 187;
+  --wide: 0.06em; --rhythm: clamp(5rem, 10vw, 9rem);
+}
+.v3-page { font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.25rem); line-height: 1.55; }
+.v3-page :is(ul, ol) { list-style: none; padding: 0; }
+.v3-h2, .v3-beat h1, .v3-beat__line, .v3-xp h3, .v3-region h2, .v3-steps h3 { font-family: var(--f-display); font-weight: 400; text-transform: uppercase; letter-spacing: var(--wide); text-wrap: balance; }
+.v3-h2 { font-size: clamp(1.7rem, 1rem + 2.4vw, 3.4rem); line-height: 1.15; }
+.v3-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+[data-tone='dark'] :focus-visible, .v3-open :focus-visible { outline-color: #fff; }
+
+/* Square buttons: sand when filled, a white outline over film. */
+.v3-btn { min-height: 3.4rem; padding: 0 2.2rem; border-radius: 0; background: var(--accent); color: var(--navy); font-size: 0.9375rem; font-weight: 500; letter-spacing: var(--wide); text-transform: uppercase; }
+.v3-btn::before { background: #fff; }
+.v3-btn--line { background: transparent; color: #fff; box-shadow: inset 0 0 0 1px #fff; }
+.v3-btn--line:is(:hover, :focus-visible) { color: var(--navy); }
+
+/* Shared header: links left, logo in the middle, one button right. */
+:root:has(.v3-page) .header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; border: 0; height: clamp(5rem, 4rem + 2.4vw, 6.75rem); }
+:root:has(.v3-page) .header__brand { order: 2; border: 0; padding: 0 1rem; }
+:root:has(.v3-page) .header__logo { height: clamp(3.4rem, 2.6rem + 1.9vw, 5rem); }
+:root:has(.v3-page) .header__nav { order: 1; margin: 0; padding: 0 0 0 calc(var(--gutter) - 0.8rem); }
+:root:has(.v3-page) .header__nav .nav-link { font-size: 0.875rem; font-weight: 400; letter-spacing: var(--wide); padding: 0.55rem 0.7rem; white-space: nowrap; }
+:root:has(.v3-page) .header__cta-cell { order: 3; justify-self: end; border: 0; }
+:root:has(.v3-page) .header__cta { background: none; backdrop-filter: none; padding: 0; }
+:root:has(.v3-page) .header__cta .cta__icon { display: none; }
+:root:has(.v3-page) .header__cta .btn { min-height: 2.75rem; padding: 0 1.4rem; border-radius: 0; box-shadow: none; font-size: 0.875rem; font-weight: 500; letter-spacing: var(--wide); text-transform: uppercase; }
+:root:has(.v3-page) .on-dark .header__cta .btn { background: #fff; color: var(--navy); }
+:root:has(.v3-page) .header__cta .btn::before { background: var(--accent); }
+:root:has(.v3-page) .header__cta:is(:hover, :focus-visible) .btn { color: var(--navy); }
+:root:has(.v3-page) .nav-drop ul { border-radius: 0; }
+:root:has(.v3-page) .mmenu__link { font-size: clamp(1.7rem, 1.2rem + 2.4vw, 2.6rem); text-transform: uppercase; letter-spacing: var(--wide); }
+:root:has(.v3-page) .mmenu__cta :is(.btn, .cta__icon) { border-radius: 0; }
+:root:has(.v3-page) .mmenu .mmenu__cta { background: none; padding: 0; }
+@media (max-width: 1180px) and (min-width: 901px) {
+  :root:has(.v3-page) .header__nav .nav-link { font-size: 0.75rem; padding: 0.5rem 0.4rem; letter-spacing: 0.02em; }
+}
+@media (max-width: 900px) { :root:has(.v3-page) .header__cta-cell { grid-column: 3; } :root:has(.v3-page) .header__brand { grid-column: 2; } }
+
+/* 1. Opening film: words in the middle of the frame, as titles. */
+.motion .v3-open { height: 500vh; }
+.v3-open .hero__scrim { opacity: 1 !important; background: radial-gradient(60% 55% at 50% 52%, rgb(4 22 42 / 0.5), rgb(4 22 42 / 0.16)); }
+/* The original's cream glow behind its first line has no place here. */
+.v3-open .hero__beat--0::before { content: none !important; }
+.v3-open .v3-beat { left: 0; right: 0; top: 0; bottom: 0; max-width: none; padding: clamp(5rem, 4rem + 2.4vw, 6.75rem) var(--gutter) var(--vh-gap, 0px); display: grid; align-content: center; justify-items: center; gap: 1.6rem; text-align: center; color: #fff; pointer-events: none; }
+.v3-beat a { pointer-events: auto; }
+.v3-beat h1 { font-size: clamp(2.3rem, 1.1rem + 4.6vw, 6rem); line-height: 1.08; max-width: 18ch; }
+.v3-beat__line { font-size: clamp(1.7rem, 1rem + 2.9vw, 4rem); line-height: 1.15; max-width: 24ch; }
+.v3-beat > p:not(.v3-beat__line) { max-width: 34ch; font-size: clamp(1.125rem, 1.4vw, 1.5rem); line-height: 1.4; }
+html:not(.motion) .v3-open .hero__beat--0 { display: grid; }
+
+/* 2. A quiet page after the film. */
+.v3-about { padding: var(--rhythm) var(--gutter); display: grid; justify-items: center; gap: 1.6rem; text-align: center; background: var(--cream-3); color: var(--navy); }
+.v3-about > p { max-width: 40ch; font-size: clamp(1.2rem, 1rem + 0.8vw, 1.75rem); line-height: 1.45; }
+.v3-about dl { width: min(100%, 72rem); margin: clamp(2rem, 4vw, 4rem) 0 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; }
+.v3-about dl div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 0.3rem; }
+.v3-about dd { margin: 0; font-size: clamp(2.4rem, 1.4rem + 3vw, 4.5rem); line-height: 1; font-weight: 300; }
+.v3-about dt { font-size: 1rem; color: rgb(8 41 76 / 0.75); }
+
+/* 3. Eight experiences, one full-screen cut each. */
+.v3-xp { position: relative; background: #04162a; color: #fff; }
+.v3-xp__cut { position: relative; min-height: 100svh; display: grid; align-items: end; }
+.v3-xp__frame { position: absolute; inset: 0; overflow: hidden; }
+.v3-xp__frame::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgb(4 22 42 / 0.08) 35%, rgb(4 22 42 / 0.42) 65%, rgb(4 22 42 / 0.82)); }
+.v3-xp__text { position: relative; z-index: 1; padding: 0 var(--gutter) 5.5rem; display: grid; justify-items: center; gap: 1rem; text-align: center; }
+.v3-xp h3 { font-size: clamp(1.9rem, 1rem + 3.2vw, 4.4rem); line-height: 1.1; max-width: 20ch; }
+.v3-xp__text p { max-width: 46ch; }
+.v3-xp__nav { display: none; }
+.v3-xp.is-live { height: 720vh; }
+.v3-xp.is-live .v3-xp__stage { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: clip; }
+.v3-xp.is-live .v3-xp__text { padding-bottom: calc(6.5rem + 100lvh - 100svh); opacity: 0; translate: 0 1rem; transition: opacity 0.3s ease, translate 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+/* The words of every cut stay above the photo opening over them. */
+.v3-xp.is-live .v3-xp__cut { display: contents; }
+.v3-xp.is-live .v3-xp__text { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; pointer-events: none; }
+.v3-xp.is-live .is-active .v3-xp__text { opacity: 1; translate: 0 0; pointer-events: auto; transition-delay: 0.12s; }
+.v3-xp.is-live .v3-xp__nav { position: absolute; left: var(--gutter); right: var(--gutter); bottom: calc(1.25rem + 100lvh - 100svh); z-index: 3; display: flex; justify-content: center; gap: clamp(0.2rem, 1vw, 1.4rem); }
+.v3-xp__nav button { min-height: 2.75rem; padding: 0 0.6rem; font-size: 0.9375rem; color: rgb(255 255 255 / 0.72); transition: color 0.2s; white-space: nowrap; }
+.v3-xp__nav button:is(:hover, [aria-current]) { color: #fff; }
+.v3-xp__nav [aria-current] { box-shadow: inset 0 -1px #fff; }
+
+/* 4. Six regions as tall windows. */
+.v3-regions { display: flex; height: 100svh; min-height: 40rem; background: var(--navy); color: #fff; }
+.v3-region { position: relative; flex: 1 1 0; min-width: 0; overflow: hidden; transition: flex-grow 0.8s cubic-bezier(0.22, 1, 0.36, 1); }
+.v3-region.is-open { flex-grow: 6; }
+.v3-region + .v3-region { border-left: 1px solid rgb(255 255 255 / 0.35); }
+.v3-region .v3-photo { left: 50%; width: max(100%, 60vw); max-width: none; translate: -50% 0; }
+.v3-region::before { content: ''; position: absolute; inset: 0; z-index: 1; background: rgb(4 22 42 / 0.55); transition: opacity 0.6s; pointer-events: none; }
+.v3-region::after { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(transparent 30%, rgb(4 22 42 / 0.88)); pointer-events: none; }
+.v3-region.is-open::before { opacity: 0.25; }
+.v3-region h2 { position: static; }
+.v3-region button { position: absolute; z-index: 3; left: 50%; bottom: 3rem; writing-mode: vertical-rl; rotate: 180deg; translate: -50% 0; font: inherit; letter-spacing: inherit; text-transform: inherit; padding: 0; font-size: clamp(1.1rem, 0.8rem + 0.7vw, 1.6rem); white-space: nowrap; }
+/* The whole window is the button's target. */
+.v3-region:not(.is-open) button::after { content: ''; position: absolute; inset: -100vh -50vw; }
+.v3-region.is-open button { writing-mode: initial; rotate: none; translate: none; left: 2.5rem; bottom: 15.5rem; font-size: clamp(2rem, 1rem + 3vw, 4rem); line-height: 1.1; }
+.v3-region ul { position: absolute; z-index: 2; left: 2.5rem; bottom: 3rem; width: calc(55vw - 5rem); height: 11.5rem; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 0.15rem 1.6rem; opacity: 0; transition: opacity 0.25s; }
+.v3-region.is-open ul { opacity: 1; transition: opacity 0.5s 0.35s; }
+.v3-region a { display: inline-block; padding: 0.15rem 0; }
+.v3-region a:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: 0.25em; text-decoration-thickness: 1px; }
+
+/* 5. Partners: the original marquee in this page's type. */
+.v3-page .pt { padding-block: var(--rhythm); }
+.v3-page .pt__title { margin-bottom: clamp(2.5rem, 4vw, 4rem); font-size: clamp(1.4rem, 1rem + 1.4vw, 2.3rem); text-transform: uppercase; letter-spacing: var(--wide); }
+.v3-page .pt__title .it { font-style: normal; color: inherit; }
+
+/* 6. Reviews over the places they are about. */
+.v3-reviews { position: relative; height: 100svh; min-height: 40rem; overflow: hidden; background: var(--navy); color: #fff; }
+.v3-reviews figure { position: absolute; inset: 0; margin: 0; padding: 6rem var(--gutter) 7rem; display: grid; align-content: center; justify-items: center; gap: 1.8rem; text-align: center; opacity: 0; visibility: hidden; transition: opacity 0.9s ease, visibility 0s 0.9s; }
+.v3-reviews .is-on { opacity: 1; visibility: visible; transition-delay: 0s; }
+.v3-reviews .v3-photo { scale: 1.08; transition: scale 6s ease-out; }
+.v3-reviews .is-on .v3-photo { scale: 1; }
+.v3-reviews figure::before { content: ''; position: absolute; inset: 0; z-index: 1; background: radial-gradient(75% 70% at 50% 50%, rgb(4 22 42 / 0.62), rgb(4 22 42 / 0.28)); }
+.v3-reviews :is(blockquote, figcaption) { position: relative; z-index: 1; margin: 0; }
+.v3-reviews blockquote { max-width: 34em; font-size: clamp(1.25rem, 0.9rem + 1.35vw, 2.3rem); line-height: 1.38; text-wrap: balance; }
+.v3-reviews__nav { position: absolute; z-index: 2; left: 0; right: 0; bottom: 2rem; display: flex; justify-content: center; gap: 0.5rem clamp(0.4rem, 2vw, 2rem); }
+.v3-reviews__nav button { min-height: 2.75rem; padding: 0 0.75rem; color: rgb(255 255 255 / 0.75); }
+.v3-reviews__nav button:is(:hover, [aria-pressed='true']) { color: #fff; }
+.v3-reviews__nav [aria-pressed='true'] { box-shadow: inset 0 -1px #fff; }
+
+/* 7. Three steps, set like opening titles. */
+.v3-steps { padding: var(--rhythm) var(--gutter); background: var(--navy); color: #fff; }
+.v3-steps .v3-h2 { text-align: center; }
+.v3-steps ol { margin: clamp(2.5rem, 5vw, 5rem) auto 0; max-width: 78rem; }
+.v3-steps li { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem clamp(1.5rem, 4vw, 4rem); align-items: center; padding: clamp(1rem, 2vw, 2rem) 0; }
+.v3-steps h3 { text-align: right; font-size: clamp(3.4rem, 1rem + 9vw, 10rem); line-height: 1; font-weight: 300; color: var(--accent); margin-right: calc(var(--wide) * -1); }
+.v3-steps li p { max-width: 34ch; }
+
+/* 8. The last frame: letterbox bars close in around the action. */
+.v3-close { position: relative; background: #04162a; color: #fff; }
+.motion .v3-close { height: 170vh; }
+.v3-close__stage { position: sticky; top: 0; height: 100svh; min-height: 40rem; overflow: clip; display: grid; place-items: center; }
+.v3-close__stage::after { content: ''; position: absolute; inset: 0; background: radial-gradient(65% 65% at 50% 50%, rgb(4 22 42 / 0.6), rgb(4 22 42 / 0.2)); }
+.v3-close__bar { position: absolute; z-index: 1; left: 0; right: 0; top: 0; height: 13%; background: #04162a; transform-origin: 50% 0; }
+.v3-close__bar + .v3-close__bar { top: auto; bottom: 0; transform-origin: 50% 100%; }
+.v3-close__words { position: relative; z-index: 2; padding: 0 var(--gutter); width: 100%; display: grid; justify-items: center; gap: 1.5rem; text-align: center; }
+.v3-close__words > p { max-width: 42ch; }
+/* The trip bar sits in the last frame instead of floating over every photo. */
+.v3-close .askbar, .v3-close .askbar.is-away { position: static; translate: none; opacity: 1 !important; width: min(100%, 38rem); margin: 0.75rem auto 0; padding: 0; pointer-events: auto; text-align: left; }
+.v3-close .askbar__field, .is-scrolled .v3-close .askbar__field { border-radius: 0; color: #fff; border: 1px solid rgb(255 255 255 / 0.6); background: rgb(4 22 42 / 0.35); }
+.v3-close .askbar__ideas { justify-content: center; }
+.v3-close .askbar__send .cta__icon { border-radius: 0; background: var(--accent); color: var(--navy); }
+.v3-close .askbar__send .cta__icon::before { background: #fff; }
+
+/* Footer: end credits. */
+.v3-foot { background: #04162a; color: #fff; padding: 4rem var(--gutter) 1.75rem; display: grid; justify-items: center; gap: clamp(2.5rem, 4vw, 4rem); font-size: 1rem; }
+.v3-foot__logo { height: clamp(6rem, 9vw, 9rem); width: auto; }
+.v3-foot__contact { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem 2.5rem; font-size: clamp(1.1rem, 1rem + 0.5vw, 1.5rem); }
+.v3-foot__cols { width: min(100%, 72rem); display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.5rem; text-align: center; }
+.v3-foot h2 { font-weight: 500; margin-bottom: 0.7rem; }
+.v3-foot ul { display: grid; gap: 0.3rem; color: rgb(255 255 255 / 0.8); }
+.v3-foot a:is(:hover, :focus-visible) { color: #fff; text-decoration: underline; text-underline-offset: 0.25em; text-decoration-thickness: 1px; }
+.v3-foot__base { width: 100%; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem 2rem; font-size: 0.9375rem; color: rgb(255 255 255 / 0.75); }
+.v3-foot__base p:last-child { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+
+@media (max-width: 760px) {
+  .motion .v3-open { height: 300vh; }
+  .v3-about dl { grid-template-columns: 1fr 1fr; gap: 2.2rem 1rem; }
+  .v3-xp.is-live { height: 560vh; }
+  .v3-xp.is-live .v3-xp__nav { display: none; }
+  .v3-xp.is-live .v3-xp__text { padding-bottom: calc(3rem + 100lvh - 100svh); }
+  .v3-regions { flex-direction: column; height: auto; min-height: 0; }
+  .v3-region { flex: none; height: 5rem; transition: height 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
+  .v3-region.is-open { height: 34rem; }
+  .v3-region + .v3-region { border-left: 0; border-top: 1px solid rgb(255 255 255 / 0.35); }
+  .v3-region .v3-photo { left: 0; width: 100%; height: 34rem; top: 50%; translate: 0 -50%; inset-block-end: auto; }
+  .v3-region button, .v3-region.is-open button { writing-mode: initial; rotate: none; translate: none; left: var(--gutter); bottom: auto; top: 1.55rem; font-size: 1.35rem; line-height: 1.4; }
+  .v3-region.is-open button { font-size: 2rem; }
+  .v3-region.is-open::after { background: linear-gradient(rgb(4 22 42 / 0.6), transparent 30%, rgb(4 22 42 / 0.88)); }
+  .v3-region ul { left: var(--gutter); right: var(--gutter); bottom: 1.5rem; width: auto; height: auto; gap: 0.1rem 1.1rem; }
+  .v3-region:not(.is-open) ul { display: none; }
+  .v3-reviews { min-height: 44rem; }
+  .v3-steps li { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 0.6rem; padding: 1.4rem 0; }
+  .v3-steps h3 { text-align: center; }
+  .v3-foot__cols { grid-template-columns: 1fr 1fr; }
+  .v3-foot__base { justify-content: center; text-align: center; }
+  .v3-foot__base p:last-child { justify-content: center; }
+}
