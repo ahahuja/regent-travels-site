@@ -293,3 +293,31 @@ b + .v5-hand { margin: 0.08em 0 0 0.02em; }
   .is-flat .v5-trip-sydney { background-image: url(/v5/journeys/sydney-tall.webp); }
   .is-flat .v5-trip-dubai { background: url(/v5/journeys/dubai-tall.webp) 50% 50% / cover; }
 }
+
+/* How it works (How.tsx, how.ts): one screen on which a sheet of paper is a letter, a map and a plane. 472vh is STEPS_END in steps.ts and the last screen. */
+.v5-how { position: relative; height: 472vh; background: #fbf3e6; color: var(--v5-ink); }
+.v5-unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.v5-how-stage { position: sticky; top: 0; height: 100vh; overflow: clip; }
+.v5-how canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.6s; }
+.v5-how.is-ready canvas { opacity: 1; }
+.v5-how .v5-beat { filter: none; }
+.v5-how .v5-hand { color: var(--v5-sun); }
+.v5-how .v5-step-live { color: var(--v5-white); }
+.v5-how .v5-step-live .v5-hand { color: inherit; }
+@media (min-aspect-ratio: 4001/5000) {
+  .v5-how .v5-beat { width: max-content; max-width: min(27vw, 27rem); }
+  .v5-how .v5-hand { white-space: nowrap; }
+}
+@media (max-aspect-ratio: 4/5) { .v5-how .v5-beat { bottom: calc(100lvh - 100svh + var(--v5-foot) - 0.45rem); } }
+.v5-how.is-flat { height: auto; }
+.v5-how.is-flat .v5-how-stage { position: relative; height: auto; }
+.v5-how.is-flat canvas { display: none; }
+.is-flat .v5-step { position: relative; height: 100vh; background: 50% 50% / cover; }
+.is-flat .v5-step-wish { background-image: url(/v5/how/still-wish.webp); }
+.is-flat .v5-step-plan { background-image: url(/v5/how/still-plan.webp); }
+.is-flat .v5-step-live { background-image: url(/v5/how/still-live.webp); }
+@media (max-aspect-ratio: 4/5) {
+  .is-flat .v5-step-wish { background-image: url(/v5/how/still-wish-tall.webp); }
+  .is-flat .v5-step-plan { background-image: url(/v5/how/still-plan-tall.webp); }
+  .is-flat .v5-step-live { background-image: url(/v5/how/still-live-tall.webp); }
+}
