@@ -36,7 +36,7 @@
 .is-light .v5-top > .v5-mark img { opacity: 0; filter: none; }
 .is-light .v5-top > .v5-mark img + img { opacity: 1; }
 
-.v5-day { position: relative; height: 1192vh; /* 20.4vh for each step of the timeline, the 90vh the sunrise takes to cover it, and the last screen */ }
+.v5-day { position: relative; height: 990vh; /* 16.3vh for each step of the timeline, the 90vh the sunrise takes to cover it, and the last screen */ }
 .v5-stage { position: sticky; top: 0; height: 100vh; overflow: clip; background: var(--v5-night); }
 .v5-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* The loader: the first sun rising and dipping on the line, where the real one is about to come up. */
@@ -260,8 +260,8 @@ b + .v5-hand { margin: 0.08em 0 0 0.02em; }
 .is-still :is(.v5-tale-stage > canvas, .v5-over) { display: none; }
 
 /* Featured journeys (Journeys.tsx, journeys.ts): one screen where the page rises into a place and turns into its photo.
-   659vh is TRIPS_END in trips.ts and the last screen. */
-.v5-trips { position: relative; height: 659vh; background: var(--v5-white); color: var(--v5-ink); }
+   502vh is TRIPS_END x TRIP_PACE in trips.ts and the last screen. */
+.v5-trips { position: relative; height: 502vh; background: var(--v5-white); color: var(--v5-ink); }
 .v5-trips-stage { position: sticky; top: 0; height: 100vh; overflow: clip; }
 .v5-trips canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.6s; }
 .is-ready canvas { opacity: 1; }
@@ -346,8 +346,8 @@ b + .v5-hand { margin: 0.08em 0 0 0.02em; }
 .is-flat .v5-keys-room { background: url(/v5/keys/still.webp) 50% 50% / cover; }
 @media (max-aspect-ratio: 4/5) { .is-flat .v5-keys-room { background-image: url(/v5/keys/still-tall.webp); } }
 
-/* Testimonials (Post.tsx): morning light runs over the dark wood and leaves a sunlit table with postcards. 668vh is POST_END in steps.ts, 76 under the wave of the next section, and the last screen. */
-.v5-post { position: relative; height: 668vh; margin-top: -160vh; color: var(--v5-ink); pointer-events: none; }
+/* Testimonials (Post.tsx): morning light runs over the dark wood and leaves a sunlit table with postcards. 577vh is POST_END x POST_PACE in steps.ts, 76 under the wave of the next section, and the last screen. */
+.v5-post { position: relative; height: 577vh; margin-top: -160vh; color: var(--v5-ink); pointer-events: none; }
 .v5-post-stage { position: sticky; top: 0; height: 100vh; overflow: clip; visibility: hidden; }
 .v5-post-dawn { position: absolute; inset: 0; background: linear-gradient(248deg, #ffe3b0 calc(var(--w) * 210% - 80%), rgb(255 190 110 / 0.55) calc(var(--w) * 210% - 40%), rgb(255 170 90 / 0) calc(var(--w) * 210%)); }
 .v5-post-table { position: absolute; inset: 0; pointer-events: auto; background: #f6ecde url(/v5/post/table.webp) 0 0 / cover; mask-image: linear-gradient(248deg, #000 calc(var(--w) * 210% - 110%), transparent calc(var(--w) * 210% - 55%)); }
@@ -407,8 +407,8 @@ b + .v5-hand { margin: 0.08em 0 0 0.02em; }
 .is-flat :is(.v5-front, .v5-back) { position: relative; aspect-ratio: 1.5; transform: none; box-shadow: 0 12px 28px rgb(92 52 20 / 0.25); }
 @media (max-aspect-ratio: 4/5) { .is-flat :is(.v5-front, .v5-back) { aspect-ratio: 0.74; } }
 
-/* The final call to action (Sea.tsx, sea.ts): a wave runs over the last postcard and leaves a beach with words in the sand. 590vh is SEA_END in steps.ts and the last screen. */
-.v5-sea { position: relative; height: 590vh; margin-top: -176vh; color: var(--v5-ink); pointer-events: none; }
+/* The final call to action (Sea.tsx, sea.ts): a wave runs over the last postcard and leaves a beach with words in the sand. 502vh is 330 until the footer starts, 72 under it and the last screen. */
+.v5-sea { position: relative; height: 502vh; margin-top: -176vh; color: var(--v5-ink); pointer-events: none; }
 .v5-sea-stage { position: sticky; top: 0; height: 100vh; overflow: clip; visibility: hidden; }
 .v5-sea canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.6s; }
 .v5-sea.is-ready canvas { opacity: 1; }

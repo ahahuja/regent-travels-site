@@ -8,7 +8,7 @@ import { onScroll, prefersReducedMotion } from '@/engine';
 import { usePage } from '@/engine/next';
 import { Btn } from './Btn';
 import { shore, type Shore } from './sea';
-import { SEA_END } from './steps';
+import { SEA_END, SEA_PACE } from './steps';
 import { Hand } from './Words';
 
 export function Sea() {
@@ -24,7 +24,7 @@ export function Sea() {
         if (el.classList.contains('is-flat') && el.getBoundingClientRect().top < 46) page.classList.remove('is-light');
         return;
       }
-      const t = -el.getBoundingClientRect().top / stage.clientHeight * 100;
+      const t = -el.getBoundingClientRect().top / stage.clientHeight * 100 / SEA_PACE;
       tl.time(gsap.utils.clamp(0, SEA_END, t));
       stage.style.visibility = t > 0 ? 'visible' : 'hidden';
     };

@@ -34,7 +34,7 @@ const BEATS = [
 ];
 
 // Where the page comes to rest, in steps of the timeline: each scene from the moment it is whole until it starts to change.
-const END = 49.1, STEP = 0.204; // the last step, and how much of a screen each one takes: END * STEP is the length of the hero, as in v5.css
+const END = 49.1, STEP = 0.163; // the last step, and how much of a screen each one takes: END * STEP is the length of the hero, as in v5.css
 const RESTS = [[0, 0.9], [5.3, 6.1], [8.6, 10], [15.6, 18], [23.6, 26], [31, 34.3], [39.1, 41.1], [46.5, END], [END + 0.88 / STEP, END + 1.15 / STEP], [END + 1.5 / STEP, END + 3.42 / STEP]]; // the last two are the introduction and the six continents (Places.tsx)
 
 export function Horizon() {

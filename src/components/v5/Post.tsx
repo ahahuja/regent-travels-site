@@ -8,7 +8,7 @@ import { gsap } from 'gsap';
 import { SplitText } from 'gsap/SplitText';
 import { onScroll, prefersReducedMotion } from '@/engine';
 import { usePage } from '@/engine/next';
-import { POST_AT, POST_END } from './steps';
+import { POST_AT, POST_END, POST_PACE } from './steps';
 import { Hand, speak } from './Words';
 
 gsap.registerPlugin(SplitText);
@@ -78,7 +78,7 @@ export function Post() {
         if (el.classList.contains('is-flat') && el.getBoundingClientRect().top < 46) page.classList.add('is-light');
         return;
       }
-      const t = -el.getBoundingClientRect().top / H * 100;
+      const t = -el.getBoundingClientRect().top / H * 100 / POST_PACE;
       tl.time(gsap.utils.clamp(0, POST_END, t)); paint();
       stage.style.visibility = t > 0 ? 'visible' : 'hidden';
       if (t > 0) page.classList.toggle('is-light', day.w > 0.5 && !now.some(({ open }) => open > 0.86));

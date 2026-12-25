@@ -4,11 +4,13 @@ export const STEPS_END = 396; // the plane is gone; the last 24 of these it flie
 export const STEP_RESTS = [[44, 66], [176, 194], [340, 350]];
 export const KEYS_END = 284;
 export const KEY_RESTS = [[112, 122], [184, 204], [272, 284]];
+// The postcards and the beach are timed in steps of their own, shorter than a hundredth of a screen; their rests are in hundredths like the others.
+export const POST_PACE = 0.815, SEA_PACE = 0.79;
 export const POST_AT = [104, 240, 376]; // when each of the three postcards is picked up
 export const POST_END = POST_AT[2] + 116;
-export const POST_RESTS = [[94, 104], ...POST_AT.flatMap((t) => [[t + 46, t + 58], [t + 108, t + 116]])];
+export const POST_RESTS = [[94, 104], ...POST_AT.flatMap((t) => [[t + 46, t + 58], [t + 108, t + 116]])].map((rest) => rest.map((v) => v * POST_PACE));
 export const SEA_END = 490; // the first 74 of these a wave runs over the last postcard, which waits under it; the last 72 the sunset of the footer comes over the water
-export const SEA_RESTS = [[164, 186], [340, 360]];
+export const SEA_RESTS = [[164, 186], [340, 360]].map((rest) => rest.map((v) => v * SEA_PACE));
 export const DUSK_END = 104; // from here the links of the footer scroll up over the sunset, at the pace of the page
 export const DUSK_RESTS = [[DUSK_END, Infinity]];
 export const HOLE = { x: 0.5, y: 0.42 }; // where the plane goes in, as shares of the screen
