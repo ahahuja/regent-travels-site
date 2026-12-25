@@ -17,7 +17,7 @@ import { Hand, speak } from './Words';
 gsap.registerPlugin(ScrollTrigger);
 
 // The section in hundredths of a screen, as in v5.css: the glow and the introduction, the photo opening, then the same for each continent.
-const FIRST = 115, OPEN = 150, EACH = 32;
+const FIRST = 115, OPEN = 150, EACH = 32, SHUT = OPEN + EACH * PLACES.length, SHUTS = 30; // the photo sinking back into the line at the end
 
 const pic = (id: string) => ({ src: `/v5/places/${id}-2400.webp`, srcSet: `/v5/places/${id}-1300.webp 1300w, /v5/places/${id}-2400.webp 2400w`, sizes: `${LIST} max(100vw, 640px), 100vw`, decoding: 'async' as const, loading: 'lazy' as const });
 
@@ -49,10 +49,11 @@ export function Places() {
     // Lying flat, the page only has to keep its bar readable.
     const flat = () => {
       const see = () => {
+        page.classList.toggle('is-past', el.getBoundingClientRect().top < innerHeight);
+        if (el.getBoundingClientRect().bottom < 46) return;
         const y = el.getBoundingClientRect().top, photo = el.querySelector('.v5-places')!.getBoundingClientRect().top;
         page.classList.toggle('is-light', y < 46 && (photo > 46 || matchMedia(LIST).matches));
         page.classList.toggle('is-page', y < 46);
-        page.classList.toggle('is-past', y < innerHeight);
       };
       see();
       return onScroll(see);
@@ -61,7 +62,7 @@ export function Places() {
 
     const mm = gsap.matchMedia();
     mm.add({ list: LIST, wide: '(min-aspect-ratio: 4001/5000) and (min-height: 560.02px)' }, (ctx) => {
-      const list = !!ctx.conditions!.list, last = list ? FIRST : OPEN + EACH * PLACES.length;
+      const list = !!ctx.conditions!.list, last = list ? FIRST : SHUT + SHUTS;
       let at = 0;
       if (!list) show(0);
 
@@ -80,15 +81,19 @@ export function Places() {
       if (!list) {
         tl.to('.v5-intro, .v5-first .v5-btn', { autoAlpha: 0, duration: 9 }, FIRST)
           .fromTo('.v5-places', { '--o': 0 }, { '--o': 1, duration: OPEN - FIRST - 5, ease: 'sine.inOut' }, FIRST + 3) // the photo
-          .fromTo('.v5-places', { '--u': 0 }, { '--u': 1, duration: 16, ease: 'power2.out' }, FIRST + 14); // what stands under the line
+          .fromTo('.v5-places', { '--u': 0 }, { '--u': 1, duration: 16, ease: 'power2.out' }, FIRST + 14) // what stands under the line
+          .set('.v5-disc', { autoAlpha: 0 }, OPEN) // behind the photo
+          .to('.v5-places', { '--o': 0, duration: SHUTS - 4, ease: 'sine.inOut' }, SHUT + 2)
+          .to('.v5-places', { '--u': 0, duration: 16, ease: 'power2.in' }, SHUT);
       }
       tl.set({}, {}, last); // one step of the timeline is always a hundredth of a screen
 
       const quiet = onScroll(() => {
+        if (el.getBoundingClientRect().bottom < 46) return; // Difference.tsx has the bar now
         const g = -el.getBoundingClientRect().top / el.querySelector('.v5-first')!.clientHeight * 100;
-        page.classList.toggle('is-light', g > 57 && (list || g < 138));
+        page.classList.toggle('is-light', g > 57 && (list || g < 138 || g > SHUT + 9));
         page.classList.toggle('is-page', g > 76);
-        el.classList.toggle('is-open', g > OPEN - 12);
+        el.classList.toggle('is-open', g > OPEN - 12 && g < SHUT + 8);
         if (list) return;
         const i = gsap.utils.clamp(0, PLACES.length - 1, Math.floor((g - OPEN) / EACH));
         if (i !== at) { at = i; show(i); }

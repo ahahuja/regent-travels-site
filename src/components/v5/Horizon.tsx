@@ -13,6 +13,7 @@ import { onScroll, prefersReducedMotion, scrollToTarget } from '@/engine';
 import { usePage } from '@/engine/next';
 import { setGlide } from '@/engine/scroll';
 import { Btn } from './Btn';
+import { HALTS } from './line';
 import { LIST } from './places';
 import type { Look, Said, Scene } from './painter';
 import { Hand, speak } from './Words';
@@ -32,7 +33,7 @@ const BEATS = [
 
 // Where the page comes to rest, in steps of the timeline: each scene from the moment it is whole until it starts to change.
 const END = 49.1, STEP = 0.204; // the last step, and how much of a screen each one takes: END * STEP is the length of the hero, as in v5.css
-const RESTS = [[0, 0.9], [5.3, 6.1], [8.6, 10], [15.6, 18], [23.6, 26], [31, 34.3], [39.1, 41.1], [46.5, END], [END + 0.88 / STEP, END + 1.15 / STEP], [END + 1.5 / STEP, Infinity]]; // the last two are the introduction and the six continents (Places.tsx)
+const RESTS = [[0, 0.9], [5.3, 6.1], [8.6, 10], [15.6, 18], [23.6, 26], [31, 34.3], [39.1, 41.1], [46.5, END], [END + 0.88 / STEP, END + 1.15 / STEP], [END + 1.5 / STEP, END + 3.42 / STEP]]; // the last two are the introduction and the six continents (Places.tsx)
 
 export function Horizon() {
   const root = useRef<HTMLElement>(null);
@@ -105,8 +106,10 @@ export function Horizon() {
     let rest: ReturnType<typeof setTimeout> | undefined, before = scrollY, way = 1, finger = false;
     const settle = () => {
       const step = STEP * look.H, t = scrollY / step;
-      if (finger || (t > END + 0.88 / STEP && matchMedia(LIST).matches) || RESTS.some(([a, b]) => t >= a - 0.05 && t <= b + 0.05)) return;
-      const i = RESTS.findIndex(([a]) => a > t), back = RESTS[i - 1][1], on = RESTS[i][0];
+      const tale = (page.querySelector('.v5-tale')!.getBoundingClientRect().top + scrollY) / step;
+      const rests = [...(matchMedia(LIST).matches ? [...RESTS.slice(0, -2), [END + 0.88 / STEP, tale]] : RESTS), ...HALTS.map((halt) => halt.map((v) => tale + v / 100 / STEP))]; // the list of continents scrolls freely
+      if (finger || rests.some(([a, b]) => t >= a - 0.05 && t <= b + 0.05)) return;
+      const i = rests.findIndex(([a]) => a > t), back = rests[i - 1][1], on = rests[i][0];
       const share = (t - back) / (on - back), to = share > (way > 0 ? 0.35 : 0.65) ? on : back;
       scrollToTarget(to * step, gsap.utils.clamp(1.2, 3.2, 0.9 + Math.abs(to - t) * 0.45), gsap.parseEase('sine.inOut'));
     };

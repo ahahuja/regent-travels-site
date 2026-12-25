@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
+import { Difference } from '@/components/v5/Difference';
 import { Horizon } from '@/components/v5/Horizon';
 import { Nav } from '@/components/v5/Nav';
 import { Places } from '@/components/v5/Places';
@@ -22,6 +23,7 @@ export default function HomeV5() {
       <Nav />
       <Horizon />
       <Places />
+      <Difference />
       <div className="v5-veil" aria-hidden="true"><i /></div>
     </div>
   );
