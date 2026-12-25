@@ -30,23 +30,57 @@ const BEATS = [
 const vert = '#version 300 es\nin vec2 a; void main() { gl_Position = vec4(a, 0, 1); }';
 const names = ['uRes', 'uTime', 'uHorizon', 'uDay', 'uHeat', 'uSky', 'uLand', 'uZoom', 'uSun', 'uNoon', 'uAir', 'uTide', 'uGlide', 'uNorth', 'uGlow', 'uStir', 'uPolar', 'uDrift', 'uDeep', 'uAlps', 'uTrain', 'uWild', 'uHerd', 'uCalf', 'uFog', 'uInca', 'uSpace', 'uValley', 'uBalloon', 'uIsland', 'uMountains', 'uIce', 'uPeaks', 'uTree', 'uWalk', 'uInti', 'uEarth'] as const;
 
+// The journey in parts. Each fixes what stands still while it plays, which leaves a small, quick shader.
+// The first one that fits the scene is drawn; the values must be exactly those the timeline rests on.
+const LATER = { sky: 0, land: 0, air: 0, tide: 0, zoom: 1, glide: 1.6, north: 1, heat: 1 };
+const PARTS: Record<string, number>[] = [
+  { sky: 0, land: 0, zoom: 0, air: 0, tide: 0, glide: 0, north: 0, glow: 0, polar: 0, alps: 0, wild: 0, fog: 0, inca: 0, space: 0 }, // the sea
+  { air: 0, tide: 0, glide: 0, north: 0, glow: 0, polar: 0, alps: 0, wild: 0, fog: 0, inca: 0, space: 0 }, // the valley
+  { polar: 0, alps: 0, wild: 0, fog: 0, inca: 0, space: 0 }, // nightfall and the lights
+  { ...LATER, wild: 0, fog: 0, inca: 0, space: 0 }, // the Alps
+  { ...LATER, glow: 0, polar: 1, alps: 1, inca: 0, space: 0 }, // the grassland
+  { ...LATER, glow: 0, polar: 1, alps: 1, wild: 1, fog: 1, space: 0 }, // the citadel
+  { ...LATER, glow: 0, polar: 1, alps: 1, wild: 1, fog: 1, inca: 1 }, // the climb
+];
+const NEVER = { noon: 0, drift: 0, deep: 0 };
+
 function paint(canvas: HTMLCanvasElement) {
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
   if (!gl) return null;
-  const prog = gl.createProgram()!;
-  for (const [type, src] of [[gl.VERTEX_SHADER, vert], [gl.FRAGMENT_SHADER, frag]] as const) {
-    const sh = gl.createShader(type)!;
-    gl.shaderSource(sh, src); gl.compileShader(sh); gl.attachShader(prog, sh);
-  }
-  gl.linkProgram(prog);
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
-  gl.useProgram(prog);
+  // Lets us ask whether a shader is ready. Asking for anything else about it would freeze the page until it is.
+  const later = gl.getExtension('KHR_parallel_shader_compile');
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  const u = Object.fromEntries(names.map((n) => [n, gl.getUniformLocation(prog, n)])) as Record<(typeof names)[number], WebGLUniformLocation | null>;
-  ([['uValley', '/v5/valley.webp'], ['uBalloon', '/v5/balloon.webp'], ['uMountains', '/v5/mountains.webp'], ['uPeaks', '/v5/alps.webp'], ['uTree', '/v5/acacia.webp'], ['uWalk', '/v5/elephant.webp'], ['uInti', '/v5/inca.webp'], ['uEarth', '/v5/earth.webp']] as const).forEach(([name, src], unit) => {
+
+  const parts = PARTS.map((fixed) => ({ fixed: Object.entries(fixed), prog: null as WebGLProgram | null, u: null as Record<(typeof names)[number], WebGLUniformLocation | null> | null }));
+  type Part = (typeof parts)[number];
+  const start = (part: Part) => {
+    const defines = [...part.fixed, ...Object.entries(NEVER)].map(([k, v]) => `#define u${k[0].toUpperCase()}${k.slice(1)} ${v.toFixed(3)}`).join('\n');
+    const prog = part.prog = gl.createProgram()!;
+    for (const [type, src] of [[gl.VERTEX_SHADER, vert], [gl.FRAGMENT_SHADER, frag.replace('//PART', defines)]] as const) {
+      const sh = gl.createShader(type)!;
+      gl.shaderSource(sh, src); gl.compileShader(sh); gl.attachShader(prog, sh);
+    }
+    gl.bindAttribLocation(prog, 0, 'a');
+    gl.linkProgram(prog);
+  };
+  // Takes the next step of preparing the shaders, the wanted part first. Never waits.
+  const prepare = (want: Part) => {
+    if (!want.prog) start(want);
+    for (const part of parts) {
+      if (part.u || !part.prog || (later && !gl.getProgramParameter(part.prog, later.COMPLETION_STATUS_KHR))) continue;
+      if (!gl.getProgramParameter(part.prog, gl.LINK_STATUS)) { document.querySelector('.v5-page')!.classList.add('is-still'); return; }
+      gl.useProgram(part.prog);
+      part.u = Object.fromEntries(names.map((n) => [n, gl.getUniformLocation(part.prog!, n)])) as Part['u'];
+      maps.forEach(([name], unit) => gl.uniform1i(part.u![name], unit));
+      if (!later) return; // here each one costs a short wait, so one at a time
+    }
+    if (want.u) { const rest = parts.filter((part) => !part.prog); (later ? rest : rest.slice(0, 1)).forEach(start); } // the others side by side, once the page is up
+  };
+  const maps = [['uValley', '/v5/valley.webp'], ['uBalloon', '/v5/balloon.webp'], ['uMountains', '/v5/mountains.webp'], ['uPeaks', '/v5/alps.webp'], ['uTree', '/v5/acacia.webp'], ['uWalk', '/v5/elephant.webp'], ['uInti', '/v5/inca.webp'], ['uEarth', '/v5/earth.webp']] as const;
+  maps.forEach(([, src], unit) => {
     const img = new Image();
     img.src = src;
     img.decode().then(() => {
@@ -58,9 +92,8 @@ function paint(canvas: HTMLCanvasElement) {
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     }).catch(() => {});
-    gl.uniform1i(u[name], unit);
   });
-  return { gl, u };
+  return { gl, parts, prepare };
 }
 
 export function Horizon() {
@@ -73,7 +106,7 @@ export function Horizon() {
     const canvas = $('canvas') as HTMLCanvasElement;
     const art = prefersReducedMotion() ? null : paint(canvas);
     if (!art) { page.classList.add('is-still'); return; }
-    const { gl, u } = art;
+    const { gl, parts, prepare } = art;
     const stage = $('.v5-stage'), grip = $('.v5-sun');
 
     // x is a share of the screen width; everything else is in screen heights.
@@ -88,10 +121,8 @@ export function Horizon() {
     const size = () => {
       W = stage.clientWidth; H = stage.clientHeight;
       horizon = parseFloat(getComputedStyle(stage).getPropertyValue('--v5-horizon')) / 100; // share of the height above the line, set in v5.css
-      gl.uniform1f(u.uHorizon, horizon);
       canvas.width = Math.round(W * scale); canvas.height = Math.round(H * scale);
       gl.viewport(0, 0, canvas.width, canvas.height);
-      gl.uniform2f(u.uRes, canvas.width, canvas.height);
     };
     size();
     const ro = new ResizeObserver(size);
@@ -99,9 +130,14 @@ export function Horizon() {
     const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; });
     io.observe(stage);
 
-    let slow = 0, frames = 0, label = -1;
+    let slow = 0, frames = 0, label = -1, shown = () => {};
+    const first = new Promise<void>((done) => { shown = done; });
     const draw = (time: number, delta: number) => {
-      if (!seen) return;
+      const part = parts.find(({ fixed }) => fixed.every(([k, v]) => scene[k as keyof typeof scene] === v))!;
+      prepare(part);
+      const { prog, u } = part;
+      if (!seen || !u) return; // until its shader is ready the last picture stays
+      gl.useProgram(prog);
       // Slower graphics cards get a softer picture before they get a slower one.
       if (time > 3) {
         slow += Math.min(delta, 100); frames++;
@@ -115,6 +151,8 @@ export function Horizon() {
       const day = gsap.utils.clamp(0, 1, scene.day + rise.day + pull.y * (1.7 - scene.polar * (1 - scene.alps) * 1.3));
       const ease = 1 - Math.exp(-Math.min(delta, 100) / 450);
       stir.x += (stir.toX - stir.x) * ease; stir.y += (stir.toY - stir.y) * ease; stir.s += (stir.toS - stir.s) * ease;
+      gl.uniform2f(u.uRes, canvas.width, canvas.height);
+      gl.uniform1f(u.uHorizon, horizon);
       gl.uniform1f(u.uTime, time % 2000);
       gl.uniform1f(u.uDay, day);
       gl.uniform1f(u.uHeat, scene.heat);
@@ -159,6 +197,7 @@ export function Horizon() {
       gl.uniform3f(u.uStir, stir.x, stir.y, stir.s);
       gl.uniform3f(u.uSun, x, y, r);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+      shown();
 
       const d = (r * 2 + 0.03) * H;
       grip.style.width = grip.style.height = `${d}px`;
@@ -178,10 +217,8 @@ export function Horizon() {
       .from('.v5-hero .v5-hand', { clipPath: 'inset(-50% 105% -50% -10%)', duration: 1, ease: 'power1.inOut' }, 0.7)
       .from('.v5-top, .v5-cta', { opacity: 0, duration: 1.2 }, 1.1);
     let left = false;
-    draw(0, 0);
-    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); // returns once the frame is drawn
     const least = new Promise((done) => setTimeout(done, Math.max(0, 1600 - performance.now()))); // one full rise, so it never just flashes
-    Promise.all([document.fonts.ready, least]).then(() => { if (!left) intro.play(); });
+    Promise.all([first, document.fonts.ready, least]).then(() => { if (!left) intro.play(); });
 
     // The journey.
     const beat = (sel: string, from: number, to?: number) => {
@@ -218,7 +255,7 @@ export function Horizon() {
     beat('.v5-north', 13.8, 18.4);
 
     // The lights go out and the sky pales. Mist takes these peaks and gives back others, over a lake with a train along the shore.
-    tl.set(scene, { air: 0, x: 0.25, r: 0.045 }, 18)
+    tl.set(scene, { air: 0, land: 0, tide: 0, x: 0.25, r: 0.045 }, 18)
       .to(scene, { glow: 0, duration: 1.6 }, 18.1)
       .to(scene, { polar: 1, day: 0.34, duration: 3, ease: 'sine.inOut' }, 18.3)
       .to(scene, { alps: 1, duration: 4, ease: 'sine.inOut' }, 18.3)

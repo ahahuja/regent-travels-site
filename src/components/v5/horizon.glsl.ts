@@ -3,6 +3,8 @@
 // where the light comes back, the mountain lake that ice came from, the grassland the lake dries into,
 // the citadel that stands above its own clouds, and the Earth itself once we have climbed high enough.
 // One unit is the screen height, and (0, 0) is the middle of the horizon.
+// Horizon.tsx compiles this once for each part of the journey, with whatever is idle there fixed by a #define at //PART,
+// so a graphics card only ever has to prepare the scenes in front of it.
 export const frag = `#version 300 es
 precision highp float;
 out vec4 o;
@@ -19,6 +21,7 @@ uniform float uSpace; // the climb: the peaks sink, the line bends, the sky goes
 uniform vec3 uStir;  // where the visitor pulls the lights, or shines one under water: x, y, strength
 uniform vec3 uSun;   // x, y, radius
 uniform sampler2D uValley, uBalloon, uIsland, uMountains, uIce, uPeaks, uWalk, uTree, uInti, uEarth;
+//PART
 
 float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p) {
@@ -436,9 +439,9 @@ vec3 heaven(vec2 p, int detail, float soft) {
       if (uGlow > .001) c += aurora(p, detail > 0 ? 3 : 2) * (detail > 0 ? 1. : .7);
       if (uPolar < .6) { vec4 g = mountains(p); c = mix(c, g.rgb, g.a); ahead = g.a * smoothstep(.7, 1., uHeat); }
     }
-    if (noon > .001 && uNoon > .5 && uNorth < .5) { vec4 g = island(p + vec2(0, uNorth * .25)); c = mix(c, g.rgb, g.a * (1. - smoothstep(.1, .5, uNorth))); }
+    if (uNoon > .001 && noon > .001 && uNoon > .5 && uNorth < .5) { vec4 g = island(p + vec2(0, uNorth * .25)); c = mix(c, g.rgb, g.a * (1. - smoothstep(.1, .5, uNorth))); }
   }
-  if (m > .001) {
+  if (uSky > .001 && m > .001) {
     vec3 v = valley(p);
     if (uTide > .001) { // mist along the waterline hides the ground the photograph still holds there
       vec3 mist = pow(textureLod(uValley, vec2(.5 + p.x * .5, .44), 7.).rgb, vec3(2.2));
@@ -520,7 +523,7 @@ vec3 sea(vec2 p) {
     return c + vec3(.45, .62, .62) * lip * .5;
   }
   // The far edge dissolves into the air.
-  vec3 far = uTide > .001 ? heaven(vec2(p.x, .003), 0, .02) : air(vec2(p.x, .012), 0);
+  vec3 far = uTide > .001 || uNorth > .999 ? heaven(vec2(p.x, .003), 0, .02) : air(vec2(p.x, .012), 0);
   return mix(far, c, smoothstep(0., .022, y) * .85 + .15);
 }
 
@@ -534,10 +537,10 @@ void main() {
     // The ground follows the sky: daylight runs in from the horizon and the water turns to land under it.
     float d = -p.y + (fbm(vec2(p.x * 2.4, p.y * 7.) + 9., 4) - .5) * .20;
     float edge = uLand * .72 - .10, tide = uTide * .84 - .10;
-    float m = 1. - smoothstep(edge - .05, edge, d);
+    float m = uLand > .001 ? 1. - smoothstep(edge - .05, edge, d) : 0.;
     if (uTide > .001) m *= smoothstep(tide - .17, tide, d); // later the ground sinks away in mist and the water is back
     if (m < .999) c = sea(p);
-    if (m > .001) {
+    if (uLand > .001 && m > .001) {
       vec3 v = valley(p);
       c = m < .999 ? mix(c, v, m) : v;
       c += vec3(1.6, .75, .28) * smoothstep(.09, .0, abs(d - edge)) * m * (1. - uLand) * 1.1;
