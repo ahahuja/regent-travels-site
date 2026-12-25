@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
+import { Btn } from '@/components/v5/Btn';
 import { Horizon } from '@/components/v5/Horizon';
 import './v5.css';
 
@@ -22,15 +23,19 @@ export default function HomeV5() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo-white.svg" alt="" width={419} height={180} />
         </a>
-        <nav aria-label="Main">
+        <button className="v5-burger" type="button" popoverTarget="v5-menu" aria-label="Open menu"><i /><i /></button>
+        {/* On a phone this is a full-screen popover; on a wide screen v5.css lays the same links out in the bar. */}
+        <nav id="v5-menu" popover="auto" aria-label="Main">
+          <button className="v5-burger" type="button" popoverTarget="v5-menu" popoverTargetAction="hide" aria-label="Close menu"><i /><i /></button>
           <a href="#destinations">Destinations</a>
           <a href="#experiences">Experiences</a>
           <a href="#story">Our Story</a>
           <a href="#journal">Journal</a>
-          <a className="v5-btn" href="#plan">Plan Your Journey</a>
+          <Btn>Plan Your Journey</Btn>
         </nav>
       </header>
       <Horizon />
+      <div className="v5-veil" aria-hidden="true"><i /></div>
     </div>
   );
 }

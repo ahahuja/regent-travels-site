@@ -1,5 +1,5 @@
 /* /v5, "One horizon". Every rule hangs off .v5-* or :root:has(.v5-page), so nothing here reaches the other pages. */
-:root:has(.v5-page) { --v5-night: #192229; --v5-ink: #192229; --v5-white: #fffaf4; --v5-sun: #e2572b; --v5-soft: #c9ced3; --v5-edge: clamp(24px, 2.8vw, 56px); --v5-horizon: 61%; background: var(--v5-night); }
+:root:has(.v5-page) { --v5-night: #192229; --v5-ink: #192229; --v5-white: #fffaf4; --v5-sun: #e2572b; --v5-edge: clamp(24px, 2.8vw, 56px); --v5-horizon: 61%; --v5-top: 61vh; background: var(--v5-night); }
 :root:has(.v5-page) :is(#loader, #curtain, .header) { display: none !important; }
 
 .v5-page { background: var(--v5-night); color: var(--v5-white); font: 500 1.0625rem/1.5 var(--v5-sans), system-ui, sans-serif; }
@@ -10,55 +10,40 @@
 
 .v5-top { position: fixed; z-index: 50; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 14px var(--v5-edge); }
 .v5-top img { display: block; height: 80px; width: auto; }
-.v5-top nav { display: flex; align-items: center; gap: clamp(18px, 2.4vw, 40px); }
 .v5-top nav > a:not(.v5-btn) { position: relative; padding-block: 10px; }
 /* A small horizon draws itself under the link. */
 .v5-top nav > a:not(.v5-btn)::after { content: ''; position: absolute; inset: auto 0 6px; height: 2px; background: var(--v5-sun); scale: 0 1; transition: scale 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
 .v5-top nav > a:not(.v5-btn):is(:hover, :focus-visible)::after { scale: 1 1; }
 
-/* The button fills from below, like light coming up. */
-.v5-btn { position: relative; display: inline-flex; align-items: center; min-height: 52px; padding: 0 26px; background: var(--v5-white); color: var(--v5-ink) !important; overflow: hidden; isolation: isolate; white-space: nowrap; font-weight: 600; }
-.v5-btn::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--v5-sun); translate: 0 101%; transition: translate 0.55s cubic-bezier(0.16, 1, 0.3, 1); }
-.v5-btn:is(:hover, :focus-visible)::before { translate: 0 0; }
-.v5-btn:active { scale: 0.98; }
+/* At rest a plain pill. Reach for it and the pill draws in, letting a round arrow out of its right end. */
+.v5-btn { --d: 52px; position: relative; display: inline-flex; align-items: center; justify-content: center; height: var(--d); padding: 0 44px; color: var(--v5-ink) !important; isolation: isolate; white-space: nowrap; font-weight: 600; -webkit-tap-highlight-color: transparent; }
+.v5-btn::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--v5-white); clip-path: inset(0 0 0 0 round 99px); }
+.v5-btn svg { position: absolute; right: 0; top: 0; z-index: -2; box-sizing: border-box; width: var(--d); height: var(--d); padding: 16px; border-radius: 50%; background: var(--v5-white); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; scale: 0.6; translate: -14px 0; }
+.v5-btn :is(span, svg), .v5-btn::before { transition: 0.45s cubic-bezier(0.22, 1, 0.36, 1); transition-property: clip-path, translate, scale; }
+.v5-btn:is(:hover, :focus-visible, :active)::before { clip-path: inset(0 calc(var(--d) + 4px) 0 0 round 99px); }
+.v5-btn:is(:hover, :focus-visible, :active) span { translate: calc(var(--d) / -2 - 2px) 0; }
+.v5-btn:is(:hover, :focus-visible, :active) svg { scale: 1; translate: 0 0; }
+.v5-page .v5-btn:focus-visible { border-radius: 99px; }
 
-.v5-day { position: relative; height: 4466vh; /* 68vh for each step of the timeline, plus the last screen */ }
+.v5-day { position: relative; height: 2283vh; /* 34vh for each step of the timeline, plus the last screen */ }
 .v5-stage { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 560px; overflow: clip; background: var(--v5-night); }
 .v5-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.v5-shade { position: absolute; inset: var(--v5-horizon) 0 0; background: linear-gradient(transparent, rgb(25 34 41 / 0.7) 55%); opacity: 0; pointer-events: none; }
-.v5-line { position: absolute; top: var(--v5-horizon); left: 0; right: 0; height: 1px; background: var(--v5-sun); transform-origin: 80% 50%; z-index: 9; }
-.v5-veil { position: absolute; inset: 0; background: var(--v5-night); z-index: 8; pointer-events: none; }
+/* The loader: the first sun rising and dipping on the line, where the real one is about to come up. */
+.v5-veil { position: fixed; inset: 0; background: var(--v5-night); z-index: 60; pointer-events: none; }
+.v5-veil::before { content: ''; position: absolute; top: var(--v5-horizon); left: 0; right: 0; height: 1px; background: var(--v5-white); opacity: 0.7; animation: v5-line 1.6s cubic-bezier(0.65, 0, 0.35, 1) infinite alternate; transform-origin: 80% 50%; }
+.v5-veil i { position: absolute; left: 0; right: 0; top: 0; height: var(--v5-horizon); overflow: clip; }
+.v5-veil i::before { content: ''; position: absolute; left: 80%; top: 100%; width: 14.4vh; aspect-ratio: 1; margin: -7.2vh; border-radius: 50%; background: var(--v5-white); box-shadow: 0 0 9vh rgb(255 250 244 / 0.45); animation: v5-dawn 1.6s cubic-bezier(0.65, 0, 0.35, 1) infinite alternate; }
+@keyframes v5-line { from { scale: 0.12 1; } }
+@keyframes v5-dawn { from { translate: 0 11vh; } }
 
-/* Every headline is two hands: heavy capitals, and a handwritten line that runs over their edge. */
-.v5-page :is(h1, .v5-big) { font-weight: 900; letter-spacing: -0.035em; line-height: 0.86; }
-.v5-page :is(h1, .v5-big) b { display: block; white-space: nowrap; font-weight: inherit; text-transform: uppercase; }
-.v5-hand { position: relative; z-index: 1; display: block; width: max-content; margin: 0 0 -0.26em 0.1em; font: 400 1em/0.8 var(--v5-hand), cursive; letter-spacing: 0; color: var(--v5-sun); -webkit-text-stroke: 0.012em; text-shadow: 0 0 0.35em rgb(20 8 2 / 0.4); rotate: -4deg; transform-origin: 0 100%; }
-b + .v5-hand { margin: -0.16em 0 0 2.4em; }
-/* The lines between places, and the Inca cloud, are bright behind the words, so their handwriting is white and stands clear of the capitals. */
-.v5-big:not(.v5-place *) .v5-hand { margin-bottom: 0.02em; color: var(--v5-white); }
-.v5-inca b + .v5-hand { margin-top: 0.08em; color: var(--v5-white); }
-.v5-hero h1 { font-size: min(12vw, 23vh); }
-.v5-hero h1 > span { position: absolute; left: var(--v5-edge); display: block; overflow: clip; white-space: nowrap; }
-.v5-hero h1 > span > span { display: block; }
-.v5-hero__up { bottom: calc(100% - var(--v5-horizon) + 2px); padding: 0.3em 0.1em 0.1em 0; margin-left: -0.04em; }
-.v5-hero__down { top: calc(var(--v5-horizon) + 0.45em); font-size: 0.24em; font-weight: 600; letter-spacing: -0.01em; text-transform: uppercase; padding: 0.02em 0.1em 0.24em 0; }
-.v5-foot { position: absolute; inset: auto var(--v5-edge) 34px; display: flex; justify-content: flex-end; }
-
-.v5-beat { position: absolute; top: calc(var(--v5-horizon) + 4vh); left: var(--v5-edge); right: var(--v5-edge); display: grid; gap: 1.1rem; justify-items: start; }
-.v5-big { font-size: min(5.6vw, 10.4vh); }
-.v5-text { color: var(--v5-soft); max-width: 25rem; font-size: 1.1875rem; }
-.v5-hour { grid-template-columns: max-content minmax(0, 21rem); justify-content: space-between; gap: 2rem; align-items: end; }
-/* The words keep to the open cloud beside the citadel. */
-.v5-inca { grid-template-columns: auto 1fr; right: 52%; }
-.v5-place.v5-inca .v5-big { font-size: min(5.6vw, 10.4vh); }
-.v5-inca .v5-text { max-width: 21rem; }
-/* The last place turns the page over: the words stand in the black above the line, only the button hangs under it. */
-.v5-place.v5-space { top: 0; bottom: 0; grid-template: 1fr auto auto / 1fr; justify-items: center; text-align: center; padding-bottom: 5.5vh; pointer-events: none; }
-.v5-place.v5-space .v5-big { align-self: end; font-size: min(9.4vw, 17vh); }
-.v5-space .v5-text { max-width: none; margin-bottom: 36vh; }
-.v5-space .v5-btn { pointer-events: auto; }
-.v5-place { grid-template-columns: 1fr auto; align-items: end; gap: 1.4rem 2rem; }
-.v5-place .v5-big { grid-column: 1 / -1; max-width: none; font-size: min(8vw, 14.4vh); }
+/* One block of words for every picture: handwriting, capitals, and a sentence as wide as the capitals. Same size, same place. */
+.v5-beat { position: absolute; top: calc(var(--v5-horizon) + 1.5vh); left: var(--v5-edge); width: min-content; text-shadow: 0 0 1.4em rgb(0 0 0 / 0.28); }
+.v5-big { font-size: min(8vw, 13.4vh); font-weight: 900; letter-spacing: -0.035em; line-height: 0.86; }
+.v5-big b { display: block; white-space: nowrap; font-weight: inherit; text-transform: uppercase; }
+.v5-hand { display: block; width: max-content; margin: 0 0 0.02em 0.06em; font: 400 1em/0.8 var(--v5-hand), cursive; letter-spacing: 0; -webkit-text-stroke: 0.012em; rotate: -4deg; transform-origin: 0 100%; }
+b + .v5-hand { margin: 0.08em 0 0 0.02em; }
+.v5-page .v5-text { margin-top: 1.1rem; font-size: 1.1875rem; text-wrap: pretty; }
+.v5-cta { position: absolute; z-index: 6; right: var(--v5-edge); bottom: 7vh; }
 
 .v5-sun { position: absolute; left: 0; top: 0; border-radius: 50%; cursor: grab; touch-action: none; z-index: 5; }
 .v5-sun:focus-visible { outline-offset: 2px; }
@@ -67,11 +52,46 @@ b + .v5-hand { margin: -0.16em 0 0 2.4em; }
 /* Reduced motion, or no graphics card: the places as still screens. */
 .is-still .v5-day { height: auto; }
 .is-still .v5-stage { position: relative; height: auto; }
-.is-still :is(canvas, .v5-line, .v5-veil, .v5-shade, .v5-sun, .v5-hour, .v5-first, .v5-dry, .v5-walk, .v5-high) { display: none; }
-.is-still .v5-hero { position: relative; height: 100vh; background: url(/v5/still-sea.webp) 50% 61% / cover; }
-.is-still .v5-beat.v5-place { position: relative; inset: 0; min-height: 100vh; align-content: end; padding: 0 var(--v5-edge) 48px; background: linear-gradient(transparent 55%, rgb(25 34 41 / 0.75)), url(/v5/still-valley.webp) 50% 61% / cover; }
-.is-still .v5-beat.v5-north { background: url(/v5/still-north.webp) 50% 61% / cover; }
-.is-still .v5-beat.v5-alps { background: url(/v5/still-alps.webp) 50% 61% / cover; }
-.is-still .v5-beat.v5-wild { background: url(/v5/still-wild.webp) 50% 61% / cover; }
-.is-still .v5-beat.v5-inca { padding-right: 52%; background: url(/v5/still-inca.webp) 50% 61% / cover; }
-.is-still .v5-beat.v5-space { background: url(/v5/still-space.webp) 50% 61% / cover; }
+.is-still .v5-beat { position: relative; inset: 0; box-sizing: border-box; display: grid; grid-template-columns: min-content; align-content: start; width: auto; height: 100vh; padding: calc(var(--v5-top) + 1.5vh) var(--v5-edge) 0; background: 50% 61% / cover; }
+.is-still :is(canvas, .v5-veil, .v5-sun, .v5-hour, .v5-first, .v5-dry, .v5-walk, .v5-high) { display: none; }
+.is-still .v5-cta { position: fixed; }
+.is-still .v5-hero { background-image: url(/v5/still-sea.webp); }
+.is-still .v5-valley { background-image: url(/v5/still-valley.webp); }
+.is-still .v5-north { background-image: url(/v5/still-north.webp); }
+.is-still .v5-alps { background-image: url(/v5/still-alps.webp); }
+.is-still .v5-wild { background-image: url(/v5/still-wild.webp); }
+.is-still .v5-inca { background-image: url(/v5/still-inca.webp); }
+.is-still .v5-space { background-image: url(/v5/still-space.webp); }
+
+.v5-burger { display: none; }
+
+@media (max-width: 900px) {
+  .v5-top img { height: 64px; }
+  .v5-burger { position: relative; display: block; width: 48px; height: 48px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+  .v5-burger i { position: absolute; left: 10px; right: 10px; top: 23px; height: 2px; background: currentColor; translate: 0 -4px; }
+  .v5-burger i + i { translate: 0 4px; }
+  #v5-menu .v5-burger { position: absolute; top: 22px; right: var(--v5-edge); }
+  #v5-menu .v5-burger i { translate: 0 0; rotate: 45deg; }
+  #v5-menu .v5-burger i + i { rotate: -45deg; }
+  #v5-menu { inset: 0; box-sizing: border-box; width: 100%; height: 100%; max-width: none; max-height: none; border: 0; padding: 100px var(--v5-edge) 32px; background: var(--v5-night); color: inherit; opacity: 0; transition: opacity 0.35s, display 0.35s allow-discrete, overlay 0.35s allow-discrete; }
+  #v5-menu:popover-open { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; opacity: 1; }
+  @starting-style { #v5-menu:popover-open { opacity: 0; } }
+  #v5-menu > a:not(.v5-btn) { padding-block: 4px; font-size: min(11.6vw, 9vh); font-weight: 900; letter-spacing: -0.035em; line-height: 1; text-transform: uppercase; }
+  #v5-menu .v5-btn { margin-top: auto; }
+  :root:has(#v5-menu:popover-open) { overflow: hidden; }
+}
+@media (min-width: 901px) {
+  #v5-menu { display: flex; align-items: center; gap: clamp(18px, 2.4vw, 40px); position: static; width: auto; height: auto; margin: 0; padding: 0; border: 0; overflow: visible; background: none; color: inherit; }
+}
+/* Phones: the line sits higher, the capitals take two lines at full width, and the button hangs right under the words. */
+@media (max-aspect-ratio: 4/5) {
+  :root:has(.v5-page) { --v5-horizon: 46%; --v5-top: 46vh; }
+  .v5-beat { top: auto; bottom: calc(28px + 52px + 22px); }
+  .v5-big { font-size: min(14.5vw, 10.5vh); }
+  .v5-big b { width: calc(100vw - 2 * var(--v5-edge)); white-space: normal; }
+  .v5-page .v5-text { width: calc(100vw - 2 * var(--v5-edge)); font-size: 1.0625rem; }
+  .is-still .v5-beat { align-content: end; padding: 0 var(--v5-edge) 102px; }
+  .v5-cta { right: auto; left: var(--v5-edge); bottom: 28px; }
+}
+/* A finger on the sun should scroll the page. */
+@media (pointer: coarse) { .v5-sun { pointer-events: none; } }

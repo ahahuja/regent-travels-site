@@ -11,11 +11,26 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { prefersReducedMotion } from '@/engine';
 import { usePage } from '@/engine/next';
+import { Btn } from './Btn';
 import { frag } from './horizon.glsl';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const HORIZON = 0.61; // share of the screen height above the line; the same number places the words in v5.css
+// Every picture carries the same three: a handwritten line, a headline and a sentence. The PRD names the experiences; the rest is draft copy.
+const BEATS = [
+  { id: 'hour', hand: 'Every place has', caps: 'its best hour', text: 'Tell us how you like to travel, and we plan each day around the hour that suits the place.' },
+  { id: 'first', hand: 'The sky gets', caps: 'there first', text: 'Leave the ground in the dark and meet the sunrise on its way down to everyone else.' },
+  { id: 'valley', hand: 'Among stories', caps: 'and traditions', text: 'Drift over the stone valleys of Cappadocia while the villages below are still waking up.' },
+  { id: 'north', hand: 'Chasing the', caps: 'Northern Lights', text: 'A quiet Arctic shore, a warm coat, and a sky that never moves the same way twice.' },
+  { id: 'alps', hand: 'Journey through', caps: 'Swiss Alps', text: 'A window seat on the slow red train, with a lake on one side and the peaks on the other.' },
+  { id: 'dry', hand: 'Then the land', caps: 'lies down flat', text: 'The peaks stay behind and the view opens, until there is only grass and sky ahead.' },
+  { id: 'wild', hand: 'Roam in the', caps: 'wilderness', text: 'Late afternoon on the African plains, when the heat lets go and the herds start to move.' },
+  { id: 'walk', hand: 'Walk far enough,', caps: 'above the clouds', text: 'Old stone paths climb through the mist until it lies in the valleys below you.' },
+  { id: 'inca', caps: 'The Inca Trail', hand: 'reimagined', handLast: true, text: 'Reach Machu Picchu as the sun does, while cloud still clings to the stones.' },
+  { id: 'high', hand: 'Higher still, the', caps: 'horizon bends', text: 'Past the last peaks, the line you have followed all this way begins to curve.' },
+  { id: 'space', hand: 'At the', caps: 'edge of space', text: 'A black sky, the curve of the Earth, and a sunrise seen from above.' },
+];
+
 const vert = '#version 300 es\nin vec2 a; void main() { gl_Position = vec4(a, 0, 1); }';
 const names = ['uRes', 'uTime', 'uHorizon', 'uDay', 'uHeat', 'uSky', 'uLand', 'uZoom', 'uSun', 'uNoon', 'uAir', 'uTide', 'uGlide', 'uNorth', 'uGlow', 'uStir', 'uPolar', 'uDrift', 'uDeep', 'uAlps', 'uTrain', 'uWild', 'uHerd', 'uCalf', 'uFog', 'uInca', 'uSpace', 'uValley', 'uBalloon', 'uIsland', 'uMountains', 'uIce', 'uPeaks', 'uTree', 'uWalk', 'uInti', 'uEarth'] as const;
 
@@ -35,7 +50,6 @@ function paint(canvas: HTMLCanvasElement) {
   gl.enableVertexAttribArray(0);
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   const u = Object.fromEntries(names.map((n) => [n, gl.getUniformLocation(prog, n)])) as Record<(typeof names)[number], WebGLUniformLocation | null>;
-  gl.uniform1f(u.uHorizon, HORIZON);
   ([['uValley', '/v5/valley.webp'], ['uBalloon', '/v5/balloon.webp'], ['uMountains', '/v5/mountains.webp'], ['uPeaks', '/v5/alps.webp'], ['uTree', '/v5/acacia.webp'], ['uWalk', '/v5/elephant.webp'], ['uInti', '/v5/inca.webp'], ['uEarth', '/v5/earth.webp']] as const).forEach(([name, src], unit) => {
     const img = new Image();
     img.src = src;
@@ -67,16 +81,18 @@ export function Horizon() {
     const stage = $('.v5-stage'), grip = $('.v5-sun');
 
     // x is a share of the screen width; everything else is in screen heights.
-    const scene = { x: 0.3, y: -0.008, r: 0.072, day: 0.12, heat: 1, sky: 0, land: 0, zoom: 0, noon: 0, air: 0, tide: 0, glide: 0, north: 0, glow: 0, polar: 0, drift: 0, deep: 0, alps: 0, train: -1.3, wild: 0, herd: 1.7, fog: 0, inca: 0, space: 0, round: 0 };
+    const scene = { x: 0.3, y: -0.008, r: 0.072, day: 0.12, heat: 1, sky: 0, land: 0, zoom: 0, noon: 0, air: 0, tide: 0, glide: 0, north: 0, glow: 0, polar: 0, drift: 0, deep: 0, alps: 0, wild: 0, herd: 1.7, fog: 0, inca: 0, space: 0, round: 0 };
     const rise = { y: -0.1, day: -0.12 };
     const pull = { x: 0, y: 0 };
     const stir = { x: 0, y: 0.3, s: 0, toX: 0, toY: 0.3, toS: 0 }; // the lights follow the pointer, slowly
-    const rail = { x: -1.3, led: false, to: 0 }; // the train: scroll brings it in, then the pointer leads it
+    let train = -9; // where its front is
     const calf = { roam: 0, x: 0, walked: 0, near: false, to: 0 }; // the herd walks on by itself; the calf keeps up with it, or with the pointer
-    let W = 1, H = 1, scale = Math.min(devicePixelRatio, 1.5), dragging = false, seen = true;
+    let W = 1, H = 1, horizon = 0.61, scale = Math.min(devicePixelRatio, 1.5), dragging = false, seen = true;
 
     const size = () => {
       W = stage.clientWidth; H = stage.clientHeight;
+      horizon = parseFloat(getComputedStyle(stage).getPropertyValue('--v5-horizon')) / 100; // share of the height above the line, set in v5.css
+      gl.uniform1f(u.uHorizon, horizon);
       canvas.width = Math.round(W * scale); canvas.height = Math.round(H * scale);
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform2f(u.uRes, canvas.width, canvas.height);
@@ -96,6 +112,7 @@ export function Horizon() {
         if (frames === 40) { if (slow / 40 > 22 && scale > 0.55) { scale *= 0.8; size(); } slow = frames = 0; }
       }
       const bob = 1 - scene.heat;
+      const r = scene.r * Math.min(1, 0.35 + W / H * 0.9); // a narrow screen gets a smaller sun and balloon
       const x = scene.x * W / H + pull.x + Math.sin(time * 0.31) * 0.006 * bob;
       const bend = scene.round * 0.504 * (Math.hypot(1.4, x) - 1.4); // in orbit the line falls away to the sides, and the sun with it
       const y = scene.y - bend + rise.y + pull.y + Math.sin(time * 0.47) * 0.007 * bob;
@@ -117,12 +134,12 @@ export function Horizon() {
       gl.uniform1f(u.uPolar, scene.polar);
       gl.uniform1f(u.uDrift, scene.drift);
       gl.uniform1f(u.uDeep, scene.deep);
-      if (scene.train < 0.3 || scene.train > 0.6) rail.led = false;
-      const step = ((rail.led ? rail.to : scene.train) - rail.x) * (1 - Math.exp(-Math.min(delta, 100) / 900));
-      const most = Math.min(delta, 100) * (scene.train > 0.6 ? 0.002 : 0.00024); // a train does not dart after a cursor
-      rail.x += rail.led ? gsap.utils.clamp(-most, most, step) : step;
+      // The train keeps its own steady speed, whatever the scroll does. When it has left, the next one is a moment behind.
+      const side = W / H / 2;
+      if (scene.alps < 0.7 || scene.wild > 0.9 || train > side + 1.1) train = -side;
+      train += Math.min(delta, 100) * 0.00026;
       gl.uniform1f(u.uAlps, scene.alps);
-      gl.uniform1f(u.uTrain, rail.x);
+      gl.uniform1f(u.uTrain, train);
       // The herd: scrolling walks it in from the right, then it carries on alone.
       if (scene.herd > 1.6) { calf.roam = 0; calf.near = false; }
       const pace = Math.min(delta, 100) * 0.000042;
@@ -144,29 +161,33 @@ export function Horizon() {
       gl.uniform1f(u.uSpace, scene.space);
       gl.uniform2f(u.uCalf, calf.x, calf.walked);
       gl.uniform3f(u.uStir, stir.x, stir.y, stir.s);
-      gl.uniform3f(u.uSun, x, y, scene.r);
+      gl.uniform3f(u.uSun, x, y, r);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
 
-      const d = (scene.r * 2 + 0.03) * H;
+      const d = (r * 2 + 0.03) * H;
       grip.style.width = grip.style.height = `${d}px`;
-      grip.style.transform = `translate(${W / 2 + x * H - d / 2}px, ${HORIZON * H - y * H - d / 2}px)`;
+      grip.style.transform = `translate(${W / 2 + x * H - d / 2}px, ${horizon * H - y * H - d / 2}px)`;
       grip.inert = scene.y < -0.12; // while the sun is down there is nothing to hold
       const light = Math.round(day * 100);
       if (light !== label) { label = light; grip.setAttribute('aria-valuenow', String(light)); }
     };
     gsap.ticker.add(draw);
 
-    // First light. The page loads in the dark and the sun finds the headline.
-    gsap.timeline({ delay: 0.15 })
-      .to('.v5-veil', { autoAlpha: 0, duration: 1.4, ease: 'power2.inOut' }, 0)
-      .fromTo('.v5-line', { scaleX: 0 }, { scaleX: 1, duration: 1.5, ease: 'expo.inOut' }, 0)
-      .to('.v5-line', { opacity: 0, duration: 1.2 }, 1.5)
-      .to(rise, { y: 0, day: 0, duration: 3.4, ease: 'power2.out' }, 0.5)
-      .from('.v5-hero__up > span', { yPercent: 105, duration: 1.7, ease: 'expo.out' }, 0.9)
-      .from('.v5-hero__down > span', { yPercent: -105, duration: 1.7, ease: 'expo.out' }, 1.05)
-      .from('.v5-top, .v5-foot', { opacity: 0, duration: 1.2 }, 1.7);
+    // The loader's sun keeps rising and dipping until the fonts are in and the first frame is really on the screen.
+    // Then it hands over to the real one, which comes up in the same spot.
+    const intro = gsap.timeline({ paused: true })
+      .to('.v5-veil', { autoAlpha: 0, duration: 1.2, ease: 'power2.inOut' }, 0)
+      .to(rise, { y: 0, day: 0, duration: 2.8, ease: 'power2.out' }, 0.2)
+      .from('.v5-hero > *', { opacity: 0, y: 46, duration: 1.2, stagger: 0.12, ease: 'power3.out' }, 0.5)
+      .from('.v5-hero .v5-hand', { clipPath: 'inset(-50% 105% -50% -10%)', duration: 1, ease: 'power1.inOut' }, 0.7)
+      .from('.v5-top, .v5-cta', { opacity: 0, duration: 1.2 }, 1.1);
+    let left = false;
+    draw(0, 0);
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); // returns once the frame is drawn
+    const least = new Promise((done) => setTimeout(done, Math.max(0, 1600 - performance.now()))); // one full rise, so it never just flashes
+    Promise.all([document.fonts.ready, least]).then(() => { if (!left) intro.play(); });
 
-    // The journey. Words above the line rise with the sky, words below it sink with the sea.
+    // The journey.
     const beat = (sel: string, from: number, to?: number) => {
       tl.fromTo(`${sel} > *`, { autoAlpha: 0, y: 46 }, { autoAlpha: 1, y: 0, duration: 0.6, stagger: 0.12, ease: 'power2.out', immediateRender: true }, from);
       // the handwriting is written, left to right
@@ -174,9 +195,7 @@ export function Horizon() {
       if (to) tl.to(`${sel} > *`, { autoAlpha: 0, y: 34, duration: 0.5, ease: 'power2.in' }, to);
     };
     const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: el, start: 'top top', end: 'bottom bottom', scrub: true } });
-    tl.to('.v5-hero__up', { yPercent: -90, opacity: 0, duration: 0.9, ease: 'power1.in' }, 0)
-      .to('.v5-hero__down', { yPercent: 160, opacity: 0, duration: 0.8, ease: 'power1.in' }, 0)
-      .to('.v5-foot', { autoAlpha: 0, duration: 0.35 }, 0)
+    tl.to('.v5-hero', { autoAlpha: 0, y: 34, duration: 0.8, ease: 'power1.in' }, 0.1)
       .to(scene, { y: 0.21, day: 0.62, duration: 2.2, ease: 'sine.inOut' }, 0)
       .to(scene, { x: 0, r: 0.1, duration: 2.2, ease: 'sine.inOut' }, 0.4)
       .to(scene, { r: 0.205, y: 0.27, day: 0.85, duration: 1.7, ease: 'power1.inOut' }, 2.7)
@@ -184,16 +203,14 @@ export function Horizon() {
       .to(scene, { sky: 1.35, day: 1, duration: 1.8, ease: 'power1.in' }, 3.6)
       .to(scene, { land: 1.25, duration: 2, ease: 'sine.inOut' }, 6.1)
       .to(scene, { x: 0.23, y: 0.285, duration: 2.6, ease: 'sine.inOut' }, 5.7)
-      .to(scene, { zoom: 1, duration: 3.6, ease: 'sine.out' }, 6.4)
-      .fromTo('.v5-shade', { opacity: 0 }, { opacity: 1, duration: 1.2 }, 7);
-    beat('.v5-hour', 1.15, 2.6);
-    beat('.v5-first', 4.8, 6);
-    beat('.v5-valley', 7.5, 9.9);
+      .to(scene, { zoom: 1, duration: 3.6, ease: 'sine.out' }, 6.4);
+    beat('.v5-hour', 1.2, 3.7);
+    beat('.v5-first', 4.6, 6.7);
+    beat('.v5-valley', 7.6, 10.8);
 
     // The balloon burns down into the setting sun. The valley dims, water runs over it, and as night opens out from the last
     // light the peaks are already coming up in front of it.
-    tl.to('.v5-shade', { opacity: 0, duration: 0.9 }, 10)
-      .to(scene, { day: 0.3, duration: 2.6, ease: 'sine.inOut' }, 10)
+    tl.to(scene, { day: 0.3, duration: 2.6, ease: 'sine.inOut' }, 10)
       .to(scene, { tide: 1.25, duration: 2.6, ease: 'sine.inOut' }, 10.2)
       .to(scene, { heat: 1, duration: 2 }, 10.4)
       .to(scene, { x: 0.2, y: 0.09, r: 0.075, duration: 2.8, ease: 'sine.inOut' }, 10.2)
@@ -204,7 +221,7 @@ export function Horizon() {
       .set(scene, { sky: 0 }, 13.8)
       .to(scene, { glow: 1, duration: 2.4, ease: 'sine.in' }, 13.6)
       .to(scene, { y: -0.45, duration: 1 }, 14.8);
-    beat('.v5-north', 15, 18.2);
+    beat('.v5-north', 14.2, 18.4);
 
     // The lights go out and the sky pales. Mist takes these peaks and gives back others, over a lake with a train along the shore.
     tl.set(scene, { air: 0, x: 0.25, r: 0.045 }, 18)
@@ -212,17 +229,15 @@ export function Horizon() {
       .to(scene, { polar: 1, day: 0.34, duration: 3, ease: 'sine.inOut' }, 18.3)
       .to(scene, { alps: 1, duration: 4, ease: 'sine.inOut' }, 18.3)
       .to(scene, { y: 0.44, duration: 2.8, ease: 'sine.out' }, 18.6)
-      .to(scene, { day: 0.85, duration: 2.8, ease: 'sine.inOut' }, 21.3)
-      .to(scene, { train: 0.46, duration: 3.4, ease: 'sine.out' }, 21.2);
-    beat('.v5-alps', 23.4, 26.6);
+      .to(scene, { day: 0.85, duration: 2.8, ease: 'sine.inOut' }, 21.3);
+    beat('.v5-alps', 22.2, 26);
 
-    // The train pulls out, the peaks go into the dust, and grass runs over the lake. A family of elephants walks in before the sun.
-    tl.to(scene, { train: 2.2, duration: 2.4, ease: 'sine.in' }, 26.6)
-      .to(scene, { wild: 1, duration: 4.4, ease: 'sine.inOut' }, 28.6)
+    // The peaks go into the dust, and grass runs over the lake. A family of elephants walks in before the sun.
+    tl.to(scene, { wild: 1, duration: 4.4, ease: 'sine.inOut' }, 28.6)
       .to(scene, { x: -0.13, y: 0.125, r: 0.085, day: 0.6, duration: 4.4, ease: 'sine.inOut' }, 28.8)
       .to(scene, { herd: 0, duration: 4.6, ease: 'sine.out' }, 31.6);
-    beat('.v5-dry', 27.3, 29.1);
-    beat('.v5-wild', 34.4, 37.6);
+    beat('.v5-dry', 26.9, 30);
+    beat('.v5-wild', 33.4, 37.8);
 
     // The sun drops behind the herd and cloud climbs over the grass. When it sinks again it is morning, and high in the Andes.
     tl.to(scene, { y: -0.25, day: 0.42, duration: 2.8, ease: 'sine.in' }, 37.9)
@@ -230,8 +245,8 @@ export function Horizon() {
       .set(scene, { x: -0.19, r: 0.05 }, 41.8)
       .to(scene, { inca: 1, duration: 5.4, ease: 'sine.inOut' }, 42)
       .to(scene, { y: 0.345, day: 0.72, duration: 4.6, ease: 'sine.out' }, 42.8);
-    beat('.v5-walk', 40.8, 42.8);
-    beat('.v5-inca', 46.6, 50.2);
+    beat('.v5-walk', 40, 43.4);
+    beat('.v5-inca', 45.8, 50.6);
 
     // Straight up. The peaks fall away, the line bends, night crosses the Earth, and the sun breaks over the edge of it.
     tl.to(scene, { space: 1, duration: 9.4, ease: 'sine.inOut' }, 50.6)
@@ -240,8 +255,8 @@ export function Horizon() {
       .to(scene, { x: 0.3, duration: 4, ease: 'sine.inOut' }, 56.4)
       .to(scene, { round: 1, duration: 8, ease: 'sine.inOut' }, 52.4)
       .to(scene, { y: 0.02, duration: 3, ease: 'sine.out' }, 58.6);
-    beat('.v5-high', 55.2, 57);
-    beat('.v5-space', 60.6);
+    beat('.v5-high', 53.6, 57.6);
+    beat('.v5-space', 59.6);
     tl.set({}, {}, 64.2);
 
     // Taking hold of the sun.
@@ -253,11 +268,10 @@ export function Horizon() {
       page.classList.add('is-held');
     };
     const move = (e: PointerEvent) => {
-      const px = (e.clientX - W / 2) / H, py = HORIZON - e.clientY / H;
+      const px = (e.clientX - W / 2) / H, py = horizon - e.clientY / H;
       const below = scene.deep > 0.5, cloud = scene.inca > 0.9 && scene.space < 0.01;
       stir.toX = px; stir.toY = below || cloud ? py : Math.max(py, 0.16); stir.toS = cloud || below === py < 0 ? 1 : 0;
       if (scene.herd < 0.02) { calf.near = !dragging && px < calf.x; calf.to = px; }
-      if (scene.train > 0.45 && scene.train < 0.6 && !dragging) { rail.led = true; rail.to = px + 0.3; }
       if (!dragging) return;
       const reach = W / H / 2 - scene.r;
       pull.x = gsap.utils.clamp(-reach, reach, scene.x * W / H + (e.clientX - sx) / H) - scene.x * W / H;
@@ -278,6 +292,7 @@ export function Horizon() {
     stage.addEventListener('pointermove', move);
 
     return () => {
+      left = true;
       gsap.ticker.remove(draw); ro.disconnect(); io.disconnect();
       grip.removeEventListener('pointerdown', down); grip.removeEventListener('pointerup', up); grip.removeEventListener('pointercancel', up);
       grip.removeEventListener('keydown', key); grip.removeEventListener('blur', back); stage.removeEventListener('pointermove', move);
@@ -289,78 +304,22 @@ export function Horizon() {
     <section ref={root} className="v5-day" aria-label="First light">
       <div className="v5-stage">
         <canvas aria-hidden="true" />
-        <div className="v5-shade" aria-hidden="true" />
-        <div className="v5-line" aria-hidden="true" />
 
-        <div className="v5-hero">
-          <h1>
-            <span className="v5-hero__up"><span><i className="v5-hand">Extraordinary</i> <b>journeys,</b></span></span>{' '}
-            <span className="v5-hero__down"><span>thoughtfully curated around you.</span></span>
-          </h1>
-          <div className="v5-foot">
-            <a className="v5-btn" href="#plan">Plan Your Journey</a>
+        <div className="v5-beat v5-hero">
+          <h1 className="v5-big"><i className="v5-hand">Extraordinary</i> <b>journeys</b></h1>
+          <p className="v5-text">Thoughtfully curated around you.</p>
+        </div>
+        {BEATS.map(({ id, hand, caps, text, handLast }) => (
+          <div key={id} className={`v5-beat v5-${id}`}>
+            <h2 className="v5-big">
+              {!handLast && <i className="v5-hand">{hand}</i>} <b>{caps}</b> {handLast && <i className="v5-hand">{hand}</i>}
+            </h2>
+            <p className="v5-text">{text}</p>
           </div>
-        </div>
-
-        <div className="v5-beat v5-hour">
-          <p className="v5-big"><i className="v5-hand">Every place has an hour</i> <b>when it is most itself.</b></p>
-          <p className="v5-text">Tell us how you like to travel. We plan your days around those hours.</p>
-        </div>
-
-        <div className="v5-beat v5-first">
-          <p className="v5-big"><i className="v5-hand">The sky gets</i> <b>there first.</b></p>
-        </div>
-
-        <div className="v5-beat v5-place v5-valley">
-          <h2 className="v5-big"><i className="v5-hand">Among stories</i> <b>and traditions</b></h2>
-          <p className="v5-text">Drift over the stone valleys of Cappadocia while the villages below are still waking up.</p>
-          <a className="v5-btn" href="#plan">Plan This Experience</a>
-        </div>
-
-        <div className="v5-beat v5-place v5-north">
-          <h2 className="v5-big"><i className="v5-hand">Chasing the</i> <b>Northern Lights</b></h2>
-          <p className="v5-text">A quiet Arctic shore, a warm coat, and a sky that never moves the same way twice.</p>
-          <a className="v5-btn" href="#plan">Plan This Experience</a>
-        </div>
-
-        <div className="v5-beat v5-place v5-alps">
-          <h2 className="v5-big"><i className="v5-hand">Journey through</i> <b>Swiss Alps</b></h2>
-          <p className="v5-text">A window seat on the slow red train, with a lake on one side and the peaks on the other.</p>
-          <a className="v5-btn" href="#plan">Plan This Experience</a>
-        </div>
-
-        <div className="v5-beat v5-dry">
-          <p className="v5-big"><i className="v5-hand">Then the land</i> <b>lies down flat.</b></p>
-        </div>
-
-        <div className="v5-beat v5-place v5-wild">
-          <h2 className="v5-big"><i className="v5-hand">Roam in the</i> <b>wilderness</b></h2>
-          <p className="v5-text">Late afternoon on the African plains, when the heat lets go and the herds start to move.</p>
-          <a className="v5-btn" href="#plan">Plan This Experience</a>
-        </div>
-
-        <div className="v5-beat v5-walk">
-          <p className="v5-big"><i className="v5-hand">Walk far enough and</i> <b>the clouds are below you.</b></p>
-        </div>
-
-        <div className="v5-beat v5-place v5-inca">
-          <h2 className="v5-big"><b>The Inca Trail,</b> <i className="v5-hand">reimagined</i></h2>
-          <p className="v5-text">Reach Machu Picchu as the sun does, while cloud still clings to the stones.</p>
-          <a className="v5-btn" href="#plan">Plan This Experience</a>
-        </div>
-
-        <div className="v5-beat v5-high">
-          <p className="v5-big"><i className="v5-hand">Go higher still, and</i> <b>even the horizon bends.</b></p>
-        </div>
-
-        <div className="v5-beat v5-place v5-space">
-          <h2 className="v5-big"><i className="v5-hand">At the</i> <b>edge of space</b></h2>
-          <p className="v5-text">A black sky, the curve of the Earth, and a sunrise seen from above.</p>
-          <a className="v5-btn" href="#plan">Plan This Experience</a>
-        </div>
+        ))}
+        <Btn className="v5-cta">Plan Your Journey</Btn>
 
         <div className="v5-sun" role="slider" tabIndex={0} aria-label="Daylight" aria-orientation="vertical" aria-valuemin={0} aria-valuemax={100} aria-valuenow={12} data-lenis-prevent-touch />
-        <div className="v5-veil" aria-hidden="true" />
       </div>
     </section>
   );

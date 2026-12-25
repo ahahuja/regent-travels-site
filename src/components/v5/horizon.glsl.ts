@@ -35,9 +35,9 @@ vec3 three(vec3 a, vec3 b, vec3 c, float t) { return t < .5 ? mix(a, b, t * 2.) 
 // Sky colour in linear light. p.y is the height above the horizon. The sea reflects this same sky.
 vec3 air(vec2 p, int detail) {
   float y = max(p.y, 0.);
-  vec3 low  = three(vec3(.30, .075, .035), vec3(.95, .34, .10), vec3(.92, .50, .24), uDay);
-  vec3 mid  = three(vec3(.055, .040, .085), vec3(.42, .22, .20), vec3(.50, .36, .32), uDay);
-  vec3 high = three(vec3(.006, .012, .035), vec3(.055, .095, .19), vec3(.13, .22, .36), uDay);
+  vec3 low  = three(vec3(.30, .075, .035), vec3(.95, .34, .10), vec3(.96, .70, .46), uDay);
+  vec3 mid  = three(vec3(.060, .050, .130), vec3(.30, .38, .58), vec3(.30, .52, .76), uDay);
+  vec3 high = three(vec3(.006, .014, .050), vec3(.030, .135, .40), vec3(.045, .23, .60), uDay);
   // Midday is the same sky with the milk of the valley morning still in it. Lower the sun and it warms again.
   float n = uNoon * smoothstep(.45, .95, uDay);
   low = mix(low, vec3(.80, .66, .47), n); mid = mix(mid, vec3(.27, .56, .72), n); high = mix(high, vec3(.036, .20, .44), n);
@@ -48,13 +48,13 @@ vec3 air(vec2 p, int detail) {
   low = mix(low, vec3(.92, .47, .36) * s, uPolar); mid = mix(mid, vec3(.27, .25, .39) * s, uPolar); high = mix(high, vec3(.030, .065, .155) * s, uPolar);
   // Alpine morning. Lower the sun and it goes back to first light on the peaks.
   float m = uAlps * smoothstep(.25, .8, uDay);
-  low = mix(low, vec3(.80, .66, .50), m); mid = mix(mid, vec3(.36, .53, .66), m); high = mix(high, vec3(.085, .22, .42), m);
-  // Dust and gold over the grassland.
+  low = mix(low, vec3(.36, .58, .88), m); mid = mix(mid, vec3(.10, .30, .78), m); high = mix(high, vec3(.018, .10, .46), m);
+  // Gold on the line of the grassland, clean blue above it.
   float w = smoothstep(0., .75, uWild), dusk = .30 + uDay * 1.15;
-  low = mix(low, vec3(1.05, .50, .17) * dusk, w); mid = mix(mid, mix(vec3(.30, .13, .12), vec3(.66, .43, .24), uDay), w); high = mix(high, mix(vec3(.05, .055, .13), vec3(.24, .29, .33), uDay), w);
-  // First light in the Andes: rose and apricot under a clean blue.
+  low = mix(low, vec3(1.0, .60, .24) * dusk, w); mid = mix(mid, mix(vec3(.30, .13, .12), vec3(.42, .56, .66), uDay), w); high = mix(high, mix(vec3(.05, .055, .13), vec3(.045, .25, .52), uDay), w);
+  // High in the Andes the whole sky is turquoise.
   float a = smoothstep(.1, .9, uFog), early = .35 + uDay * .95;
-  low = mix(low, vec3(.98, .50, .27) * early, a); mid = mix(mid, vec3(.42, .38, .42) * early, a); high = mix(high, vec3(.075, .155, .30) * early, a);
+  low = mix(low, vec3(.55, .88, .82) * early, a); mid = mix(mid, vec3(.075, .60, .56) * early, a); high = mix(high, vec3(.004, .30, .31) * early, a);
   vec3 c = mix(mix(low, mid, smoothstep(0., .22, y)), high, smoothstep(.12, .75, y));
   vec2 q = p - uSun.xy;
   float near = exp(-length(q * vec2(.55, 1.5)) * 3.4);
@@ -80,7 +80,7 @@ vec3 valley(vec2 p) {
   vec2 uv = vec2(.5 + (p.x + .04) / (tall * aspect), .497 - p.y / tall);
   vec3 c = texture(uValley, clamp(uv, .002, .998)).rgb;
   float day = smoothstep(.15, .95, uDay); // evening comes to it too
-  return pow(c, vec3(2.2)) * 1.05 * mix(vec3(.20, .085, .10), vec3(1.), day);
+  return pow(c, vec3(2.2)) * vec3(.95, 1.05, 1.32) * mix(vec3(.20, .085, .10), vec3(1.), day);
 }
 
 // Sun and balloon are one body: a white-hot disc that cools until the cloth shows. Returns colour and cover.
@@ -187,8 +187,9 @@ vec3 alps(vec2 p, vec3 c, float soft) {
   if (uv.y > 0.) {
     vec4 t = texture(uPeaks, vec2(uv.x, min(uv.y, .995)));
     vec3 k = pow(t.rgb, vec3(2.2)), glow = vec3(.98, .42, .32) * (.25 + smoothstep(.02, .42, p.y)); // alpenglow holds to the tops
-    k = k * mix(glow, vec3(1.0, .97, .92), day) + vec3(.012, .016, .024) * day;
-    k = mix(k, air(vec2(p.x, .05), 0), .10 + .10 * smoothstep(.12, .0, p.y));
+    k = k * mix(glow, vec3(.84, .82, .80), day) + vec3(.006, .009, .014) * day;
+    k = mix(k, vec3(k.r * 1.12, k.r * .66, k.b * .25), smoothstep(.02, .16, k.r - k.b) * day); // the larches turn gold
+    k = mix(k, air(vec2(p.x, .05), 0), (.10 + .10 * smoothstep(.12, .0, p.y)) * (1. - .6 * day));
     c = mix(c, k, t.a * (1. - mist));
   }
   float bank = smoothstep(.0058 + soft, .0058 - soft, p.y);
@@ -240,7 +241,7 @@ vec4 elephant(vec2 p, float at, float tall, float walked) {
 }
 
 vec3 stand(vec3 c, vec4 g, float haze, vec3 dust) { // the low sun is behind them, so they are nearly dark
-  vec3 k = pow(g.rgb, vec3(2.2)) * mix(vec3(.26, .14, .10), vec3(.46, .33, .24), uDay);
+  vec3 k = pow(g.rgb, vec3(2.2)) * mix(vec3(.26, .14, .10), vec3(.34, .30, .28), uDay);
   return mix(c, mix(k, dust, haze), g.a);
 }
 
@@ -278,7 +279,7 @@ vec3 grass(vec2 p, vec3 c, int from) {
   float grown = clamp((uWild * 1.75 - .35 - max(y, 0.) * 1.5 + ragged) * 2.6, 0., 1.);
   if (grown <= 0.) return c;
   float sun = exp(-abs(p.x - uSun.x) * 2.2), light = .25 + uDay * 1.15;
-  vec3 gold = mix(vec3(.60, .23, .06), vec3(.86, .52, .17), uDay) * light, root = vec3(.085, .042, .016) * light;
+  vec3 gold = mix(vec3(.60, .23, .06), vec3(.78, .60, .15), uDay) * light, root = vec3(.070, .058, .016) * light;
   // Nearest row first, so whatever it hides is never drawn.
   vec3 front = vec3(0); float left = 1.;
   float base = .444;
@@ -315,9 +316,10 @@ vec3 grass(vec2 p, vec3 c, int from) {
 }
 
 // Where the cloud has thinned: over the citadel by itself, and wherever the visitor points.
+float aside() { return mix(-.19, .14, smoothstep(.5, 1.6, uRes.x / uRes.y)); } // the citadel stands right of the words, or centred on a phone
 float parted(vec2 p) {
   float ragged = (fbm(p * vec2(3.2, 5.) + vec2(uTime * .03, 8.), 4) - .5);
-  float d = length((p - vec2(.37, -.13)) * vec2(.95, 1.75)) + ragged * .55;
+  float d = length((p - vec2(.23 + aside(), -.13)) * vec2(.95, 1.75)) + ragged * .55;
   float own = smoothstep(.62, .32, d) * smoothstep(.62, 1., uInca);
   vec2 q = p - uStir.xy;
   return max(own, uStir.z * smoothstep(.34, .06, length(q * vec2(1., 1.35)) + ragged * .22) * smoothstep(.9, 1., uInca)
@@ -347,7 +349,7 @@ vec3 banks(vec2 p, vec3 c, int from, int to) {
     if (cover <= 0.) continue;
     float lit_ = heaped(q + bend + vec2(clamp((uSun.x - p.x) * .3, -.14, .14), .20), 4); // the same heap a little nearer the sun
     float crest = exp(-max(h, 0.) / (.13 * size)), sun = exp(-length((p - uSun.xy) * vec2(.8, 1.)) * 1.5);
-    vec3 lit = mix(vec3(.62, .52, .50), vec3(1.18, .74, .47), sun) * early, belly = vec3(.21, .225, .31) * early;
+    vec3 lit = mix(vec3(.74, .84, .84), vec3(1.16, 1.08, .96), sun) * early, belly = vec3(.12, .30, .32) * early;
     vec3 w = mix(belly, lit, smoothstep(0., 1., crest * .62 + (body - lit_) * 1.7 + (body - .52) * 1.1 + sun * .16));
     c = mix(c, w, cover * (1. - open * (i < 3 ? .93 : 1.)));
   }
@@ -357,17 +359,17 @@ vec3 banks(vec2 p, vec3 c, int from, int to) {
 // Machu Picchu. The far ridges, the peak and the ruins keep their own distances, with cloud lying between them.
 vec3 citadel(vec2 p, vec3 c) {
   float aspect = uRes.x / uRes.y, wide = max(2.0, aspect * 1.17) * (1.06 - .06 * smoothstep(0., 1., uInca)), tall = wide * .75;
-  vec2 uv = vec2(.5 + (p.x - .14) / wide, (.405 - p.y / tall - .0446) / .75); // kept to the right, so the words have the open cloud
+  vec2 uv = vec2(.5 + (p.x - aside()) / wide, (.405 - p.y / tall - .0446) / .75);
   float show = smoothstep(.02, .10, uInca);
   c = banks(p, c, 0, 1);
   vec4 t = uv.y > 0. ? texture(uInti, vec2(uv.x, min(uv.y, .998))) : vec4(0);
   vec3 k = pow(t.rgb, vec3(2.2)), dust = air(vec2(p.x, .04), 0);
   float near = smoothstep(.55, .95, t.a), land = smoothstep(.04, .46, t.a);
-  // Take the postcard green down and let the low sun warm what faces it.
+  // Grass stays green, and the sun warms what faces it.
   float l = dot(k, vec3(.3, .55, .15));
-  k = mix(vec3(l), k, .66) * mix(vec3(.62, .50, .60), mix(vec3(.80, .84, 1.0), vec3(1.55, 1.12, .82), smoothstep(.03, .30, l)), smoothstep(.2, .7, uDay)) * (.40 + uDay * .85);
+  k = mix(vec3(l), k, 1.15) * mix(vec3(.55, .60, .62), mix(vec3(.70, .84, .88), vec3(1.42, 1.32, .98), smoothstep(.03, .30, l)), smoothstep(.2, .7, uDay)) * (.40 + uDay * .85);
   k += dust * .012;
-  vec3 far = mix(k * vec3(1.1, 1.05, 1.2), mix(dust, vec3(.13, .20, .31) * (.35 + uDay * .95), .70), .46 + .2 * smoothstep(.40, .05, p.y));
+  vec3 far = mix(k * vec3(1.1, 1.05, 1.2), mix(dust, vec3(.02, .24, .25) * (.35 + uDay * .95), .70), .46 + .2 * smoothstep(.40, .05, p.y));
   c = mix(c, far, land * show);
   c = banks(p, c, 1, 2);
   return mix(c, mix(k, dust, .03 + .07 * smoothstep(-.1, .45, p.y)), near * land * show);
@@ -419,7 +421,7 @@ vec3 orbit(vec2 p, vec3 sky) {
     float open = smoothstep(.45, .92, uSpace), th = mix(-.2, .47, open);
     float cover = smoothstep(th, th + mix(.35, .26, open), n) * mix(1., .9, open);
     float body = clamp(.5 + (n - lift) * 3.2 + (n - .5) * .9, 0., 1.), early = .30 + uDay;
-    vec3 near = mix(vec3(.21, .225, .31), mix(vec3(.62, .52, .50), vec3(1.18, .74, .47), exp(-abs(q.x) * 1.5)), body) * early;
+    vec3 near = mix(vec3(.12, .30, .32), mix(vec3(.74, .84, .84), vec3(1.16, 1.08, .96), exp(-abs(q.x) * 1.5)), body) * early;
     vec3 far = mix(vec3(.50, .56, .70), vec3(1.05), body) * warm * day + mix(vec3(.007, .011, .022), vec3(.020, .028, .046), body) + vec3(.8, .24, .09) * dusk * body * .35;
     c = mix(land, mix(near, far, high), cover);
     // The same air again, looking down through it.
@@ -580,17 +582,12 @@ void main() {
   c *= .82;
   c = (c * (2.51 * c + .03)) / (c * (2.43 * c + .59) + .14);
   c = pow(clamp(c, 0., 1.), vec3(1. / 2.2));
-  // One grade for every place, after Arun's reference: dusk light, blue-black shadows, colour kept for what deserves it.
+  // Every place keeps its own colours. This only makes them vivid, and darkens the ground behind the white words.
   float l = dot(c, vec3(.2126, .7152, .0722)), loud = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));
-  float push = .55 + .75 * uAlps * (1. - uWild) + .55 * uInca * (1. - uSpace); // snow and cloud need more help than gold grass
+  float push = .65 + .35 * uAlps * (1. - uWild) + .35 * uInca * (1. - uSpace);
   c = max(mix(vec3(l), c, 1. + push * (1. - smoothstep(.05, .75, loud))), 0.);
-  c.g *= 1. - .17 * smoothstep(.0, .5, min(c.r, c.g) - c.b); // yellow burns down to orange
-  float bright = smoothstep(.12, .7, uDay) * (1. - uSpace); // daylight places come down furthest
-  c = mix(pow(c, vec3(mix(1.12, 1.75, bright))) * mix(vec3(1.), vec3(.90, .89, .95), bright), c, smoothstep(.86, .97, l) * .8); // the sun itself stays lit
-  c *= mix(vec3(1.), vec3(.80, .70, 1.06), smoothstep(.12, .62, p.y) * bright * .75); // violet overhead
-  vec3 base = vec3(.098, .133, .161); // #192229
-  c += base * (1. - c) * (1. - smoothstep(.0, .45, l)) * .75;
-  c = mix(c, base * .9, .82 * smoothstep(-.02, -.42, p.y) + .30 * smoothstep(.25, .66, p.y) * bright);
+  c = mix(c, c * c * (3. - 2. * c), .3);
+  c *= 1. - .68 * smoothstep(.06, -.28, p.y) * (1. - .5 * uSpace) - .32 * smoothstep(uHorizon - .30, uHorizon, p.y);
   c += (hash(gl_FragCoord.xy + fract(uTime) * 91.) - .5) * .022;
   o = vec4(c, 1.);
 }`;
