@@ -114,7 +114,7 @@ b + .v5-hand { margin: 0.08em 0 0 0.02em; }
 @media (max-aspect-ratio: 4/5) {
   :root:has(.v5-page) { --v5-horizon: 46%; }
   .v5-beat { bottom: calc(100lvh - 100svh + var(--v5-foot) + 52px + 22px); }
-  .v5-big { font-size: min(14.5vw, 10.5vh); }
+  .v5-big { font-size: min((100vw - 2 * var(--v5-edge)) * 0.157, 10.5vh); /* the longest word, WILDERNESS, just fills the line */ }
   .v5-big b { width: calc(100vw - 2 * var(--v5-edge)); white-space: normal; }
   .v5-page .v5-text { width: calc(100vw - 2 * var(--v5-edge)); font-size: 1.0625rem; }
   .is-still .v5-beat { padding: 0 var(--v5-edge) calc(var(--v5-foot) + 74px); }
