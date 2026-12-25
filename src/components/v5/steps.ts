@@ -9,9 +9,9 @@ export const POST_PACE = 0.815, SEA_PACE = 0.79;
 export const POST_AT = [104, 240, 376]; // when each of the three postcards is picked up
 export const POST_END = POST_AT[2] + 116;
 export const POST_RESTS = [[94, 104], ...POST_AT.flatMap((t) => [[t + 46, t + 58], [t + 108, t + 116]])].map((rest) => rest.map((v) => v * POST_PACE));
-export const SEA_END = 490; // the first 74 of these a wave runs over the last postcard, which waits under it; the last 72 the sunset of the footer comes over the water
+export const SEA_END = 446; // the first 74 of these a wave runs over the last postcard, which waits under it; from 366 the footer lies over the beach, and by the end its clouds hide it
 export const SEA_RESTS = [[164, 186], [340, 360]].map((rest) => rest.map((v) => v * SEA_PACE));
-export const DUSK_END = 104; // from here the links of the footer scroll up over the sunset, at the pace of the page
+export const DUSK_END = 132; // from here the links of the footer scroll up over the clouds, at the pace of the page
 export const DUSK_RESTS = [[DUSK_END, Infinity]];
 export const HOLE = { x: 0.5, y: 0.42 }; // where the plane goes in, as shares of the screen
 export const THROUGH = 46; // of the keys: the plane is inside the hole, and from here on it is the one in the room

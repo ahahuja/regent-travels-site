@@ -5,7 +5,7 @@ import { NIB, PEN } from './pen';
 const vert = '#version 300 es\nin vec2 a; void main() { gl_Position = vec4(a, 0, 1); }';
 const frag = `#version 300 es
 precision highp float;
-uniform vec2 uRes; uniform float uTime, uTide, uSlide, uNames, uHead, uWet, uSand, uLate, uEm, uTexel;
+uniform vec2 uRes; uniform float uTime, uTide, uSlide, uNames, uHead, uWet, uSand, uHigh, uEm, uTexel;
 uniform sampler2D uWater, uGrain, uPlaces, uNext;
 out vec4 o;
 const float FOOT = 0.92, TALL = 0.99375; // where the lowest foam ends in the photo, and the photo's height for its width
@@ -26,7 +26,7 @@ vec4 water(vec2 p, float wide, float stir) {
 vec2 press(sampler2D m, vec2 at, float when) { vec4 c = texture(m, at); float come = smoothstep(c.g - 0.015, c.g + 0.03, when * 1.06 - 0.03); return vec2(-c.b + 0.4 * max(c.a - c.r * 0.5, 0.0), c.r) * come; }
 
 void main() {
-  vec2 uv = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) / uRes.xy, p = vec2(uv.x * uRes.x / uRes.y, uv.y); // p counts in screen heights
+  vec2 seen = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) / uRes.xy, uv = (seen - 0.5) * uHigh + 0.5, p = vec2(uv.x * uRes.x / uRes.y, uv.y); // p counts in screen heights
   float wide = max(uRes.x / uRes.y * 1.16, 1.3);
   vec4 sea = water(p, wide, 1.0);
 
@@ -55,13 +55,12 @@ void main() {
 
   float shown = max(uSand, 1.0 - smoothstep(-0.36, -0.2, p.y - uTide)); // over the last photo there is sand only well behind the edge
   vec4 c = vec4(sand * shown, shown); c = sea + c * (1.0 - sea.a);
-  float bar = (1.0 - smoothstep(0.0, uRes.x > uRes.y ? 0.21 : 0.17, uv.y)) * 0.56 * max(shown, sea.a); c.rgb = mix(c.rgb, vec3(0.16, 0.075, 0.04) * c.a, bar);
-  c.rgb *= mix(vec3(1), vec3(1.0, 0.76, 0.56), uLate);
+  float bar = (1.0 - smoothstep(0.0, uRes.x > uRes.y ? 0.21 : 0.17, seen.y)) * 0.56 * max(shown, sea.a); c.rgb = mix(c.rgb, vec3(0.16, 0.075, 0.04) * c.a, bar);
   o = c;
 }`;
 
-const NAMES = ['uRes', 'uTime', 'uTide', 'uSlide', 'uNames', 'uHead', 'uWet', 'uSand', 'uLate', 'uEm', 'uTexel', 'uWater', 'uGrain', 'uPlaces', 'uNext'] as const;
-export type Shore = { tide: number; slide: number; names: number; head: number; wet: number; sand: number; late: number };
+const NAMES = ['uRes', 'uTime', 'uTide', 'uSlide', 'uNames', 'uHead', 'uWet', 'uSand', 'uHigh', 'uEm', 'uTexel', 'uWater', 'uGrain', 'uPlaces', 'uNext'] as const;
+export type Shore = { tide: number; slide: number; names: number; head: number; wet: number; sand: number; high: number };
 export type Fonts = { hand: string; caps: string };
 /** foot: the headline's baseline, in CSS pixels; big: the size of its capitals. */
 export type Lines = { foot: number; big: number };
@@ -159,7 +158,7 @@ export async function shore(canvas: HTMLCanvasElement, fonts: Fonts, lost: () =>
   };
   const draw = (now: Shore, time: number) => {
     gl.uniform2f(u.uRes, canvas.width, canvas.height); gl.uniform1f(u.uTime, time); gl.uniform1f(u.uEm, em / h); gl.uniform1f(u.uTexel, texel);
-    gl.uniform1f(u.uTide, now.tide); gl.uniform1f(u.uSlide, now.slide); gl.uniform1f(u.uNames, now.names); gl.uniform1f(u.uHead, now.head); gl.uniform1f(u.uWet, now.wet); gl.uniform1f(u.uSand, now.sand); gl.uniform1f(u.uLate, now.late);
+    gl.uniform1f(u.uTide, now.tide); gl.uniform1f(u.uSlide, now.slide); gl.uniform1f(u.uNames, now.names); gl.uniform1f(u.uHead, now.head); gl.uniform1f(u.uWet, now.wet); gl.uniform1f(u.uSand, now.sand); gl.uniform1f(u.uHigh, now.high);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
   const bad = (e: Event) => { e.preventDefault(); lost(); };

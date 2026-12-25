@@ -1,7 +1,7 @@
 'use client';
 // PRD section 11, the final call to action (Arun approved the mockups, 25 Dec). A wave slides over the last postcard and leaves a beach, where
 // the places of the page are written in the sand. The next wave washes them out, and "Where to next" is pressed into the clean sand.
-// The third brings the evening of the footer (Dusk.tsx). The PRD asks for "a concise prompt to discuss a future journey"; the copy is a draft. The button is a placeholder like every other.
+// Then we rise off the beach after the plane of the footer (Dusk.tsx). The PRD asks for "a concise prompt to discuss a future journey"; the copy is a draft. The button is a placeholder like every other.
 import { useRef } from 'react';
 import { gsap } from 'gsap';
 import { onScroll, prefersReducedMotion } from '@/engine';
@@ -16,7 +16,7 @@ export function Sea() {
 
   usePage(() => {
     const el = root.current!, page = el.closest<HTMLElement>('.v5-page')!, stage = el.querySelector<HTMLElement>('.v5-sea-stage')!, ask = el.querySelector<HTMLElement>('.v5-ask')!;
-    const now: Shore = { tide: -0.3, slide: -0.06, names: 0, head: 0, wet: 1, sand: 0, late: 0 };
+    const now: Shore = { tide: -0.3, slide: -0.06, names: 0, head: 0, wet: 1, sand: 0, high: 1 };
     let show: Awaited<ReturnType<typeof shore>> | undefined, tl: gsap.core.Timeline | undefined, left = false, here = false, W = 1, H = 1;
 
     const follow = () => {
@@ -26,7 +26,7 @@ export function Sea() {
       }
       const t = -el.getBoundingClientRect().top / stage.clientHeight * 100 / SEA_PACE;
       tl.time(gsap.utils.clamp(0, SEA_END, t));
-      stage.style.visibility = t > 0 ? 'visible' : 'hidden';
+      stage.style.visibility = t > 0 && t < SEA_END ? 'visible' : 'hidden';
     };
     const quiet = onScroll(follow);
     const tick = (time: number) => { if (show && here && stage.style.visibility === 'visible') show.draw({ ...now, tide: now.tide + 0.013 * Math.sin(time * 0.8) }, time); }; // the water is never quite still
@@ -37,6 +37,7 @@ export function Sea() {
         const big = 0.9 * Math.min(w / h > 0.8 ? w * 0.206 : (w - 2 * parseFloat(getComputedStyle(ask).left)) / 3.25, (ask.offsetTop - Math.min(138, h * 0.24)) / 1.5);
         show.size(w, h, { foot: (ask.offsetTop + h * 0.17) / 2 + big * 0.6, big }); // in the middle between the water and the button
       }
+      ask.style.transformOrigin = `50% ${h / 2 - ask.offsetTop}px`;
       follow();
     };
     const ro = new ResizeObserver(size), seen = new IntersectionObserver((all) => { here = all.at(-1)!.isIntersecting; });
@@ -69,9 +70,8 @@ export function Sea() {
         .set(now, { names: 0, wet: 1 }, 247).to(now, { tide: 0.15, duration: 62, ease: 'sine.inOut' }, 248)
         .to(now, { head: 1, duration: 50 }, 286).to(now, { wet: 0.8, duration: 40 }, 300)
         .fromTo('.v5-ask > *', { autoAlpha: 0, y: 26 }, { autoAlpha: 1, y: 0, duration: 14, stagger: 5, ease: 'power2.out', immediateRender: true }, 322)
-        // the third takes the words too, and stays; the light turns to evening
-        .to('.v5-ask', { autoAlpha: 0, y: 26, duration: 12, ease: 'power2.in' }, 376).to(now, { tide: 1.36, duration: 62, ease: 'sine.inOut' }, 360).to(now, { tide: 1.8, duration: 70, ease: 'sine.inOut' }, 420)
-        .to(now, { late: 1, duration: 74, ease: 'sine.inOut' }, 372)
+        // we rise, and everything on the sand grows small
+        .to(now, { high: 2.4, duration: SEA_END - 372, ease: 'sine.in', onUpdate: () => { ask.style.scale = `${1 / now.high}`; } }, 372)
         .set({}, {}, SEA_END);
       ro.observe(stage); seen.observe(stage); near.observe(el);
       gsap.ticker.add(tick);

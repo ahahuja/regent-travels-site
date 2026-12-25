@@ -2,6 +2,7 @@
 // reached for comes off its hook. Every tag carries the logo of a partner, engraved. Keys.tsx has the words and the timing.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { PLANE } from './plane';
 import { HOLE, PASS } from './steps';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -127,19 +128,8 @@ export function rack(canvas: HTMLCanvasElement, logos: string[], upright: boolea
 
   // The plane that flew off over the coast.
   const plane = (() => {
-    // half of the sheet of how.ts, folded the same way (sheet.bin put through its FOLD), nose along z
-    const half = [
-      [[0, 0.013, 0.608], [0, 0.013, -0.864], [0.021, -0.133, -0.864]],
-      [[0, 0.013, 0.608], [0.021, -0.133, -0.864], [0.362, -0.071, -0.9]],
-      [[0, 0.013, 0.608], [0.362, -0.071, -0.9], [0.385, -0.039, -0.628]],
-      [[0, 0.013, 0.608], [0.385, -0.039, -0.628], [0.009, -0.048, -0.173]],
-      [[0, 0.013, 0.608], [0.027, -0.063, -0.171], [0.019, 0.015, -0.093]],
-      [[0, 0.013, 0.608], [0.019, 0.015, -0.093], [0.019, -0.049, -0.03]],
-      [[0, 0.013, 0.608], [0.007, -0.04, -0.031], [0.161, -0.019, 0.097]],
-      [[0, 0.013, 0.608], [0.157, 0.002, 0.095], [0.004, -0.02, 0.111]],
-      [[0, 0.013, 0.608], [0.023, -0.034, 0.112], [0.018, 0.015, 0.112]],
-    ], g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute([half, half.map((side) => side.map(([x, y, z]) => [-x, y, z]))].flat(3), 3)); g.computeVertexNormals();
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(PLANE, 3)); g.computeVertexNormals();
     const m = new THREE.Mesh(keep(g), keep(new THREE.MeshStandardMaterial({ color: paint(0.96, 0.93, 0.87), emissive: paint(0.2, 0.165, 0.125), roughness: 0.95, side: THREE.DoubleSide, envMapIntensity: 2.2 }))); m.castShadow = true; m.receiveShadow = true;
     scene.add(m);
     return m;
