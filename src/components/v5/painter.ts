@@ -2,7 +2,7 @@
 import { frag } from './horizon.glsl';
 
 const vert = '#version 300 es\nin vec2 a; void main() { gl_Position = vec4(a, 0, 1); }';
-const names = ['uRes', 'uTime', 'uHorizon', 'uDay', 'uHeat', 'uSky', 'uLand', 'uZoom', 'uSun', 'uNoon', 'uAir', 'uTide', 'uGlide', 'uNorth', 'uGlow', 'uStir', 'uPolar', 'uDrift', 'uDeep', 'uAlps', 'uTrain', 'uWild', 'uHerd', 'uCalf', 'uFog', 'uInca', 'uSpace', 'uValley', 'uBalloon', 'uIsland', 'uMountains', 'uIce', 'uPeaks', 'uTree', 'uWalk', 'uInti', 'uEarth', 'uClouds'] as const;
+const names = ['uRes', 'uTime', 'uHorizon', 'uDay', 'uHeat', 'uSky', 'uLand', 'uZoom', 'uSun', 'uNoon', 'uAir', 'uTide', 'uGlide', 'uNorth', 'uGlow', 'uStir', 'uPolar', 'uDrift', 'uDeep', 'uAlps', 'uTrain', 'uWild', 'uHerd', 'uCalf', 'uFog', 'uInca', 'uSpace', 'uValley', 'uBalloon', 'uIsland', 'uMountains', 'uIce', 'uPeaks', 'uTree', 'uWalk', 'uInti', 'uEarth', 'uClouds', 'uNoise'] as const;
 
 // The journey in parts. Each fixes what stands still while it plays, which leaves a small, quick shader.
 // The first one that fits the scene is drawn; the values must be exactly those the timeline rests on.
@@ -22,6 +22,18 @@ const NEVER = { noon: 0, drift: 0, deep: 0 };
 export type Scene = Record<'x' | 'y' | 'r' | 'day' | 'heat' | 'sky' | 'land' | 'zoom' | 'noon' | 'air' | 'tide' | 'glide' | 'north' | 'glow' | 'polar' | 'drift' | 'deep' | 'alps' | 'wild' | 'herd' | 'fog' | 'inca' | 'space' | 'round', number>;
 export type Look = { scene: Scene; W: number; H: number; dpr: number; horizon: number; seen: boolean; rush: number; at: { x: number; y: number } | null };
 export type Said = 'first' | 'failed'; // the first picture is up, or there will be none
+
+// The random numbers behind the water, clouds and mist: hash() of horizon.glsl.ts, worked out once with the same rounding,
+// for 256 by 256 whole numbers, after which they repeat. Each pixel holds its own number and its right, upper and diagonal neighbours'.
+const noisePixels = () => {
+  const f = Math.fround, part = (v: number) => f(v - Math.floor(v)), whole = (n: number) => ((n + 128) & 255) - 128;
+  const hash = (x: number, y: number) => {
+    const a = part(f(whole(x) * f(123.34))), b = part(f(whole(y) * f(456.21)));
+    const d = f(f(a * f(a + f(45.32))) + f(b * f(b + f(45.32))));
+    return Math.round(part(f(f(a + d) * f(b + d))) * 255);
+  };
+  return Uint8Array.from({ length: 256 * 256 * 4 }, (_, i) => hash((i >> 2 & 255) + (i & 1), (i >> 10) + (i >> 1 & 1)));
+};
 
 const clamp = (min: number, max: number, v: number) => Math.min(max, Math.max(min, v));
 
@@ -58,11 +70,17 @@ export function painter(canvas: HTMLCanvasElement | OffscreenCanvas, base: strin
       gl.useProgram(part.prog);
       part.u = Object.fromEntries(names.map((n) => [n, gl.getUniformLocation(part.prog!, n)])) as Part['u'];
       maps.forEach(([name], unit) => gl.uniform1i(part.u![name], unit));
+      gl.uniform1i(part.u!.uNoise, maps.length);
       if (!later) return; // here each one costs a short wait, so one at a time
     }
     if (want.u) { const rest = parts.filter((part) => !part.prog); (later ? rest : rest.slice(0, 1)).forEach(start); } // the others side by side, once the page is up
   };
   const maps = [['uValley', '/v5/valley.webp'], ['uBalloon', '/v5/balloon.webp'], ['uMountains', '/v5/mountains.webp'], ['uPeaks', '/v5/alps.webp'], ['uTree', '/v5/acacia.webp'], ['uWalk', '/v5/elephant.webp'], ['uInti', '/v5/inca.webp'], ['uEarth', '/v5/earth.webp'], ['uClouds', '/v5/clouds.webp']] as const;
+  gl.activeTexture(gl.TEXTURE0 + maps.length);
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, 256, 0, gl.RGBA, gl.UNSIGNED_BYTE, noisePixels());
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
   const loaded = new Set<string>();
   maps.forEach(async ([name, src], unit) => {
     const file = await fetch(base + src);

@@ -7,6 +7,7 @@
 // so a graphics card only ever has to prepare the scenes in front of it.
 export const frag = `#version 300 es
 precision highp float;
+precision highp int;
 out vec4 o;
 uniform vec2 uRes;
 uniform float uTime, uHorizon, uDay, uHeat, uSky, uLand, uZoom;
@@ -20,13 +21,15 @@ uniform float uFog, uInca; // cloud climbing over the grass, then sinking until 
 uniform float uSpace; // the climb: the peaks sink, the line bends, the sky goes black
 uniform vec3 uStir;  // where the visitor pulls the lights, or shines one under water: x, y, strength
 uniform vec3 uSun;   // x, y, radius
-uniform sampler2D uValley, uBalloon, uIsland, uMountains, uIce, uPeaks, uWalk, uTree, uInti, uEarth, uClouds;
+uniform sampler2D uValley, uBalloon, uIsland, uMountains, uIce, uPeaks, uWalk, uTree, uInti, uEarth, uClouds, uNoise;
 //PART
 
 float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p) {
-  vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
-  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+  vec2 f = fract(p); f = f * f * (3. - 2. * f);
+  // The four corners are looked up, never worked out here: phones round differently, neighbours disagree, and lines appear.
+  vec4 c = texelFetch(uNoise, ivec2(floor(p)) & 255, 0);
+  return mix(mix(c.r, c.g, f.x), mix(c.b, c.a, f.x), f.y);
 }
 float fbm(vec2 p, int n) {
   float a = .5, s = 0.;
