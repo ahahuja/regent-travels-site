@@ -36,7 +36,7 @@
 .is-light .v5-top > .v5-mark img { opacity: 0; filter: none; }
 .is-light .v5-top > .v5-mark img + img { opacity: 1; }
 
-.v5-day { position: relative; height: 2220vh; /* 34vh for each step of the timeline, the 90vh the sunrise takes to cover it, and the last screen */ }
+.v5-day { position: relative; height: 1192vh; /* 20.4vh for each step of the timeline, the 90vh the sunrise takes to cover it, and the last screen */ }
 .v5-stage { position: sticky; top: 0; height: 100vh; overflow: clip; background: var(--v5-night); }
 .v5-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* The loader: the first sun rising and dipping on the line, where the real one is about to come up. */
