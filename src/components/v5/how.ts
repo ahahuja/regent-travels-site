@@ -3,7 +3,7 @@
 // so the shader only has to turn the paper around each crease in order. How.tsx has the words and the timing.
 import * as THREE from 'three';
 import { NIB, PEN } from './pen';
-import { HOLE } from './steps';
+import { HOLE, PASS } from './steps';
 
 /** Everything that moves with the scroll, from 0 to 1. */
 export type Now = {
@@ -59,8 +59,8 @@ const LIGHT = `
 /** Kind of random, the same every time. */
 const random = (seed: number) => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 
-export function folder(canvas: HTMLCanvasElement, hand: string, ready: () => void, lost: () => void) {
-  const gl = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); // throws where there is no graphics card
+export function folder(canvas: HTMLCanvasElement, air: HTMLCanvasElement, hand: string, ready: () => void, lost: () => void) {
+  const gl = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); // throws where there is no graphics card
   gl.outputColorSpace = THREE.LinearSRGBColorSpace; // the photo goes through untouched
   gl.autoClear = false;
   const eye = new THREE.PerspectiveCamera(), sun = new THREE.OrthographicCamera(), MAP = 2048;
@@ -211,10 +211,12 @@ export function folder(canvas: HTMLCanvasElement, hand: string, ready: () => voi
   const nose = v(0.62, 0.5, -0.6).normalize(), roof = v(-0.42, 0.62, 0.66).addScaledVector(nose, -v(-0.42, 0.62, 0.66).dot(nose)).normalize(); // over the coast, in the camera's own space
   const TOP = v(-0.2, 0.3, 0.9), roofs = [roof, TOP.addScaledVector(nose, -TOP.dot(nose)).normalize()];
   const AIMS = roofs.map((up) => new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(nose, up.clone().cross(nose), up)));
+  const last0 = v(PASS.nose[0], PASS.nose[1], PASS.nose[2]).normalize(), side = v(PASS.roof[0], PASS.roof[1], PASS.roof[2]).cross(last0).normalize(), PASSING = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(last0, side, last0.clone().cross(side)));
   const HIGH = lamp(30, 38).applyQuaternion(studio);
 
   let w = 1, h = 1, gone = false, last: Now | undefined, upright: boolean | undefined;
-  const draw = (now: Now, time = 0) => {
+  const free = air.getContext('2d')!; // the plane alone, in front of the keyhole
+  const draw = (now: Now, time = 0, out = false) => {
     last = now;
     if (!sheet || !papers || !u.uPhoto.value) return;
     const tall = w / h <= 0.8, wide = w / h, k = now.view, [a, b] = tall ? VIEWS.tall : VIEWS.wide, fly = ease(now.fly);
@@ -231,11 +233,11 @@ export function folder(canvas: HTMLCanvasElement, hand: string, ready: () => voi
     if (fly > 0) {
       const far = tall ? 27 : 30, half2 = Math.tan(eye.fov * rad / 2), drift = Math.min(now.land, 1);
       const spot = tall ? [0.0, 0.27] : [-0.045, 0.255], leave = now.away ** 2;
-      const deep = far * (1 + leave * 6), calm = drift * (1 - leave); // away into the keyhole of the next section
-      const goal = v((mix(spot[0], HOLE.x - 0.5, leave) + calm * 0.008 * Math.sin(time * 0.5)) * 2 * half2 * wide * deep, (mix(spot[1], 0.5 - HOLE.y, leave) + calm * 0.012 * Math.sin(time * 0.8)) * 2 * half2 * deep, -deep);
+      const long = PASS.long[tall ? 'tall' : 'wide'], deep = mix(far, W / (2 * half2 * long), leave), calm = drift * (1 - leave); // away into the keyhole of the next section
+      const goal = v((mix(spot[0], HOLE.x - 0.5 - 0.13 * long / wide, leave) + calm * 0.008 * Math.sin(time * 0.5)) * 2 * half2 * wide * deep, (mix(spot[1], 0.5 - HOLE.y, leave) + calm * 0.012 * Math.sin(time * 0.8)) * 2 * half2 * deep, -deep);
       const from = v(0.8, 0, 0.7).applyMatrix4(eye.matrixWorldInverse), turned = eye.quaternion.clone().invert();
       const swing = Math.sin(fly * Math.PI), at = from.lerp(goal, fly).add(v(tall ? 0.6 * swing : -2.4 * swing, -0.6 * swing, 0));
-      const pose = turned.slerp(AIMS[tall ? 1 : 0], fly).multiply(new THREE.Quaternion().setFromAxisAngle(v(1, 0, 0), 0.45 * swing + drift * 0.05 * Math.sin(time * 0.65))).multiply(new THREE.Quaternion().setFromAxisAngle(v(0, 1, 0), -0.15 * swing + drift * 0.025 * Math.sin(time * 0.8 + 1)));
+      const pose = turned.slerp(AIMS[tall ? 1 : 0].clone().slerp(PASSING, ease(now.away)), fly).multiply(new THREE.Quaternion().setFromAxisAngle(v(1, 0, 0), 0.45 * swing + calm * 0.05 * Math.sin(time * 0.65))).multiply(new THREE.Quaternion().setFromAxisAngle(v(0, 1, 0), -0.15 * swing + calm * 0.025 * Math.sin(time * 0.8 + 1)));
       u.uPose.value.copy(eye.matrixWorld).multiply(new THREE.Matrix4().compose(at, pose, v(1, 1, 1))).multiply(new THREE.Matrix4().makeTranslation(-0.8, 0, 0));
     } else {
       u.uPose.value.copy(lie); u.uPose.value.elements[14] += now.wings * 0.75; // the body hangs under the wings
@@ -268,10 +270,15 @@ export function folder(canvas: HTMLCanvasElement, hand: string, ready: () => voi
     u.uDrop.value.set(p.x / 2 + 0.5 + (tall ? 0.1 : 0.035), p.y / 2 + 0.5 - (tall ? 0.1 : 0.19), 1 / size * 1.25, fly * (1 - now.away));
     u.uCloud.value = now.cloud; u.uLand.value = now.land; u.uTravel.value = now.fly * 1.15; u.uTime.value = time; u.uWide.value = wide; u.uTall.value = tall ? 1 : 0; u.uVeil.value = Math.sin(clamp(now.fly * 1.5 - 0.5, 0, 1) * Math.PI) * 0.75;
 
+    if (air.width !== canvas.width || air.height !== canvas.height) { air.width = canvas.width; air.height = canvas.height; } else free.clearRect(0, 0, air.width, air.height);
     gl.clear();
+    if (out) {
+      const r = Math.ceil(W * 0.75 * canvas.height / (2 * Math.tan(eye.fov * rad / 2) * -mid.clone().applyMatrix4(eye.matrixWorldInverse).z)), x = Math.round((p.x / 2 + 0.5) * canvas.width) - r, y = Math.round((0.5 - p.y / 2) * canvas.height) - r;
+      gl.render(papers, eye); free.drawImage(canvas, x, y, 2 * r, 2 * r, x, y, 2 * r, 2 * r); gl.clear();
+    }
     if (now.land < 1) { gl.render(ground, eye); if (pen.visible) gl.render(things, eye); }
     if (now.cloud > 0 || now.land > 0) { gl.render(above, eye); gl.clearDepth(); }
-    gl.render(papers, eye);
+    if (!out) gl.render(papers, eye);
     if (u.uVeil.value > 0 && now.cloud > 0) gl.render(front, eye);
   };
 

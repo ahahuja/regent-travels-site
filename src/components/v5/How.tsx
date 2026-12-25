@@ -7,7 +7,7 @@ import { gsap } from 'gsap';
 import { onScroll, prefersReducedMotion } from '@/engine';
 import { usePage } from '@/engine/next';
 import type { folder, Now } from './how';
-import { EARLY, STEPS_END } from './steps';
+import { EARLY, STEPS_END, THROUGH } from './steps';
 import { Hand, speak } from './Words';
 
 const STEPS = [
@@ -20,13 +20,13 @@ export function How() {
   const root = useRef<HTMLElement>(null);
 
   usePage(() => {
-    const el = root.current!, page = el.closest<HTMLElement>('.v5-page')!, stage = el.querySelector<HTMLElement>('.v5-how-stage')!, canvas = el.querySelector('canvas')!;
+    const el = root.current!, page = el.closest<HTMLElement>('.v5-page')!, stage = el.querySelector<HTMLElement>('.v5-how-stage')!, canvas = el.querySelector('canvas')!, keys = page.querySelector<HTMLElement>('.v5-keys')!;
     const now: Now = { ink: 0, open: 0, view: 0, rise: 0, route: 0, flat: 0, smooth: 0, nose: 0, sides: 0, wings: 0, fly: 0, cloud: 0, land: 0, away: 0 };
     let show: ReturnType<typeof folder> | undefined, tl: gsap.core.Timeline | undefined, left = false, here = false, ready = false, stale = true;
 
     const follow = () => {
       const top = el.getBoundingClientRect().top;
-      tl?.time(gsap.utils.clamp(0, STEPS_END + EARLY, EARLY - top / stage.clientHeight * 100));
+      tl?.time(Math.max(EARLY - top / stage.clientHeight * 100, 0));
       if (top < 46 && !page.classList.contains('is-morning')) { page.classList.toggle('is-light', tl ? now.land < 0.5 || now.cloud > 0.6 : el.querySelector('.v5-step-live')!.getBoundingClientRect().top > 46); page.classList.remove('is-page'); } // the bar is white over the photo
     };
     const quiet = onScroll(follow);
@@ -34,7 +34,7 @@ export function How() {
     const tick = (time: number) => {
       if (!show || !ready || !here || page.classList.contains('is-in') || !(stale || now.open < 0.5 || now.land > 0 || now.cloud > 0)) return;
       stale = false;
-      show.draw(now, time);
+      show.draw(now, time, keys.getBoundingClientRect().top < 0 && !keys.classList.contains('is-flat')); // over the keys, the plane is in front of them
     };
     const mm = gsap.matchMedia();
     const lie = () => { // no motion, or no graphics card: the three pictures, each on a screen of its own
@@ -52,7 +52,7 @@ export function How() {
       try {
         const { folder } = await import('./how');
         if (left || el.classList.contains('is-flat')) return;
-        show = folder(canvas, getComputedStyle(page).getPropertyValue('--v5-hand'), () => { ready = true; stale = true; el.classList.add('is-ready'); }, lie);
+        show = folder(canvas, keys.querySelector<HTMLCanvasElement>('.v5-keys-plane')!, getComputedStyle(page).getPropertyValue('--v5-hand'), () => { ready = true; stale = true; el.classList.add('is-ready'); }, lie);
         size();
       } catch { lie(); }
     }, { rootMargin: '250% 0px' });
@@ -75,7 +75,7 @@ export function How() {
           .to(now, { nose: 1, duration: 20, ease: 'sine.inOut' }, at(222)).to(now, { sides: 1, duration: 20, ease: 'sine.inOut' }, at(238)).to(now, { wings: 1, duration: 18, ease: 'sine.inOut' }, at(253))
           .to(now, { fly: 1, duration: 62, ease: 'sine.inOut' }, at(266))
           .to(now, { cloud: 1.45, duration: 24, ease: 'sine.out' }, at(272)).set(now, { land: 0.001 }, at(296)).to(now, { land: 1, duration: 1 }, at(296)).to(now, { cloud: 0, duration: 30, ease: 'sine.inOut' }, at(297))
-          .to(now, { away: 1, duration: 46 }, at(STEPS_END - 46));
+          .to(now, { away: 1, duration: 22 + THROUGH }, at(STEPS_END - 46)).to(now, { route: 0, duration: 24 }, at(STEPS_END - 48 + THROUGH));
         follow();
       });
       ro.observe(stage); seen.observe(stage); near.observe(el);

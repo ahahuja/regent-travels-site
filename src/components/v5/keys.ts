@@ -2,16 +2,17 @@
 // reached for comes off its hook. Every tag carries the logo of a partner, engraved. Keys.tsx has the words and the timing.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { HOLE, PASS } from './steps';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 /** Everything that moves with the scroll, from 0 to 1. */
 export type Room = {
-  fly: number; // the plane, from beside us to the desk
+  fly: number; // the plane, from the keyhole to the desk
   wall: number; near: number; // the camera goes up to the rack, then to the first key of the second row
   lamp: number; turn: number; // the light travels along the rack; that first key swings by itself
 };
 
-const DY = 1.42, R = 0.33, DESK = -2.64, FIRST = 4; // FIRST: the key we end at, in the second row on every screen
+const DY = 1.42, R = 0.33, DESK = -2.64, FIRST = 4, LONG = 9.2 * 0.16; // FIRST: the key we end at, in the second row on every screen; LONG: the plane
 const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z), clamp = THREE.MathUtils.clamp, mix = THREE.MathUtils.lerp;
 const ease = (k: number) => k * k * (3 - 2 * k);
 // where the camera stands, what it looks at and half the width it sees, one step ahead: at the desk, before the rack, at the first key
@@ -126,24 +127,34 @@ export function rack(canvas: HTMLCanvasElement, logos: string[], upright: boolea
 
   // The plane that flew off over the coast.
   const plane = (() => {
-    const nose = [0, 0, 2.6], half = (s: number) => [
-      [nose, [s * 1.35, 0.32, -1.5], [s * 0.1, 0.16, -1.5]], [nose, [s * 0.1, 0.16, -1.5], [0, -0.62, -1.5]],
-      [[s * 0.012, 0.012, 2.5], [s * 0.74, 0.262, -1.5], [s * 0.1, 0.182, -1.5]], // the folded layer on top of the wing
+    // half of the sheet of how.ts, folded the same way (sheet.bin put through its FOLD), nose along z
+    const half = [
+      [[0, 0.013, 0.608], [0, 0.013, -0.864], [0.021, -0.133, -0.864]],
+      [[0, 0.013, 0.608], [0.021, -0.133, -0.864], [0.362, -0.071, -0.9]],
+      [[0, 0.013, 0.608], [0.362, -0.071, -0.9], [0.385, -0.039, -0.628]],
+      [[0, 0.013, 0.608], [0.385, -0.039, -0.628], [0.009, -0.048, -0.173]],
+      [[0, 0.013, 0.608], [0.027, -0.063, -0.171], [0.019, 0.015, -0.093]],
+      [[0, 0.013, 0.608], [0.019, 0.015, -0.093], [0.019, -0.049, -0.03]],
+      [[0, 0.013, 0.608], [0.007, -0.04, -0.031], [0.161, -0.019, 0.097]],
+      [[0, 0.013, 0.608], [0.157, 0.002, 0.095], [0.004, -0.02, 0.111]],
+      [[0, 0.013, 0.608], [0.023, -0.034, 0.112], [0.018, 0.015, 0.112]],
     ], g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute([...half(1), ...half(-1)].flat(2), 3)); g.computeVertexNormals(); g.scale(0.36, 0.36, 0.36);
+    g.setAttribute('position', new THREE.Float32BufferAttribute([half, half.map((side) => side.map(([x, y, z]) => [-x, y, z]))].flat(3), 3)); g.computeVertexNormals();
     const m = new THREE.Mesh(keep(g), keep(new THREE.MeshStandardMaterial({ color: paint(0.96, 0.93, 0.87), emissive: paint(0.2, 0.165, 0.125), roughness: 0.95, side: THREE.DoubleSide, envMapIntensity: 2.2 }))); m.castShadow = true; m.receiveShadow = true;
     scene.add(m);
     return m;
   })();
   const routes = {
-    wide: { path: new THREE.CatmullRomCurve3([v(-0.75, 0.75, 10.9), v(-0.6, 0.62, 8.4), v(0.75, 0.2, 5.4), v(0.1, -1.7, 3.6), v(-1.0, DESK + 0.2, 1.4)]), to: v(1, 0, -0.5) },
-    tall: { path: new THREE.CatmullRomCurve3([v(0.17, 0.6, 11.6), v(0.2, 0.5, 9), v(0.7, 0.1, 5.8), v(0.5, -1.7, 3.8), v(0.42, DESK + 0.17, 0.95)]), to: v(1, 0, -0.55) },
+    wide: { path: new THREE.CatmullRomCurve3([v(-0.85, 0.45, 6.5), v(-1.5, 0.1, 5.2), v(-2.2, -1.1, 3.6), v(-1.9, -2.1, 2.1), v(-0.7, DESK + 0.15, 1.25)]), to: v(1, 0, -0.5) },
+    tall: { path: new THREE.CatmullRomCurve3([v(-0.39, 0, 7), v(-0.7, -0.2, 5.4), v(-0.9, -1.2, 3.6), v(-0.4, -2.1, 2.1), v(0.62, DESK + 0.13, 0.85)]), to: v(1, 0, -0.55) },
   };
 
   const lamp = new THREE.SpotLight(paint(1, 0.7, 0.4), 4.4, 0, 0.5, 1, 0), fill = new THREE.DirectionalLight(paint(1, 0.74, 0.48), 0.42), dusk = new THREE.DirectionalLight(paint(0.42, 0.56, 1), 0.28);
   lamp.castShadow = true; lamp.shadow.mapSize.set(2048, 2048); lamp.shadow.camera.near = 1; lamp.shadow.camera.far = 14; lamp.shadow.bias = -0.0006; lamp.shadow.normalBias = 0.012; lamp.shadow.radius = 3.5;
   fill.position.set(3, 3, 8); dusk.position.set(-8, 1, 5); scene.add(lamp, lamp.target, fill, dusk);
 
+  const nose = v(PASS.nose[0], PASS.nose[1], PASS.nose[2]).normalize(), wing = v(PASS.roof[0], PASS.roof[1], PASS.roof[2]).cross(nose).normalize(), first = v(0, 0, 0), turned = new THREE.Quaternion();
+  const passing = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(wing, nose.clone().cross(wing), nose));
   let w = 1, h = 1, gone = false, held = -1, before = 0, swing = 0, room: Room | undefined;
   const at = v(0, 0, 0), look = v(0, 0, 0), spot = v(0, 0, 0), up = v(0, 1, 0), aim = new THREE.Object3D();
   const draw = (now: Room, time: number, pace: number) => {
@@ -179,7 +190,13 @@ export function rack(canvas: HTMLCanvasElement, logos: string[], upright: boolea
     const { path, to } = routes[upright ? 'tall' : 'wide'], t = 1 - (1 - now.fly) ** 1.7;
     path.getPointAt(t, plane.position); path.getTangentAt(t, spot).lerp(to, ease(clamp(t * 2.2 - 1.2, 0, 1)));
     aim.position.copy(plane.position); aim.up.copy(up); aim.lookAt(spot.add(plane.position)); plane.quaternion.copy(aim.quaternion);
-    plane.rotateZ(mix(0.5 * Math.sin(t * Math.PI * 1.7), 0.36, ease(clamp(t * 4 - 3, 0, 1)))); plane.visible = now.fly > 0.02; bell.visible = !upright; plane.scale.setScalar(upright ? 0.8 : 1);
+    plane.rotateZ(mix(0.5 * Math.sin(t * Math.PI * 1.7), 0.36, ease(clamp(t * 4 - 3, 0, 1)))); bell.visible = !upright; plane.visible = now.fly > 0;
+    // it starts exactly where the plane over the coast went into the keyhole, just as large and in the same daylight
+    const far = eye.position.z - path.points[0].z, long = PASS.long[upright ? 'tall' : 'wide'], small = long * 2 * tan * far / LONG, near = ease(clamp(t * 2.5, 0, 1));
+    first.set(((HOLE.x * 2 - 1) * aspect - 0.26 * long) * tan * far, (1 - HOLE.y * 2) * tan * far, -far).applyMatrix4(eye.matrixWorld);
+    plane.position.addScaledVector(first.sub(path.points[0]), (1 - t) ** 2);
+    plane.quaternion.copy(turned.copy(eye.quaternion).multiply(passing).slerp(plane.quaternion, near)); plane.scale.setScalar(mix(small, upright ? 0.8 : 1, t));
+    plane.material.emissive.setRGB(mix(0.62, 0.2, near), mix(0.6, 0.165, near), mix(0.57, 0.125, near));
     gl.render(scene, eye);
   };
 

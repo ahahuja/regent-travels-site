@@ -7,7 +7,7 @@ import { gsap } from 'gsap';
 import { onScroll, prefersReducedMotion } from '@/engine';
 import { usePage } from '@/engine/next';
 import type { rack, Room } from './keys';
-import { HOLE, KEYS_END } from './steps';
+import { HOLE, KEYS_END, THROUGH } from './steps';
 import { Hand, speak } from './Words';
 
 // File of the logo and its name; the fifth is the key we end at
@@ -28,7 +28,7 @@ export function Keys() {
   const root = useRef<HTMLElement>(null);
 
   usePage(() => {
-    const el = root.current!, page = el.closest<HTMLElement>('.v5-page')!, stage = el.querySelector<HTMLElement>('.v5-keys-stage')!, room = el.querySelector<HTMLElement>('.v5-keys-room')!, rim = el.querySelector<HTMLElement>('.v5-keys-rim')!, canvas = el.querySelector('canvas')!;
+    const el = root.current!, page = el.closest<HTMLElement>('.v5-page')!, stage = el.querySelector<HTMLElement>('.v5-keys-stage')!, room = el.querySelector<HTMLElement>('.v5-keys-room')!, rim = el.querySelector<HTMLElement>('.v5-keys-rim')!, canvas = el.querySelector('canvas')!, plane = el.querySelector<HTMLElement>('.v5-keys-plane')!;
     const now: Room & { open: number; grow: number } = { open: 0, grow: 0, fly: 0, wall: 0, near: 0, lamp: 0, turn: 0 };
     let show: ReturnType<typeof rack> | undefined, tl: gsap.core.Timeline | undefined, left = false, here = false, ready = false, from = scrollY, W = 1, H = 1;
     let mouse: { x: number; y: number } | null = null, tapped = -1, tappedAt = 0;
@@ -37,6 +37,7 @@ export function Keys() {
       const whole = now.grow === 1, x = W * HOLE.x, y = H * HOLE.y, small = Math.min(H * 0.075, W * 0.12), full = Math.hypot(W / 2, H * 0.58) * 1.05;
       const r = now.open * small * (full / small) ** now.grow;
       room.style.clipPath = whole ? 'none' : hole(x, y, r); rim.style.clipPath = hole(x, y, r, 7 * now.open);
+      plane.style.display = now.fly > 0 ? 'none' : '';
       page.classList.toggle('is-in', whole && !!tl);
     };
     const follow = () => {
@@ -93,7 +94,7 @@ export function Keys() {
         tl = gsap.timeline({ paused: true, defaults: { ease: 'none' } })
           .to('.v5-keys-dusk', { opacity: 1, duration: 26 }, 0)
           .to(now, { open: 1, duration: 14, ease: 'power2.out' }, 0.01).to(now, { grow: 1, duration: 54, ease: 'sine.inOut' }, 26)
-          .to(now, { fly: 1, duration: 80, ease: 'sine.inOut' }, 26)
+          .to(now, { fly: 1, duration: 106 - THROUGH }, THROUGH)
           .set('.v5-keys .v5-beat', { autoAlpha: 1 }, 84).add(speak('.v5-keys', 24), 84)
           .to(now, { lamp: 1, duration: 116 }, 120)
           .to(now, { wall: 1, duration: 60, ease: 'sine.inOut' }, 123)
@@ -125,6 +126,7 @@ export function Keys() {
           </div>
           <ul className="v5-unseen">{PARTNERS.map(([file, name]) => <li key={file}>{name}</li>)}</ul>
         </div>
+        <canvas className="v5-keys-plane" aria-hidden="true" />
       </div>
     </section>
   );

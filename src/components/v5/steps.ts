@@ -1,6 +1,6 @@
 // The timing of "How it works" and of the keys, postcards and beach after it, in hundredths of a screen from the moment each section fills it. v5.css sets their heights to match.
 export const EARLY = 45; // the pen starts this much earlier, on the way in
-export const STEPS_END = 396; // the plane is gone; the last 24 of these it flies into the keyhole of the next section
+export const STEPS_END = 396; // the plane is gone; in the last 24 of these the next section comes over it, and it flies on into its keyhole
 export const STEP_RESTS = [[44, 66], [176, 194], [340, 350]];
 export const KEYS_END = 284;
 export const KEY_RESTS = [[112, 122], [184, 204], [272, 284]];
@@ -14,3 +14,6 @@ export const SEA_RESTS = [[164, 186], [340, 360]].map((rest) => rest.map((v) => 
 export const DUSK_END = 104; // from here the links of the footer scroll up over the sunset, at the pace of the page
 export const DUSK_RESTS = [[DUSK_END, Infinity]];
 export const HOLE = { x: 0.5, y: 0.42 }; // where the plane goes in, as shares of the screen
+export const THROUGH = 46; // of the keys: the plane is inside the hole, and from here on it is the one in the room
+// how it flies at that moment, the same in both drawings: nose and roof as the camera sees them, and its length as a share of the screen's height
+export const PASS = { nose: [-0.5, 0.1, -0.86], roof: [-0.25, 0.75, 0.6], long: { wide: 0.26, tall: 0.17 } };
