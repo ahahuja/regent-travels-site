@@ -20,7 +20,7 @@ type City = {
   below?: number; // water added under the upright cut, so the whole landmark fits a phone
 };
 export const CITIES: City[] = [
-  { id: 'santorini', size: [1800, 1202], cam: [0, 0, 0, 0, -0.3353, -0.0215, 1415.26], from: [16, -4, 15], rect: [0, 95, 1560, 972], mark: [837, 600], wide: [0.6, 0.5], tall: [0.5, 0.42], heart: [-1.4, 33], reach: 120, base: -34, zone: [-10, 45, -15, 62], sun: [205, 40], turn: 120, haze: 9000 },
+  { id: 'santorini', size: [1800, 1202], cam: [0, 0, 0, 0, -0.3353, -0.0215, 1415.26], from: [5, -2, 6], rect: [0, 95, 1560, 972], mark: [837, 600], wide: [0.6, 0.5], tall: [0.5, 0.42], heart: [-1.4, 33], reach: 120, base: -34, zone: [-10, 45, -15, 62], sun: [205, 40], turn: 120, haze: 9000 },
   { id: 'sydney', size: [1800, 1012.5], cam: [276.812, 136.744, 81.408, 4.108, -0.175, 0.012, 1411.563], from: [40, 70, 90], rect: [0, 0, 1800, 1012.5], mark: [1240, 520], wide: [0.69, 0.5], tall: [0.5, 0.38], heart: [20, 40], reach: 1100, base: 0, zone: [-230, -260, 0, 760], sun: [322, 34], turn: -120, haze: 5200, below: 340 },
   { id: 'dubai', size: [1800, 1440], cam: [-129.6852, 1405.2887, 72.7686, 3.0426, 0.0731, 0.0013, 1383.6459], from: [-60, 60, 170], rect: [0, 10, 1560, 897], mark: [935, 480], wide: [0.6, 0.6], tall: [0.38, 0.4], heart: [-24.6, 2.2], reach: 1700, base: 0, zone: [-60, 620, 0, 950], sun: [262, 27], turn: 110, haze: 6500, air: { cam: [-480, 1760, 430, 2.683354, -0.10956, 0], mark: [1199, 660], wide: [0.687, 0.468], tall: [0.5, 0.4] } },
 ];
@@ -86,6 +86,8 @@ const material = (trees: boolean, uniforms: Record<string, THREE.IUniform>, air:
       #ifdef AIR
         vec3 high = baked(uLightAir, uDepthAir, vShotAir); float k = high.z * max(smoothstep(0.0, 0.5, uFly), 1.0 - lit.z);
         lit = vec3(mix(lit.xy, high.xy, k), max(lit.z, high.z));
+      #else
+        lit.z = max(lit.z, uDone); // slivers just uncovered take the light beside them, so no dark outlines
       #endif
       float seen = lit.z, sky = mix(0.66 + 0.3 * n.z, lit.x * 1.21, seen);
       vec3 s = vSun.xyz; vec2 c = abs(s.xy - 0.5); float dark = 0.0;
@@ -101,6 +103,7 @@ const material = (trees: boolean, uniforms: Record<string, THREE.IUniform>, air:
       float calm = mix(smoothstep(0.64, 0.3, at.x) * smoothstep(0.78, 0.5, at.y), smoothstep(0.58, 0.4, at.y), uTall);
       calm *= uWords;
       #ifndef AIR
+        calm = max(calm, vShot.z > 0.0 ? smoothstep(0.495, 0.535, abs(uv.x - 0.5)) : 1.0); // what the photographer never saw stays page
         calm = max(calm, 0.94 * smoothstep(170.0, 80.0, (uScreen.y - gl_FragCoord.y) / uPx)); // and under the bar, where a city reaches that high
       #endif
       color = vec4(turned(mix(paper, PAGE, calm), uv), 1.0);
