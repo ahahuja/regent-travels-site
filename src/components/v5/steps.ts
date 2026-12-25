@@ -7,6 +7,8 @@ export const KEY_RESTS = [[112, 122], [184, 204], [272, 284]];
 export const POST_AT = [104, 240, 376]; // when each of the three postcards is picked up
 export const POST_END = POST_AT[2] + 116;
 export const POST_RESTS = [[94, 104], ...POST_AT.flatMap((t) => [[t + 46, t + 58], [t + 108, t + 116]])];
-export const SEA_END = 346; // the first 74 of these a wave runs over the last postcard, which waits under it
-export const SEA_RESTS = [[164, 186], [340, Infinity]];
+export const SEA_END = 490; // the first 74 of these a wave runs over the last postcard, which waits under it; the last 72 the sunset of the footer comes over the water
+export const SEA_RESTS = [[164, 186], [340, 360]];
+export const DUSK_END = 202; // from here the links of the footer scroll up over the night, at the pace of the page
+export const DUSK_RESTS = [[84, 98], [150, 160], [DUSK_END, Infinity]];
 export const HOLE = { x: 0.5, y: 0.42 }; // where the plane goes in, as shares of the screen

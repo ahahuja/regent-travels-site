@@ -1,7 +1,7 @@
 'use client';
 // PRD section 11, the final call to action (Arun approved the mockups, 25 Dec). A wave slides over the last postcard and leaves a beach, where
 // the places of the page are written in the sand. The next wave washes them out, and "Where to next" is pressed into the clean sand.
-// The PRD asks for "a concise prompt to discuss a future journey"; the copy is a draft. The button is a placeholder like every other.
+// The third brings the evening of the footer (Dusk.tsx). The PRD asks for "a concise prompt to discuss a future journey"; the copy is a draft. The button is a placeholder like every other.
 import { useRef } from 'react';
 import { gsap } from 'gsap';
 import { onScroll, prefersReducedMotion } from '@/engine';
@@ -16,7 +16,7 @@ export function Sea() {
 
   usePage(() => {
     const el = root.current!, page = el.closest<HTMLElement>('.v5-page')!, stage = el.querySelector<HTMLElement>('.v5-sea-stage')!, ask = el.querySelector<HTMLElement>('.v5-ask')!;
-    const now: Shore = { tide: -0.3, slide: -0.06, names: 0, head: 0, wet: 1, sand: 0 };
+    const now: Shore = { tide: -0.3, slide: -0.06, names: 0, head: 0, wet: 1, sand: 0, late: 0 };
     let show: Awaited<ReturnType<typeof shore>> | undefined, tl: gsap.core.Timeline | undefined, left = false, here = false, W = 1, H = 1;
 
     const follow = () => {
@@ -34,8 +34,8 @@ export function Sea() {
       const w = stage.clientWidth, h = stage.clientHeight;
       if (show && (w !== W || h !== H)) {
         W = w; H = h;
-        const edge = ask.offsetLeft, foot = ask.offsetTop - Math.max(h * 0.055, 34);
-        show.size(w, h, { left: edge, foot, big: Math.min(w / h > 0.8 ? w * 0.257 : (w - 2 * edge) / 2.6, (foot - 104) / 1.2) });
+        const big = Math.min(w / h > 0.8 ? w * 0.206 : (w - 2 * parseFloat(getComputedStyle(ask).left)) / 3.25, (ask.offsetTop - Math.min(138, h * 0.24)) / 1.5);
+        show.size(w, h, { foot: (ask.offsetTop + h * 0.17) / 2 + big * 0.6, big }); // in the middle between the water and the button
       }
       follow();
     };
@@ -69,6 +69,9 @@ export function Sea() {
         .set(now, { names: 0, wet: 1 }, 247).to(now, { tide: 0.15, duration: 62, ease: 'sine.inOut' }, 248)
         .to(now, { head: 1, duration: 50 }, 286).to(now, { wet: 0.8, duration: 40 }, 300)
         .fromTo('.v5-ask > *', { autoAlpha: 0, y: 26 }, { autoAlpha: 1, y: 0, duration: 14, stagger: 5, ease: 'power2.out', immediateRender: true }, 322)
+        // the third takes the words too, and stays; the light turns to evening
+        .to('.v5-ask', { autoAlpha: 0, y: 26, duration: 12, ease: 'power2.in' }, 376).to(now, { tide: 1.36, duration: 62, ease: 'sine.inOut' }, 360).to(now, { tide: 1.8, duration: 70, ease: 'sine.inOut' }, 420)
+        .to(now, { late: 1, duration: 74, ease: 'sine.inOut' }, 372)
         .set({}, {}, SEA_END);
       ro.observe(stage); seen.observe(stage); near.observe(el);
       gsap.ticker.add(tick);

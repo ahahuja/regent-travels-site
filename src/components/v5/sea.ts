@@ -5,7 +5,7 @@ import { NIB, PEN } from './pen';
 const vert = '#version 300 es\nin vec2 a; void main() { gl_Position = vec4(a, 0, 1); }';
 const frag = `#version 300 es
 precision highp float;
-uniform vec2 uRes; uniform float uTime, uTide, uSlide, uNames, uHead, uWet, uSand, uEm, uTexel;
+uniform vec2 uRes; uniform float uTime, uTide, uSlide, uNames, uHead, uWet, uSand, uLate, uEm, uTexel;
 uniform sampler2D uWater, uGrain, uPlaces, uNext;
 out vec4 o;
 const float FOOT = 0.92, TALL = 0.99375; // where the lowest foam ends in the photo, and the photo's height for its width
@@ -44,7 +44,7 @@ void main() {
   vec2 mark = vec2(0); vec2 slope = vec2(0);
   float under = 1.0 - smoothstep(0.02, 0.3, uTide - 0.12 - p.y); // the water takes the marks a little behind its edge
   if (uNames > 0.0) { mark = press(uPlaces, at, uNames) * under; slope = (vec2(press(uPlaces, at + vec2(e.x, 0), uNames).x - press(uPlaces, at - vec2(e.x, 0), uNames).x, press(uPlaces, at + vec2(0, e.y), uNames).x - press(uPlaces, at - vec2(0, e.y), uNames).x)) * under; }
-  if (uHead > 0.0) { mark = press(uNext, at, uHead); slope = vec2(press(uNext, at + vec2(e.x, 0), uHead).x - press(uNext, at - vec2(e.x, 0), uHead).x, press(uNext, at + vec2(0, e.y), uHead).x - press(uNext, at - vec2(0, e.y), uHead).x); }
+  if (uHead > 0.0) { mark = press(uNext, at, uHead) * under; slope = vec2(press(uNext, at + vec2(e.x, 0), uHead).x - press(uNext, at - vec2(e.x, 0), uHead).x, press(uNext, at + vec2(0, e.y), uHead).x - press(uNext, at - vec2(0, e.y), uHead).x) * under; }
   float side = slope.x + slope.y * 1.1; // the light comes from the upper left: the near wall lies in shadow, the far one catches it
   sand *= pow(vec3(1.0 + clamp(side * 1.1, -0.5, 0.2)), vec3(0.8, 1.0, 1.15)); // shadows in sand stay warm
   vec2 back = at - e * 3.2; float shade = uHead > 0.0 ? texture(uNext, back).b : uNames > 0.0 ? texture(uPlaces, back).b : 1.0;
@@ -56,19 +56,20 @@ void main() {
   float shown = max(uSand, 1.0 - smoothstep(-0.36, -0.2, p.y - uTide)); // over the last photo there is sand only well behind the edge
   vec4 c = vec4(sand * shown, shown); c = sea + c * (1.0 - sea.a);
   float bar = (1.0 - smoothstep(0.0, uRes.x > uRes.y ? 0.21 : 0.17, uv.y)) * 0.56 * max(shown, sea.a); c.rgb = mix(c.rgb, vec3(0.16, 0.075, 0.04) * c.a, bar);
+  c.rgb *= mix(vec3(1), vec3(1.0, 0.76, 0.56), uLate);
   o = c;
 }`;
 
-const NAMES = ['uRes', 'uTime', 'uTide', 'uSlide', 'uNames', 'uHead', 'uWet', 'uSand', 'uEm', 'uTexel', 'uWater', 'uGrain', 'uPlaces', 'uNext'] as const;
-export type Shore = { tide: number; slide: number; names: number; head: number; wet: number; sand: number };
+const NAMES = ['uRes', 'uTime', 'uTide', 'uSlide', 'uNames', 'uHead', 'uWet', 'uSand', 'uLate', 'uEm', 'uTexel', 'uWater', 'uGrain', 'uPlaces', 'uNext'] as const;
+export type Shore = { tide: number; slide: number; names: number; head: number; wet: number; sand: number; late: number };
 export type Fonts = { hand: string; caps: string };
-/** left and foot: where the headline starts and its baseline, in CSS pixels; big: the size of its capitals. */
-export type Lines = { left: number; foot: number; big: number };
+/** foot: the headline's baseline, in CSS pixels; big: the size of its capitals. */
+export type Lines = { foot: number; big: number };
 
 // The four places, as shares of the screen: left end, baseline and lean.
 const PLACES = {
-  wide: [['Santorini', 0.09, 0.545, 4], ['Kyoto', 0.59, 0.53, -3], ['Venice', 0.25, 0.86, 3], ['Agra', 0.7, 0.85, -4]],
-  tall: [['Santorini', 0.08, 0.385, 4], ['Kyoto', 0.4, 0.54, -4], ['Venice', 0.1, 0.71, 3], ['Agra', 0.44, 0.87, -4]],
+  wide: [['Santorini', 0.12, 0.545, 4], ['Kyoto', 0.6, 0.53, -3], ['Venice', 0.27, 0.86, 3], ['Agra', 0.71, 0.85, -4]],
+  tall: [['Santorini', 0.12, 0.385, 4], ['Kyoto', 0.5, 0.54, -4], ['Venice', 0.14, 0.71, 3], ['Agra', 0.54, 0.87, -4]],
 } as const;
 
 const blur = (src: Float32Array, w: number, h: number, r: number) => { // three box blurs are as good as a soft one
@@ -136,20 +137,20 @@ export async function shore(canvas: HTMLCanvasElement, fonts: Fonts, lost: () =>
       for (let i = 0; i < soft.length; i++) { px[i * 4] = m[i * 4 + 3]; px[i * 4 + 1] = t[i * 4]; px[i * 4 + 2] = near[i]; px[i * 4 + 3] = wide[i]; }
       gl.activeTexture(gl.TEXTURE0 + unit); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, px);
     };
-    em = upright ? Math.min(w * 0.35, h * 0.165) : Math.min(w * 0.174, h * 0.31); texel = em * 0.012 / h;
+    em = upright ? Math.min(w * 0.28, h * 0.132) : Math.min(w * 0.139, h * 0.248); texel = em * 0.012 / h;
 
     const mark = sheet(), when = sheet(); when.fillStyle = '#fff'; when.fillRect(0, 0, w, h); // what lies beside a stroke waits for the end
-    PLACES[upright ? 'tall' : 'wide'].forEach(([word, x, y, lean], i) => hand(mark, when, word, x * w, y * h, em, lean, i / 4, (i + 0.94) / 4));
+    PLACES[upright ? 'tall' : 'wide'].forEach(([word, x, y, lean], i) => hand(mark, when, word, (x + (upright ? 0.4 - em / w * 1.43 : 0)) * w, y * h, em, lean, i / 4, (i + 0.94) / 4));
     send(2, mark, when);
 
     const mark2 = sheet(), when2 = sheet(); when2.fillStyle = '#fff'; when2.fillRect(0, 0, w, h);
-    const { left, foot, big } = lines, size = big * 0.65;
-    mark2.font = `900 ${big}px ${fonts.caps}`; mark2.fillStyle = '#fff'; let x = left - big * 0.05;
+    const { foot, big } = lines, size = big * 0.65;
+    mark2.font = `900 ${big}px ${fonts.caps}`; mark2.fillStyle = '#fff'; const long = [...'NEXT'].reduce((sum, c) => sum + mark2.measureText(c).width - big * 0.035, big * 0.035); let x = (w - long) / 2;
     [...'NEXT'].forEach((c, i) => { // letter by letter, tight like every headline here; each is pressed in as one
       const wide = mark2.measureText(c).width; mark2.fillText(c, x, foot); const v = Math.round(255 * (0.56 + i * 0.12)); when2.fillStyle = `rgb(${v},${v},${v})`; when2.fillRect(x - (i ? big * 0.018 : big), foot - big * 0.78, i === 3 ? w : i ? wide : wide + big, big);
       x += wide - big * 0.035;
     });
-    hand(mark2, when2, 'Where to', left + big * 0.05, foot - big * 0.74, size, 5, 0, 0.55);
+    mark2.font = `400 ${size}px ${fonts.hand}`; hand(mark2, when2, 'Where to', (w - mark2.measureText('Where to').width) / 2, foot - big * 0.74, size, 5, 0, 0.55);
     send(3, mark2, when2);
   };
   const size = (nw: number, nh: number, lines: Lines) => {
@@ -158,7 +159,7 @@ export async function shore(canvas: HTMLCanvasElement, fonts: Fonts, lost: () =>
   };
   const draw = (now: Shore, time: number) => {
     gl.uniform2f(u.uRes, canvas.width, canvas.height); gl.uniform1f(u.uTime, time); gl.uniform1f(u.uEm, em / h); gl.uniform1f(u.uTexel, texel);
-    gl.uniform1f(u.uTide, now.tide); gl.uniform1f(u.uSlide, now.slide); gl.uniform1f(u.uNames, now.names); gl.uniform1f(u.uHead, now.head); gl.uniform1f(u.uWet, now.wet); gl.uniform1f(u.uSand, now.sand);
+    gl.uniform1f(u.uTide, now.tide); gl.uniform1f(u.uSlide, now.slide); gl.uniform1f(u.uNames, now.names); gl.uniform1f(u.uHead, now.head); gl.uniform1f(u.uWet, now.wet); gl.uniform1f(u.uSand, now.sand); gl.uniform1f(u.uLate, now.late);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
   const bad = (e: Event) => { e.preventDefault(); lost(); };

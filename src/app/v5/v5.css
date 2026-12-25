@@ -407,19 +407,68 @@ b + .v5-hand { margin: 0.08em 0 0 0.02em; }
 .is-flat :is(.v5-front, .v5-back) { position: relative; aspect-ratio: 1.5; transform: none; box-shadow: 0 12px 28px rgb(92 52 20 / 0.25); }
 @media (max-aspect-ratio: 4/5) { .is-flat :is(.v5-front, .v5-back) { aspect-ratio: 0.74; } }
 
-/* The final call to action (Sea.tsx, sea.ts): a wave runs over the last postcard and leaves a beach with words in the sand. 446vh is SEA_END in steps.ts and the last screen. */
-.v5-sea { position: relative; height: 446vh; margin-top: -176vh; color: var(--v5-ink); pointer-events: none; }
+/* The final call to action (Sea.tsx, sea.ts): a wave runs over the last postcard and leaves a beach with words in the sand. 590vh is SEA_END in steps.ts and the last screen. */
+.v5-sea { position: relative; height: 590vh; margin-top: -176vh; color: var(--v5-ink); pointer-events: none; }
 .v5-sea-stage { position: sticky; top: 0; height: 100vh; overflow: clip; visibility: hidden; }
 .v5-sea canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.6s; }
 .v5-sea.is-ready canvas { opacity: 1; }
-.v5-sea .v5-big { position: absolute; bottom: 30%; left: var(--v5-edge); opacity: 0; } /* read out; the sand shows it */
-.v5-ask { position: absolute; bottom: var(--v5-foot); left: var(--v5-edge); display: flex; align-items: center; gap: clamp(24px, 2.8vw, 56px); pointer-events: auto; }
+.v5-sea .v5-big { position: absolute; bottom: 30%; left: 50%; translate: -50%; opacity: 0; } /* read out; the sand shows it */
+.v5-ask { position: absolute; bottom: var(--v5-foot); left: var(--v5-edge); right: var(--v5-edge); display: grid; justify-items: center; gap: 24px; text-align: center; pointer-events: auto; }
 .v5-page .v5-ask .v5-text { margin: 0; }
 .v5-btn.is-sun { --pill: #cb4518; --says: var(--v5-white); }
-@media (max-aspect-ratio: 4/5) { .v5-ask { bottom: calc(100lvh - 100svh + var(--v5-foot)); right: var(--v5-edge); flex-direction: column; align-items: flex-start; } }
+@media (max-aspect-ratio: 4/5) { .v5-ask { bottom: calc(100lvh - 100svh + var(--v5-foot)); } }
 .v5-post.is-flat + .v5-sea, .v5-sea.is-flat { margin-top: 0; }
 .v5-sea.is-flat { height: 100vh; }
-.is-flat .v5-sea-stage { position: relative; visibility: visible; background: #cf9a70 url(/v5/sea/still.webp) 50% 0 / cover; }
+.is-flat .v5-sea-stage { position: relative; visibility: visible; background: #cf9a70 url(/v5/sea/still.webp) 50% 100% / cover; }
+@media (min-aspect-ratio: 4001/5000) { .is-flat .v5-sea-stage { background-size: max(118vw, 210vh) auto; } }
 .v5-sea.is-flat canvas { display: none; }
-.v5-sea.is-flat .v5-big { opacity: 1; bottom: calc(var(--v5-foot) + 52px + 7vh); }
-@media (max-aspect-ratio: 4/5) { .is-flat .v5-sea-stage { background-image: url(/v5/sea/still-tall.webp); } .v5-sea.is-flat .v5-big { bottom: calc(100lvh - 100svh + var(--v5-foot) + 170px); } }
+.v5-sea.is-flat .v5-big { opacity: 1; bottom: calc(var(--v5-foot) + 160px + 4vh); text-align: center; }
+.is-flat .v5-sea-stage .v5-hand { margin-inline: auto; }
+@media (max-aspect-ratio: 4/5) { .is-flat .v5-sea-stage { background-image: url(/v5/sea/still-tall.webp); } .v5-sea.is-flat .v5-big { bottom: calc(100lvh - 100svh + var(--v5-foot) + 190px); } }
+
+/* The footer (Dusk.tsx, dusk.ts): sunset, the name on the horizon, night. The links lie below the picture and scroll up over it; 202vh is DUSK_END in steps.ts. The first 72vh lie over the last wave. */
+.v5-dusk { --gone: 1; position: relative; margin-top: -172vh; pointer-events: none; }
+.v5-dusk-stage { position: sticky; top: 0; height: 100vh; overflow: clip; visibility: hidden; }
+.v5-dusk canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.6s; }
+.v5-dusk.is-ready canvas { opacity: 1; }
+.v5-page .v5-until .v5-text { text-wrap: balance; }
+.v5-top { transition: color 0.4s, translate 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+.is-end .v5-top { translate: 0 -110%; }
+.v5-foot { position: relative; margin-top: 202vh; padding: clamp(56px, 13vh, 150px) var(--v5-edge) 28px; pointer-events: auto; }
+.v5-foot ul { margin: 0; padding: 0; list-style: none; }
+.v5-foot h3 { margin: 0 0 6px 0.05em; font: 400 2.25rem/1 var(--v5-hand), cursive; color: #ffb48c; }
+.v5-foot-lists { display: grid; grid-template-columns: 1.5fr 1fr 1.3fr auto; gap: 28px 40px; font-size: 1.125rem; }
+.v5-foot-lists a { display: inline-block; padding: 4px 0; }
+.v5-foot-say p { padding: 4px 0; }
+.v5-foot-end { display: flex; justify-content: space-between; align-items: center; gap: 12px 40px; margin-top: 30px; font-size: 0.9375rem; }
+.v5-foot-end ul { display: flex; flex-wrap: wrap; gap: 4px 28px; }
+.v5-foot-end a { display: inline-block; padding: 6px 0; }
+.v5-foot-end li { padding: 6px 0; } .v5-foot-end li:has(a) { padding: 0; }
+.v5-foot-end p { display: flex; align-items: center; gap: 12px; white-space: nowrap; }
+.v5-foot-end img { display: block; width: 209px; height: auto; transition: opacity 0.25s; }
+.v5-foot-end p a:hover img { opacity: 0.7; }
+@media (max-width: 1200px) { .v5-foot-end { flex-direction: column; align-items: flex-start; } }
+@media (max-width: 900px) and (min-aspect-ratio: 4001/5000) { .v5-foot-lists { grid-template-columns: 1fr 1.4fr auto; } .v5-foot-say { display: none; } }
+@media (max-aspect-ratio: 4/5) {
+  .v5-foot-lists { grid-template-columns: 1fr 1fr; }
+  .v5-foot-lists > :nth-child(3) { order: 1; }
+  .v5-foot-end { margin-top: 24px; }
+}
+@media (max-width: 600px) and (max-aspect-ratio: 4/5) { .v5-foot { padding-top: 64px; } .v5-foot-say { display: none; } .v5-foot-lists { font-size: 1.0625rem; gap: 22px 24px; } .v5-foot-lists > :nth-child(3) { grid-column: 1 / -1; } .v5-foot-end ul { gap: 0 20px; } }
+.v5-sea.is-flat + .v5-dusk, .v5-dusk.is-flat { margin-top: 0; }
+.is-flat .v5-dusk-stage { position: relative; visibility: visible; background: #6b2c14 url(/v5/sea/sunset-still.webp) 50% 50% / cover; }
+.v5-dusk.is-flat canvas { display: none; }
+.is-flat .v5-foot { margin: 0; padding-top: 36vw; background: linear-gradient(transparent 36vw, #0a1220 54vw), #0a1220 url(/v5/sea/night.webp) 50% 0 / 100% auto no-repeat; }
+@media (max-aspect-ratio: 4/5) { .is-flat .v5-dusk-stage { background-image: url(/v5/sea/sunset-still-tall.webp); } .is-flat .v5-foot { padding-top: 72vw; background-image: linear-gradient(transparent 120vw, #0a1220 200vw), url(/v5/sea/night-tall.webp); } }
+@media (max-height: 520px) and (min-aspect-ratio: 4001/5000) { /* a phone on its side: everything in one look, with room for the name */
+  .v5-ask { display: flex; justify-content: center; align-items: center; bottom: 28px; text-align: left; }
+  .v5-foot { padding-top: 40px; padding-bottom: 14px; }
+  .v5-foot h3 { margin-bottom: 0; font-size: 1.875rem; }
+  .v5-foot-lists { font-size: 1rem; }
+  .v5-foot-lists a { padding: 1px 0; }
+  .v5-foot-end { flex-direction: row; margin-top: 12px; gap: 12px; font-size: 0.75rem; }
+  .v5-foot-end ul { gap: 0 12px; }
+  .v5-foot-end p { gap: 8px; }
+  .v5-foot-end img { width: 150px; }
+}
+@media (max-height: 520px) and (min-width: 840px) { .v5-foot-end ul { flex: none; } .v5-foot-end img { width: 132px; } }
