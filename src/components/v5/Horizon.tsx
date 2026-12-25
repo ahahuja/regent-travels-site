@@ -15,6 +15,7 @@ import { setGlide } from '@/engine/scroll';
 import { Btn } from './Btn';
 import { HALTS } from './line';
 import { LIST } from './places';
+import { TRIP_RESTS } from './trips';
 import type { Look, Said, Scene } from './painter';
 import { Hand, speak } from './Words';
 
@@ -106,8 +107,8 @@ export function Horizon() {
     let rest: ReturnType<typeof setTimeout> | undefined, before = scrollY, way = 1, finger = false;
     const settle = () => {
       const step = STEP * look.H, t = scrollY / step;
-      const tale = (page.querySelector('.v5-tale')!.getBoundingClientRect().top + scrollY) / step;
-      const rests = [...(matchMedia(LIST).matches ? [...RESTS.slice(0, -2), [END + 0.88 / STEP, tale]] : RESTS), ...HALTS.map((halt) => halt.map((v) => tale + v / 100 / STEP))]; // the list of continents scrolls freely
+      const top = (sel: string) => (page.querySelector(sel)!.getBoundingClientRect().top + scrollY) / step, tale = top('.v5-tale'), trips = top('.v5-trips');
+      const rests = [...(matchMedia(LIST).matches ? [...RESTS.slice(0, -2), [END + 0.88 / STEP, tale]] : RESTS), ...HALTS.map((halt) => halt.map((v) => tale + v / 100 / STEP)), ...TRIP_RESTS.map((rest) => rest.map((v) => trips + v / 100 / STEP))]; // the list of continents scrolls freely
       if (finger || rests.some(([a, b]) => t >= a - 0.05 && t <= b + 0.05)) return;
       const i = rests.findIndex(([a]) => a > t), back = rests[i - 1][1], on = rests[i][0];
       const share = (t - back) / (on - back), to = share > (way > 0 ? 0.35 : 0.65) ? on : back;

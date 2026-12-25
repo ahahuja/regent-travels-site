@@ -1,0 +1,111 @@
+'use client';
+// PRD section 06, featured journeys (Arun, 25 Dec: Santorini, Sydney and Dubai). The page itself becomes the place: the paper rises into a
+// model of it, the sun crosses with real moving shadows, and where the light lands the paper turns into the real photograph.
+// journeys.ts paints; this has the words and the timing. The itineraries are drafts until Regent approves them.
+import { useRef } from 'react';
+import { gsap } from 'gsap';
+import { onScroll, prefersReducedMotion } from '@/engine';
+import { usePage } from '@/engine/next';
+import { Btn } from './Btn';
+import type { Now, theatre } from './journeys';
+import { AHEAD, EACH, FIRST, TRIPS_END } from './trips';
+import { Hand, speak } from './Words';
+
+const TRIPS = [
+  { id: 'santorini', hand: 'Six days on', caps: 'Santorini', text: 'A white house on the cliff, long lunches by the water, and every evening saved for the sunset.' },
+  { id: 'sydney', hand: 'Nine days around', caps: 'Sydney', text: 'Opening night at the Opera House, ferries across the harbor, and mornings on the beach.' },
+  { id: 'dubai', hand: 'Four days in', caps: 'Dubai', text: 'Old spice markets by the creek, a night in the desert, and dinner above the city lights.' },
+];
+
+export function Journeys() {
+  const root = useRef<HTMLElement>(null);
+
+  usePage(() => {
+    const el = root.current!, page = el.closest<HTMLElement>('.v5-page')!, stage = el.querySelector<HTMLElement>('.v5-trips-stage')!;
+    const canvas = el.querySelector('canvas')!, over = el.querySelector<HTMLElement>('.v5-over')!, intro = el.querySelector('.v5-trips-intro')!;
+    const now: Now = { city: 0, rise: 0, sun: 0, cam: 1, bloom: 0, near: 0, words: 0 }, ready: boolean[] = [];
+    let show: ReturnType<typeof theatre> | undefined, tl: gsap.core.Timeline | undefined, left = false;
+
+    const paint = () => {
+      const here = ready[now.city], light = show && here ? show.draw(now) : '';
+      el.classList.toggle('is-ready', !!here);
+      over.style.clipPath = light && now.bloom > 0 ? light : 'inset(50%)';
+    };
+    const follow = () => {
+      const top = el.getBoundingClientRect().top;
+      tl?.time(gsap.utils.clamp(0, TRIPS_END + AHEAD, AHEAD - top / stage.clientHeight * 100));
+      if (top < 46) { page.classList.toggle('is-light', tl ? !(ready[now.city] && now.bloom > 0.8) : intro.getBoundingClientRect().bottom > 46); page.classList.remove('is-page'); } // the bar is white over the photos
+    };
+    const quiet = onScroll(follow);
+    const mm = gsap.matchMedia();
+    const lie = () => { // no motion, or no graphics card: the three photos, each on a screen of its own
+      if (left || el.classList.contains('is-flat')) return;
+      mm.revert(); tl = undefined; show?.stop(); show = undefined; near.disconnect();
+      el.classList.add('is-flat');
+      follow();
+    };
+    const size = () => { show?.size(stage.clientWidth, stage.clientHeight); paint(); follow(); };
+    const ro = new ResizeObserver(size);
+    const near = new IntersectionObserver(async ([e]) => { // fetched while the section before is on the screen
+      if (!e.isIntersecting) return;
+      near.disconnect();
+      try {
+        const { theatre } = await import('./journeys');
+        if (left || el.classList.contains('is-flat')) return;
+        show = theatre(canvas, (city) => { ready[city] = true; if (city === now.city) { paint(); follow(); } }, lie);
+        size();
+      } catch { lie(); }
+    }, { rootMargin: '250% 0px' });
+    page.addEventListener('still', lie, { once: true });
+    if (prefersReducedMotion() || page.classList.contains('is-still')) lie();
+    else {
+      mm.add('all', () => {
+        tl = gsap.timeline({ paused: true, defaults: { ease: 'none' }, onUpdate: paint });
+        tl.add(speak('.v5-trips-intro', 30), 10).to('.v5-trips-intro', { autoAlpha: 0, y: 34, duration: 10, ease: 'power2.in' }, AHEAD + 40);
+        TRIPS.forEach(({ id }, i) => {
+          const at = AHEAD + FIRST + i * EACH, both = `.v5-${id}, .v5-${id}-white`;
+          gsap.set(`${both}, .v5-trip-${id} .v5-cta`, { autoAlpha: 0 });
+          tl!.set(now, { city: i, rise: 0, sun: 0, cam: 1, bloom: 0, near: 0, words: 0 }, at)
+            .to(now, { rise: 1, duration: 56 }, at)
+            .to(now, { cam: 0, duration: 88, ease: 'sine.inOut' }, at)
+            .to(now, { sun: 1, duration: 84, ease: 'sine.inOut' }, at + 4)
+            .to(now, { words: 1, duration: 22 }, at + 20)
+            .to(now, { bloom: 1, duration: 38, ease: 'sine.in' }, at + 76)
+            .to(now, { near: 1, duration: EACH - 100, ease: 'sine.out' }, at + 100)
+            .set(both, { autoAlpha: 1 }, at + 28).add(speak(`.v5-${id}`, 24), at + 28).add(speak(`.v5-${id}-white`, 24), at + 28)
+            .fromTo(`.v5-trip-${id} .v5-cta`, { autoAlpha: 0, y: 26 }, { autoAlpha: 1, y: 0, duration: 12, ease: 'power2.out' }, at + 104);
+          if (i < TRIPS.length - 1) { // a clean page slides over it, and the next place rises from that
+            tl!.fromTo('.v5-sheet', { y: 0, yPercent: 104 }, { yPercent: 0, duration: 25, immediateRender: !i }, at + EACH - 25).to(canvas, { yPercent: -14, duration: 25 }, at + EACH - 25)
+              .set(`${both}, .v5-trip-${id} .v5-cta`, { autoAlpha: 0 }, at + EACH).set(canvas, { yPercent: 0 }, at + EACH).set('.v5-sheet', { yPercent: 104 }, at + EACH);
+          }
+        });
+        follow();
+      });
+      ro.observe(stage);
+      near.observe(el);
+    }
+    return () => { left = true; quiet(); ro.disconnect(); near.disconnect(); page.removeEventListener('still', lie); show?.stop(); };
+  });
+
+  const words = ({ id, hand, caps, text }: (typeof TRIPS)[number], white = '') => (
+    <div key={id} className={`v5-beat v5-${id}${white}`}>
+      <h3 className="v5-big" aria-label={`${hand} ${caps}`}><Hand>{hand}</Hand> <b>{caps}</b></h3>
+      <p className="v5-text">{text}</p>
+    </div>
+  );
+
+  return (
+    <section ref={root} className="v5-trips" aria-labelledby="v5-journeys">
+      <div className="v5-trips-stage">
+        <canvas aria-hidden="true" />
+        <div className="v5-beat v5-trips-intro">
+          <h2 id="v5-journeys" className="v5-big" aria-label="Featured journeys"><Hand>Featured</Hand> <b>journeys</b></h2>
+          <p className="v5-text">Every journey is planned around you. These three are good places to start.</p>
+        </div>
+        {TRIPS.map((trip) => <div key={trip.id} className={`v5-trip v5-trip-${trip.id}`}>{words(trip)}<Btn className="v5-cta">View Journey</Btn></div>)}
+        <div className="v5-over" aria-hidden="true">{TRIPS.map((trip) => words(trip, '-white'))}</div>
+        <i className="v5-sheet" aria-hidden="true" />
+      </div>
+    </section>
+  );
+}

@@ -3,7 +3,7 @@
 
 /** The length of the story, and where the page settles in it. */
 export const LAST = 290;
-export const HALTS = [[56, 74], [128, 146], [226, 238], [LAST, Infinity]];
+export const HALTS = [[56, 74], [128, 146], [226, 238], [LAST, LAST]];
 
 const INK = '#192229', PAGE = '#fffaf4';
 // The route as the control points of a smooth curve, traced from the approved mockups, wide and upright: thousandths of the width, and of the height it may use.
