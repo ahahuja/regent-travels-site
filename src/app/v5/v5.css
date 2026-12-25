@@ -438,13 +438,14 @@ b + .v5-hand { margin: 0.08em 0 0 0.02em; }
 .is-flat .v5-sea-stage .v5-hand { margin-inline: auto; }
 @media (max-aspect-ratio: 4/5) { .is-flat .v5-sea-stage { background-image: url(/v5/sea/still-tall.webp); } .v5-sea.is-flat .v5-big { bottom: calc(100lvh - 100svh + var(--v5-foot) + 190px); } }
 
-/* The footer (Dusk.tsx, dusk.ts): back in the cabin of the loader, now lit by the late sun, with the name on its wall. Dusk.tsx puts the window in its place. The links lie below the picture and scroll up over it; 132vh is DUSK_END in steps.ts. The first 64vh lie over the beach, from 366 of its steps on. */
+/* The footer (Dusk.tsx, dusk.ts): back in the cabin of the loader, with the name on its wall. Dusk.tsx puts the window in its place. The links lie below the picture and scroll up over it; 132vh is DUSK_END in steps.ts. The first 64vh lie over the beach, from 366 of its steps on. */
 .v5-dusk { --gone: 1; position: relative; margin-top: -213vh; color: var(--v5-white); pointer-events: none; }
 .v5-dusk-stage { position: sticky; top: 0; height: 100vh; overflow: clip; visibility: hidden; }
 .v5-dusk canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transform-origin: 0 0; transition: opacity 0.6s; }
 .v5-dusk .v5-cabin { left: 0; top: 0; transform-origin: 0 0; }
-.v5-dusk .v5-wall { left: -230em; top: -240em; width: 460em; height: 640em; border-radius: 0; box-shadow: none; background: radial-gradient(64em 78em at 228.8em 240.5em, rgb(20 8 2 / 0.6) 46%, transparent 72%), radial-gradient(150em 110em at 230em 240em, transparent 20%, rgb(18 8 3 / 0.62)), #5c2c15 url(/v5/wall.webp) 0 0 / 24em; }
-.v5-dusk .v5-pane { background: none; box-shadow: inset 0 0 1.6em 0.2em rgb(80 36 10 / 0.55); }
+.v5-dusk .v5-wall { box-shadow: 0 0 34em 22em #2b1a0e, 0 0 0 300vmax #160d07; } /* the loader's wall, but far enough for when the window is small or has gone up */
+.v5-dusk .v5-shade { transform: translateY(-13%); animation: none; }
+.v5-dusk .v5-cabin:not(.is-shut) .v5-leak { animation: none; } .v5-dusk .v5-leak { animation-direction: alternate-reverse; }
 .v5-dusk-name { position: absolute; left: var(--v5-edge); right: var(--v5-edge); top: 0; display: flex; justify-content: space-between; font-size: 6.6vw; font-weight: 900; line-height: 0.74; letter-spacing: -0.035em; }
 .v5-dusk-name span { display: block; margin-top: -0.37em; padding-right: 0.035em; overflow: clip; white-space: nowrap; }
 .v5-dusk-name i { display: inline-block; font-style: normal; }
@@ -474,11 +475,9 @@ b + .v5-hand { margin: 0.08em 0 0 0.02em; }
 }
 @media (max-width: 600px) and (max-aspect-ratio: 4/5) { .v5-foot { padding-top: 24px; } .v5-foot-say { display: none; } .v5-foot-lists { font-size: 1.0625rem; gap: 22px 24px; } .v5-foot-lists > :nth-child(3) { grid-column: 1 / -1; } .v5-foot-end ul { gap: 0 20px; } }
 .v5-sea.is-flat + .v5-dusk, .v5-dusk.is-flat { margin-top: 0; }
-.v5-dusk.is-flat { background: linear-gradient(rgb(18 8 3 / 0.2), rgb(18 8 3 / 0.55)), #5c2c15 url(/v5/wall.webp) 0 0 / 220px; }
-.is-flat .v5-dusk-stage .v5-wall { background: radial-gradient(64em 78em at 228.8em 240.5em, rgb(20 8 2 / 0.6) 46%, transparent 72%); }
+.v5-dusk.is-flat { background: #160d07; }
 .is-flat .v5-dusk-stage { position: relative; visibility: visible; }
 .v5-dusk.is-flat canvas { display: none; }
-.is-flat .v5-dusk-stage .v5-pane { background: url(/v5/sea/above-still.webp) 50% 50% / cover; }
 .is-flat .v5-foot { margin: 0; }
 @media (max-height: 520px) and (min-aspect-ratio: 4001/5000) { /* a phone on its side: everything in one look, with room for the name */
   .v5-ask { display: flex; justify-content: center; align-items: center; bottom: 28px; text-align: left; }

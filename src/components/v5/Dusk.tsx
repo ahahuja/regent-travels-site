@@ -1,13 +1,13 @@
 'use client';
 // PRD section 12, the footer: the flight home (Arun, 25 Dec 21:48: the loader is the arrival, the footer the departure). We are drawn back from the beach into the cabin of the
-// loader, clouds pass its window, and above them the name stands on the wall on both sides of it. The links come up under the window, which makes room for them.
+// loader, white clouds pass its window, and its shade comes down as it was when the page opened (Arun, 22:00: no sunset, no paper plane). The name stands on the wall on both sides. The links come up under the window, which makes room for them.
 // Contact details are from regenttravels.net. All links are placeholders (Arun) except the credit. The short lines are draft copy.
 import { useRef } from 'react';
 import { gsap } from 'gsap';
 import { onScroll, prefersReducedMotion } from '@/engine';
 import { usePage } from '@/engine/next';
 import { RollLabel } from '../RollLabel';
-import { evening, type Evening, type Flight } from './dusk';
+import { evening, type Evening } from './dusk';
 import { DUSK_END } from './steps';
 
 const LISTS = [
@@ -25,26 +25,17 @@ export function Dusk() {
 
   usePage(() => {
     const el = root.current!, page = el.closest<HTMLElement>('.v5-page')!, stage = el.querySelector<HTMLElement>('.v5-dusk-stage')!, foot = el.querySelector<HTMLElement>('.v5-foot')!;
-    const cabin = el.querySelector<HTMLElement>('.v5-cabin')!, wall = cabin.querySelector<HTMLElement>('.v5-wall')!, view = el.querySelector('canvas')!, words = el.querySelector<HTMLElement>('.v5-dusk-name')!;
-    const now: Evening = { line: 0.66, above: 0, cloud: 0, travel: 0, part: 0, far: 1.16 }, way = { back: 0, sky: 0 }; // way: how far we are back in the cabin, and the plane beside us
-    let show: Awaited<ReturnType<typeof evening>> | undefined, tl: gsap.core.Timeline | undefined, left = false, here = false, W = 1, H = 1, cut = 0;
-    const { interpolate: mix, clamp } = gsap.utils, bend = (a: number, b: number, c: number, k: number) => mix(mix(a, b, k), mix(b, c, k), k);
-    const flight = (time: number): Flight | undefined => { // from below the window, up and away, until it keeps beside us
-      const g = way.sky, bob = Math.sin(time * 0.9), sway = Math.sin(time * 0.63);
-      return now.above && g > 0 ? {
-        at: [W / H / 2 + bend(-0.34, -0.12, 0.05, g) + sway * 0.012, bend(0.95, 0.5, 0.28, g) + bob * 0.008, mix(0.5, 0.17, 1 - (1 - g) ** 2)], nose: [mix(0.35, 0.86, g), mix(0.75, 0.16, g) + bob * 0.03, -0.5], roof: [mix(-0.5, -0.15, g) + sway * 0.05, 0.8, mix(0.9, 0.62, g)],
-        fog: clamp(0, 1, now.cloud * 1.5 - 0.9),
-      } : undefined;
-    };
-
+    const cabin = el.querySelector<HTMLElement>('.v5-cabin')!, shade = cabin.querySelector('.v5-shade'), view = el.querySelector('canvas')!, words = el.querySelector<HTMLElement>('.v5-dusk-name')!;
+    const now: Evening = { cloud: 0, travel: 0 }, way = { back: 0 }; // way: how far we are back in the cabin
+    let show: Awaited<ReturnType<typeof evening>> | undefined, tl: gsap.core.Timeline | undefined, left = false, here = false, W = 1, H = 1;
+    const { interpolate: mix, clamp } = gsap.utils;
     /** Puts the window and the name on the wall; top is where the links begin. Gives back where the picture ends. */
     const place = (top: number) => {
       const upright = W / H <= 0.8, bar = Math.min(Math.max(108, H * 0.13), H * 0.24), room = upright ? words.offsetHeight + 28 : 0;
       const rest = upright ? Math.min(H - bar - room - 40, W * 1.3) : Math.min(H - bar - 40, W * 0.49), tall = upright ? rest : clamp(Math.min(rest, H * 0.46), rest, top - bar - 20), foot = bar + tall + room; // on a wide screen it shrinks to make room, then all of it goes up
       const lift = Math.min(0, top - foot - (upright ? 24 : 12)), unit = rest / FRAME[1], full = 1.7 * Math.max(W / PANE[0], H / PANE[1]) / unit, scale = full ** (1 - way.back) * (tall / rest) ** way.back, u = unit * scale;
       const mid = bar + tall / 2 + lift, x = W / 2 - OFF[0] * u * way.back, y = mix(H / 2, mid - OFF[1] * u, way.back);
-      if (unit !== cut) { cut = unit; cabin.style.fontSize = `${unit * 10}px`; const [w, h] = PANE.map((v) => v * unit), r = 126 * unit; wall.style.clipPath = `path(evenodd, 'M0 0H${4600 * unit}V${6400 * unit}H0ZM${2300 * unit - w / 2} ${2400 * unit - h / 2 + r}a${r} ${r} 0 0 1 ${r} ${-r}h${w - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${h - 2 * r}a${r} ${r} 0 0 1 ${-r} ${r}h${2 * r - w}a${r} ${r} 0 0 1 ${-r} ${-r}Z')`; }
-      cabin.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+      cabin.style.fontSize = `${unit * 10}px`; cabin.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
       const k = Math.min(1, Math.max(PANE[1] * u * 1.3 / H, PANE[0] * u * 1.1 / W)); view.style.transform = `translate(${x - k * W / 2}px, ${y - k * H / 2}px) scale(${k})`;
       words.style.transform = `translateY(${upright ? bar + tall + 28 + lift : mid}px)`;
       page.classList.toggle('is-end', way.back === 1 && bar + lift < bar * 0.8); // no room left for the bar above the window
@@ -54,11 +45,12 @@ export function Dusk() {
       if (!tl) return;
       const t = -el.getBoundingClientRect().top / stage.clientHeight * 100;
       tl.time(clamp(0, DUSK_END, t));
+      cabin.classList.toggle('is-shut', t >= 118); // the light under the shade breathes, and there is nothing left to draw outside
       stage.style.visibility = t > 0 ? 'visible' : 'hidden';
       if (t > 0) place(foot.getBoundingClientRect().top); else page.classList.remove('is-end');
     };
     const quiet = onScroll(follow);
-    const tick = (time: number) => { if (show && here && stage.style.visibility === 'visible') show.draw(now, flight(time), time); };
+    const tick = (time: number) => { if (show && here && stage.style.visibility === 'visible' && !cabin.classList.contains('is-shut')) show.draw(now, time); };
     const size = () => {
       const w = stage.clientWidth, h = tl ? stage.clientHeight : innerHeight;
       if (w !== W || h !== H) { W = w; H = h; show?.size(w, h); }
@@ -84,12 +76,12 @@ export function Dusk() {
     else {
       tl = gsap.timeline({ paused: true, defaults: { ease: 'none' } })
         // back through the window into the cabin, while clouds close over the beach
-        .to(way, { back: 1, duration: 58, ease: 'sine.inOut' }, 0.01).to(now, { cloud: 1.5, duration: 38, ease: 'sine.in' }, 26).to(now, { travel: 1.5, duration: 84 }, 26)
-        // above them they open from the top, and a paper plane flies beside us
-        .set(now, { above: 1, part: 0 }, 64).to(now, { part: 1, duration: 14 }, 64).to(now, { cloud: -0.4, duration: 44, ease: 'sine.inOut' }, 66).set(now, { cloud: 0 }, 110.1)
-        .to(now, { line: 0.58, far: 1, duration: 56, ease: 'sine.out' }, 64).to(way, { sky: 1, duration: 56, ease: 'sine.out' }, 74)
+        .to(way, { back: 1, duration: 58, ease: 'sine.inOut' }, 0.01).to(now, { cloud: 1.5, duration: 38, ease: 'sine.in' }, 26).to(now, { travel: 1.9, duration: 106 }, 26)
+        // among them the shade comes down, the cabin goes dark, and only a little light is left under it
+        .fromTo(shade, { y: 0, yPercent: -103 }, { yPercent: -13, duration: 38, ease: 'sine.inOut' }, 80).from(shade, { filter: 'brightness(2.6)', duration: 32 }, 84)
+        .from(cabin.querySelectorAll('.v5-dim, .v5-leak'), { opacity: 0, duration: 34, ease: 'sine.in' }, 84).from(cabin.querySelector('.v5-pane'), { opacity: 0, duration: 12 }, 106)
         // the name comes up on the wall, from the window outwards
-        .from([...words.querySelectorAll('span:first-child i')].reverse(), { yPercent: 104, duration: 16, stagger: 3, ease: 'power3.out' }, 78).from(words.querySelectorAll('span:last-child i'), { yPercent: 104, duration: 16, stagger: 3, ease: 'power3.out' }, 78)
+        .from([...words.querySelectorAll('span:first-child i')].reverse(), { yPercent: 104, duration: 16, stagger: 3, ease: 'power3.out' }, 88).from(words.querySelectorAll('span:last-child i'), { yPercent: 104, duration: 16, stagger: 3, ease: 'power3.out' }, 88)
         .set({}, {}, DUSK_END);
       size(); ro.observe(stage); ro.observe(foot); seen.observe(stage); near.observe(el);
       gsap.ticker.add(tick);
@@ -101,7 +93,7 @@ export function Dusk() {
     <footer ref={root} className="v5-dusk">
       <div className="v5-dusk-stage">
         <canvas aria-hidden="true" />
-        <div className="v5-cabin" aria-hidden="true"><i className="v5-wall" /><i className="v5-pane" /><i className="v5-frame" /></div>
+        <div className="v5-cabin" aria-hidden="true"><i className="v5-wall" /><i className="v5-pane" /><i className="v5-frame" /><i className="v5-dim" /><div className="v5-recess"><i className="v5-shade" /></div><i className="v5-leak" /></div>
         <p className="v5-dusk-name" aria-label="Regent Travels">{['REGENT', 'TRAVELS'].map((word) => <span key={word} aria-hidden="true">{[...word].map((letter, i) => <i key={i}>{letter}</i>)}</span>)}</p>
       </div>
       <div className="v5-foot">
