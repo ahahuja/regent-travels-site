@@ -6,18 +6,18 @@
 // Scroll sets the scene and painter.ts draws it. Nothing here can be dragged (Arun, 25 Dec).
 // The Maldives and Antarctica were taken out on 24 Dec 2026. Their paint is still in horizon.glsl.ts and their pictures
 // in public/v5; commit 8179779 has the words and the timeline that played them.
-import { useRef, type CSSProperties } from 'react';
+import { useRef } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { SplitText } from 'gsap/SplitText';
 import { onScroll, prefersReducedMotion, scrollToTarget } from '@/engine';
 import { usePage } from '@/engine/next';
 import { setGlide } from '@/engine/scroll';
 import { Btn } from './Btn';
+import { LIST } from './places';
 import type { Look, Said, Scene } from './painter';
-import { NIB, PEN } from './pen';
+import { Hand, speak } from './Words';
 
-gsap.registerPlugin(ScrollTrigger, SplitText);
+gsap.registerPlugin(ScrollTrigger);
 
 // One text to a place, always the same three: a handwritten line, a headline and a sentence. The passages between places stay silent.
 // The PRD names the experiences; the rest is draft copy.
@@ -31,23 +31,8 @@ const BEATS = [
 ];
 
 // Where the page comes to rest, in steps of the timeline: each scene from the moment it is whole until it starts to change.
-const RESTS = [[0, 0.9], [5.3, 6.1], [8.6, 10], [15.6, 18], [23.6, 28.6], [34.6, 37.9], [47, 50.6], [61.6, 64.2]];
+const RESTS = [[0, 0.9], [5.3, 6.1], [8.6, 10], [15.6, 18], [23.6, 28.6], [34.6, 37.9], [47, 50.6], [61.6, 64.2], [66.8, 67.6], [68.6, Infinity]]; // the last two are the introduction and the six continents (Places.tsx)
 const STEP = 0.34; // of a screen, as in v5.css
-
-/** The handwritten line, written along the path of the pen. Without motion the plain text inside it shows. */
-function Hand({ children }: { children: string }) {
-  return (
-    <i className="v5-hand">
-      <svg viewBox="0 -100 100 100" aria-hidden="true">
-        <mask id={`pen-${children.replace(' ', '-')}`} maskUnits="userSpaceOnUse" x="-400" y="-1400" width="9000" height="2400">
-          {PEN[children].map(([d, s, l]) => <path key={s} d={d} pathLength={1} strokeWidth={NIB} style={{ '--s': s, '--l': l } as CSSProperties} />)}
-        </mask>
-        <text mask={`url(#pen-${children.replace(' ', '-')})`}>{children}</text>
-      </svg>
-      <span>{children}</span>
-    </i>
-  );
-}
 
 export function Horizon() {
   const root = useRef<HTMLElement>(null);
@@ -71,6 +56,7 @@ export function Horizon() {
       gsap.ticker.remove(tick); offScroll();
       tl.scrollTrigger?.kill(); tl.revert(); intro.revert(); gsap.set('.v5-beat', { clearProps: 'all' });
       page.classList.add('is-still');
+      page.dispatchEvent(new Event('still')); // Places.tsx lies flat too
     };
     const here = async (canvas: HTMLCanvasElement) => {
       const { painter } = await import('./painter');
@@ -119,7 +105,7 @@ export function Horizon() {
     let rest: ReturnType<typeof setTimeout> | undefined, before = scrollY, way = 1, finger = false;
     const settle = () => {
       const step = STEP * look.H, t = scrollY / step;
-      if (finger || t > 64.2 || RESTS.some(([a, b]) => t >= a - 0.05 && t <= b + 0.05)) return;
+      if (finger || (t > 66.8 && matchMedia(LIST).matches) || RESTS.some(([a, b]) => t >= a - 0.05 && t <= b + 0.05)) return;
       const i = RESTS.findIndex(([a]) => a > t), back = RESTS[i - 1][1], on = RESTS[i][0];
       const share = (t - back) / (on - back), to = share > (way > 0 ? 0.35 : 0.65) ? on : back;
       scrollToTarget(to * step, gsap.utils.clamp(1.2, 3.2, 0.9 + Math.abs(to - t) * 0.45), gsap.parseEase('sine.inOut'));
@@ -128,17 +114,6 @@ export function Horizon() {
     const offScroll = onScroll(() => { if (scrollY !== before) way = Math.sign(scrollY - before); before = scrollY; wait(); });
     const touch = (e: TouchEvent) => { finger = e.touches.length > 0; wait(); };
     for (const type of ['touchstart', 'touchend', 'touchcancel'] as const) addEventListener(type, touch, { passive: true });
-
-    // Every scene speaks the same way: the pen writes, the capitals come up letter by letter from behind their own line, the sentence follows.
-    const speak = (sel: string, duration: number) => {
-      const words = SplitText.create(`${sel} b`, { type: 'words,chars' });
-      return gsap.timeline({ defaults: { immediateRender: true } })
-        .fromTo(`${sel} .v5-hand`, { '--w': 0 }, { '--w': 1, duration: duration * 0.7, ease: 'sine.inOut' }, 0)
-        .fromTo(words.words, { clipPath: 'inset(-20% -20% 0% -20%)' }, { clipPath: 'inset(-20% -20% 0% -20%)', duration: duration * 0.9 }, 0)
-        .set(words.words, { clipPath: 'none' }, duration * 0.9)
-        .fromTo(words.chars, { yPercent: 115, rotate: 5 }, { yPercent: 0, rotate: 0, duration: duration * 0.5, stagger: { amount: duration * 0.35 }, ease: 'power3.out' }, 0)
-        .fromTo(`${sel} .v5-text`, { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: duration * 0.45, ease: 'power2.out' }, duration * 0.55);
-    };
 
     // The loader's sun keeps rising and dipping until the fonts are in and the first frame is really on the screen.
     // Then it hands over to the real one, which comes up in the same spot.
@@ -157,7 +132,7 @@ export function Horizon() {
       if (to) tl.to(sel, { autoAlpha: 0, y: 34, duration: 0.6, ease: 'power2.in' }, to);
     };
     setGlide(0.065); // a longer, softer glide than the other pages
-    const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: el, start: 'top top', end: 'bottom bottom', scrub: true } });
+    const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: el, start: 'top top', end: () => `+=${64.2 * STEP * stage.clientHeight}`, scrub: true } });
     tl.to('.v5-hero', { autoAlpha: 0, y: 34, duration: 0.8, ease: 'power1.in' }, 0.9)
       .to(scene, { y: 0.21, day: 0.62, duration: 2.2, ease: 'sine.inOut' }, 0)
       .to(scene, { x: 0, r: 0.1, duration: 2.2, ease: 'sine.inOut' }, 0.4)

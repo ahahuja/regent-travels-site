@@ -14,7 +14,7 @@ const LINKS: { label: string; href: string; items?: string[] }[] = [
 ];
 
 // eslint-disable-next-line @next/next/no-img-element
-const Mark = () => <a className="v5-mark" href="/v5" aria-label="Regent Travels, home"><img src="/logo-white.svg" alt="" width={419} height={180} /></a>;
+const Mark = () => <a className="v5-mark" href="/v5" aria-label="Regent Travels, home"><img src="/logo-white.svg" alt="" width={419} height={180} /><img src="/logo-colour.svg" alt="" width={419} height={180} /></a>; // the second is for light pages
 
 export function Nav() {
   const [open, setOpen] = useState('');

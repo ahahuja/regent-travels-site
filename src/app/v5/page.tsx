@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import localFont from 'next/font/local';
 import { Horizon } from '@/components/v5/Horizon';
 import { Nav } from '@/components/v5/Nav';
+import { Places } from '@/components/v5/Places';
 import './v5.css';
 
 // Homepage from the PRD (Arun, 24 Dec), concept "One horizon", built one step at a time. Desktop first.
@@ -20,6 +21,7 @@ export default function HomeV5() {
     <div className={`v5-page ${outfit.variable} ${squarePeg.variable}`}>
       <Nav />
       <Horizon />
+      <Places />
       <div className="v5-veil" aria-hidden="true"><i /></div>
     </div>
   );
