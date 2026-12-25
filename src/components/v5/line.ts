@@ -1,5 +1,5 @@
 // The one line of "The Regent difference", drawn on a 2D canvas. t runs in hundredths of a screen: the horizon loosens into a
-// route, folds back and forth into a mountain and stands up as a doorway, and then we go through the door. Difference.tsx has the words.
+// route, lifts into a bridge whose towers close up into a doorway, and then we go through the door. Difference.tsx has the words.
 
 /** The length of the story, and where the page settles in it. */
 export const LAST = 290;
@@ -9,7 +9,6 @@ const INK = '#192229', PAGE = '#fffaf4';
 // The route as the control points of a smooth curve, traced from the approved mockups, wide and upright: thousandths of the width, and of the height it may use.
 const WIDE = [[-153, -3], [-84, 1], [-12, 0], [58, 1], [129, -1], [199, 11], [271, 7], [337, 82], [395, 281], [398, 563], [323, 708], [249, 636], [254, 303], [312, 139], [385, 119], [454, 211], [499, 425], [526, 670], [568, 890], [658, 893], [671, 609], [622, 329], [728, 167], [734, 462], [772, 749], [819, 512], [806, 118], [881, 340], [913, 579], [930, 130], [978, 17], [1059, -19], [1120, 29], [1219, -111]];
 const TALL = [[-221, 4], [-101, -1], [14, 1], [132, -3], [244, 29], [346, 101], [367, 224], [315, 343], [171, 341], [129, 215], [183, 96], [308, 75], [418, 117], [510, 197], [535, 320], [528, 434], [514, 560], [529, 666], [590, 798], [717, 779], [751, 638], [706, 535], [658, 423], [650, 303], [761, 197], [828, 299], [825, 477], [919, 446], [920, 281], [928, 191], [928, 48], [1034, -18], [1159, 19], [1252, -69]];
-const PEAKS = [[0.6, 0.55, 1, 0.12, 0.28], [0.42, 0.42, 0.52, 0.1, 0.24], [0.79, 0.5, 0.66, 0.1, 0.26], [0.52, 0.2, 0.2, 0.13, 0.2], [0.7, 0.22, 0.26, 0.12, 0.2], [0.27, 0.55, 0.42, 0.09, 0.24], [0.13, 0.6, 0.2, 0.06, 0.2], [0.91, 0.6, 0.24, 0.05, 0.2]]; // where, how far back, how high, how wide, how deep
 const APEX = 0.565; // the highest point of the route, as a share of its length
 
 type XY = [number, number];
@@ -29,7 +28,8 @@ const spline = (c: number[][], u: number): XY => {
 export function artist(canvas: HTMLCanvasElement, photo: HTMLImageElement, ground = canvas) {
   const g = canvas.getContext('2d')!, low = ground.getContext('2d')!;
   let W = 1, H = 1, h = 1, A = 1, L = 0, tall = false, X = (v: number) => v;
-  let route: XY[] = [], rows: XY[][] = [], base: number[] = [];
+  let route: XY[] = [];
+  let span = { a: 0, b: 1, top: 1, deck: 0, thick: 1, side: 1, step: 1 }; // the bridge: its two towers, heights above the line, half a tower, how far the outer cables reach, between two hangers
   let door = { x: 0, w: 1, top: 0, r: 1, high: 1 }, far = 1;
 
   /** The width and height of the drawing, where its line stands, and whether it has to share the width with the words. */
@@ -50,34 +50,12 @@ export function artist(canvas: HTMLCanvasElement, photo: HTMLImageElement, groun
       if (a < door.r && 0.45 * high > b && high * 0.55 - door.r + Math.sqrt(door.r ** 2 - a * a) > b) break;
     }
 
-    const count = tall ? 20 : 22, x0 = X(tall ? 0.051 : L ? 0.03 : 0.042), x1 = X(tall ? 0.949 : 0.961);
-    rows = Array.from({ length: count }, (_, r) => {
-      const y = 1 - r / (count - 1), inset = y * 0.12, n = tall ? 260 : 420;
-      return Array.from({ length: n + 1 }, (_, i) => {
-        const x = i / n, edge = Math.min(1, Math.min(x, 1 - x) / 0.07) ** 1.5;
-        const rough = 1 + 1.5 * (0.12 * Math.sin(x * 41 + y * 7) + 0.07 * Math.sin(x * 73 - y * 13 + 1) + 0.035 * Math.sin(x * 131 + y * 23));
-        const up = PEAKS.reduce((s, [cx, cy, a, wx, wy]) => s + a * Math.exp(-(Math.abs((x - cx) / wx) ** 1.55) - ((y - cy) / wy) ** 2), 0);
-        return [mix(x0, x1, inset + x * (1 - 2 * inset)), y * A * 0.393 + (y ? up * rough * edge * A * (tall ? 0.43 : 0.537) : 0)] as XY; // the second is the height above the line
-      });
-    });
-    const [a, b] = reach();
-    base = [...Array.from({ length: 700 }, (_, i) => (i / 699) * W), a, b].sort((p, q) => p - q);
-  };
-
-  // The doorway takes up the piece of line that lies around it, and the rest of the line moves up to it.
-  const reach = () => [Math.max(L + 4, door.x - door.w * 0.3), Math.min(W - 4, door.x + door.w * 1.3)];
-  const stand = (x: number): XY => {
-    const [a, b] = reach(), { x: left, w, r, high } = door, leg = high - r;
-    if (x <= a) return [x * left / a, h];
-    if (x >= b) return [W - (W - x) * (W - left - w) / (W - b), h];
-    const s = (x - a) / (b - a) * (2 * leg + Math.PI * r);
-    if (s < leg) return [left, h - s];
-    if (s > leg + Math.PI * r) return [left + w, h - (2 * leg + Math.PI * r - s)];
-    const k = (s - leg) / r;
-    return [left + r - r * Math.cos(k), h - leg - r * Math.sin(k)];
+    const a = X(tall ? 0.246 : 0.299), b = X(tall ? 0.754 : 0.757);
+    span = { a, b, top: A * (tall ? 0.68 : 0.92), deck: A * (tall ? 0.115 : 0.204), thick: Math.min(A * 0.0445, (b - a) * 0.045), side: (b - a) * 0.52, step: (W - L) * (tall || L ? 0.028 : 0.0153) };
   };
 
   const trace = (p: XY[], more = false) => { if (!more) g.beginPath(); p.forEach(([x, y], i) => (i || more ? g.lineTo(x, y) : g.moveTo(x, y))); };
+  const stroke = (width: number, ...p: XY[]) => { g.lineWidth = width; trace(p); g.stroke(); };
   const arch = (p: { moveTo(x: number, y: number): void; lineTo(x: number, y: number): void }) => {
     const { x, w, top, r } = door;
     p.moveTo(x, h);
@@ -119,13 +97,13 @@ export function artist(canvas: HTMLCanvasElement, photo: HTMLImageElement, groun
       const rides: XY = [mix(p[0], q[0], f), mix(p[1], q[1], f)], held = route[Math.round((APEX + 0.012) * 700)];
       const small = unit * (tall ? 0.028 : 0.045) * soft(part(t, 0, 10));
       if (t < 78) return [...rides, small];
-      const behind: XY = tall ? [X(0.733), h - A * 0.686] : [X(0.785), h - A * 0.7], big = unit * (tall ? 0.115 : 0.194);
+      const behind: XY = tall ? [X(0.5), h - A * 0.167] : [X(0.528), h - A * 0.293], big = unit * (tall ? 0.162 : 0.309); // going down behind the bridge
       const up = soft(part(t, 78, 120));
       if (t < 148) return [mix(held[0], behind[0], up), mix(held[1], behind[1], up) - Math.sin(up * Math.PI) * A * 0.05, mix(small, big, up)];
-      const knob = leaf(0.82, door.high * 0.58, angle), on = soft(part(t, 148, 190)), off = Math.sin(on * Math.PI);
-      return [mix(behind[0], knob[0], on), mix(behind[1], knob[1], on) - off * A * 0.22, mix(big, unit * (tall ? 0.0135 : 0.021), 1 - (1 - on) ** 2)];
+      const knob = leaf(0.82, door.high * 0.58, angle), on = soft(part(t, 148, 186));
+      return [mix(behind[0], knob[0], on), mix(behind[1], knob[1], on), mix(big, unit * (tall ? 0.0135 : 0.021), 1 - (1 - on) ** 2)];
     };
-    const sun = spot(), front = t < 90 || t > 164;
+    const sun = spot(), front = t < 90 || t > 172;
 
     // through the door
     const go = part(t, 240, LAST), near = far ** (go * go * (3 - 2 * go)), k = far > 1 ? (1 - 1 / near) / (1 - 1 / far) : 0;
@@ -137,34 +115,51 @@ export function artist(canvas: HTMLCanvasElement, photo: HTMLImageElement, groun
 
     let shape = '';
     if (t < 190) {
-      if (!front) ball(...sun);
-      const free = -0.084 + 1.204 * (1.4 * (t - 76) / 40 - 0.4), rise = t < 148 ? free : 2, fall = part(t, 148, 190);
-      if (rise > 0) {
-        const fine = g.lineWidth;
-        g.lineWidth = (tall || L ? 1.5 : 1.9) * mix(0.4, 1, part(t, 80, 112)); // fine while the folds still lie close together
-        const n = rows.length;
-        rows.map((row) => row.filter(([x]) => x < rise * W)).filter((row) => row.length > 1).map((row, r) => { // the mountain only stands where the route has already lain down
-          const down = fall && wave(fall, 1 - r / (n - 1), 1.4);
-          return row.map(([x, up]): XY => {
-            const y = h - up * soft(clamp((rise - x / W) / 0.5));
-            if (!down) return [x, y];
-            const [ex, ey] = stand(x);
-            return [mix(x, ex, down), mix(y, ey, down)];
-          });
-        }).forEach((row, r, all) => { // from the back to the front, each covering what lies behind it
-          trace(row); g.lineTo(row[row.length - 1][0], h + 1); g.lineTo(row[0][0], h + 1);
-          g.fillStyle = PAGE; g.fill();
-          trace(row); g.stroke();
-          const next = all[r + 1];
-          if (!next || (r % 2 === 0 && rise < 1)) return; // each row runs on into the next at one end, so it stays one stroke
-          const e = r % 2 ? 0 : row.length - 1, side = r % 2 ? -1 : 1, [ax, ay] = row[e], [bx, by] = next[e], bow = side * (by - ay) * 0.8;
-          g.beginPath(); g.moveTo(ax, ay); g.bezierCurveTo(ax + bow, ay, bx + bow, by, bx, by); g.stroke();
-        });
-        g.lineWidth = fine;
+      const free = -0.084 + 1.204 * (1.4 * (t - 76) / 40 - 0.4), shut = soft(part(t, 148, 188));
+      // Everything about the bridge is a height above the line, and it only rises where the route has already lain down.
+      const grown = (x: number) => t < 148 ? soft(clamp((free - x / W) / 0.5)) : 1;
+      const { a, b, top, deck, thick: half, side, step } = span, line = g.lineWidth, leg = door.high - door.r;
+      // beside the words on a sideways phone the road climbs from the ground after them, never through them
+      const ramp = (x: number) => L ? soft(clamp((x - L + W * 0.075) / (W * 0.105))) : 1;
+      const road = (x: number, k = 1) => h - deck * k * (1 - shut) * grown(x) * ramp(x), foot = [mix(a, door.x, shut), mix(b, door.x + door.w, shut)];
+      if (!front) { // it sinks behind the road
+        g.save(); g.beginPath(); g.rect(0, 0, W, road(sun[0])); g.clip(); ball(...sun); g.restore();
       }
-      if (fall) trace(base.map((x): XY => { const [ex, ey] = stand(x), d = wave(fall, 0, 1.4); return [mix(x, ex, d), mix(h, ey, d)]; }));
-      else { g.beginPath(); g.moveTo(-9, h); trace(route.map((_, i) => along(i / 700)), true); g.lineTo(W + 9, h); }
-      g.stroke();
+      if (free > 0) {
+        const tip = mix(top, leg, shut), gap = A * 0.037;
+        // the cable between the towers hangs, and swings up into the arch of the door
+        const hang = (v: number): XY => {
+          const x = mix(a, b, v), up = deck + gap + (top - deck - gap) * (2 * v - 1) ** 2;
+          return [mix(x, door.x + door.r - door.r * Math.cos(Math.PI * v), shut), h - mix(up * grown(x), leg + door.r * Math.sin(Math.PI * v), shut)];
+        };
+        const fall = (i: number, u: number): XY => { // the outer cables, from the top of a tower down to the road
+          const x = foot[i] + (i ? 1 : -1) * side * u * (1 - shut);
+          return [x, mix(road(x), h - tip * grown(foot[i]), (1 - u) ** 1.7)];
+        };
+        const seen = ([x]: XY) => x > -9 && x < Math.min(W, t < 148 ? free * W : W) + 9;
+        const many = Array.from({ length: 81 }, (_, i) => i / 80), lift = soft(clamp(shut * 2)); // the hangers draw up into their cable
+        const ropes = [...Array.from({ length: Math.round((b - a) / step) - 1 }, (_, i) => hang((i + 1) / Math.round((b - a) / step))), ...[0, 1].flatMap((i) => Array.from({ length: Math.floor(side / step) }, (_, n) => fall(i, (n + 1) * step / side)))];
+        for (const p of ropes) if (seen(p) && lift < 1 && road(p[0]) - p[1] > 3) stroke(line * 0.36, p, [p[0], mix(road(p[0]), p[1], lift)]);
+        for (const p of [many.map(hang), many.map((u) => fall(0, u)), many.map((u) => fall(1, u))]) stroke(line, ...p.filter(seen));
+        const way = many.map((u) => u * W).filter((x) => seen([x, 0]));
+        if (shut < 1) { stroke(line, ...way.map((x): XY => [x, road(x)])); stroke(line * 0.5, ...way.map((x): XY => [x, road(x, 0.885)])); }
+        foot.forEach((x) => { // the towers grow thin and become the two sides of the door
+          const w = half * (1 - shut), up = tip * grown(x) + 8 * (1 - shut) * grown(x), i = w * 0.52;
+          if (up < 1) return;
+          trace([[x - w, h], [x - w, h - up], [x + w, h - up], [x + w, h]]);
+          g.fillStyle = PAGE; g.fill(); g.lineWidth = line; g.stroke();
+          if (i < 1.5) return;
+          g.lineWidth = line * 0.55;
+          for (const [from, to] of [[0.24, 0.4], [0.46, 0.67], [0.73, 0.94]]) {
+            if ((to - from) * up < i * 1.2) continue;
+            g.beginPath(); g.moveTo(x - i, h - up * from); g.lineTo(x - i, h - up * to + i); g.arc(x, h - up * to + i, i, Math.PI, 0); g.lineTo(x + i, h - up * from); g.closePath(); g.stroke();
+          }
+        });
+        g.lineWidth = line;
+      }
+      g.beginPath(); g.moveTo(-9, h);
+      if (t < 148) trace(route.map((_, i) => along(i / 700)), true);
+      g.lineTo(W + 9, h); g.stroke();
       if (front) ball(...sun);
     } else {
       const { x, w, top, high } = door, open = soft(part(t, 192, 226)), gap = Math.min(x + w, leaf(1, high, angle)[0]), inside = new Path2D();
@@ -194,7 +189,7 @@ export function artist(canvas: HTMLCanvasElement, photo: HTMLImageElement, groun
       const edge = Array.from({ length: 61 }, (_, i): XY => leaf(1 - (1 - Math.cos(Math.PI * i / 60)) / 2, door.r * (1 - Math.sin(Math.PI * i / 60)), angle));
       trace([leaf(0, high, angle), leaf(1, high, angle), ...edge]); g.closePath();
       g.fillStyle = PAGE; g.fill();
-      trace([leaf(1, high, angle), ...edge, leaf(0, high, angle), leaf(soft(part(t, 190, 198)), high, angle)]); g.stroke();
+      trace([leaf(1, high, angle), ...edge, leaf(0, high, angle), leaf(1, high, angle)]); g.stroke();
       ball(...sun);
       if (go) arch({ moveTo: (a, b) => { shape += `M${zoomed([a, b])}`; }, lineTo: (a, b) => { shape += `L${zoomed([a, b])}`; } });
     }
