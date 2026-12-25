@@ -11,18 +11,18 @@ export type Room = {
   lamp: number; turn: number; // the light travels along the rack; that first key swings by itself
 };
 
-const X0 = -0.95, DX = 1.12, DY = 1.42, R = 0.33, DESK = -2.64, FIRST = 4; // FIRST: the key we end at, always in the first column
+const DY = 1.42, R = 0.33, DESK = -2.64, FIRST = 4; // FIRST: the key we end at, in the second row on every screen
 const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z), clamp = THREE.MathUtils.clamp, mix = THREE.MathUtils.lerp;
 const ease = (k: number) => k * k * (3 - 2 * k);
 // where the camera stands, what it looks at and half the width it sees, one step ahead: at the desk, before the rack, at the first key
 const VIEWS = {
   wide: [[v(-0.85, 0.7, 11.2), v(-0.85, -0.3, 0), 0.49], [v(-0.98, 0.4, 9.6), v(-0.96, 0.22, 0), 0.458], [v(-1.35, 0.35, 3.1), v(-1.3, -0.02, 0), 0.4286]],
-  tall: [[v(-0.2, 0.1, 12), v(-0.2, -1.2, 0), 0.16], [v(-0.39, 4.55, 7), v(-0.39, 4.25, 0), 0.172], [v(-1.0, 2.84, 4), v(-1.0, 2.58, 0), 0.142]],
+  tall: [[v(-0.2, 0.1, 12), v(-0.2, -1.2, 0), 0.16], [v(-0.39, 1.71, 7), v(-0.39, 1.41, 0), 0.172], [v(-0.53, 1.42, 4.1), v(-0.53, 1.16, 0), 0.142]],
 } as const;
 
 export function rack(canvas: HTMLCanvasElement, logos: string[], upright: boolean, ready: () => void, lost: () => void) {
-  // upright screens get two columns, which the camera passes on its way up from the desk
-  const [COLS, ROWS, SHELF] = upright ? [2, 6, 6.49] : [4, 3, 2.23], Y0 = SHELF - 0.26;
+  // upright screens get three narrow columns: the keys keep their size and hang (HANG) just in front of the boards
+  const [COLS, ROWS, SHELF, X0, DX, HANG] = upright ? [3, 4, 3.65, -1.137, 0.747, 0.26] : [4, 3, 2.23, -0.95, 1.12, 0.16], Y0 = SHELF - 0.26;
   const gl = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); // throws where there is no graphics card
   gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.05;
   gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFShadowMap;
@@ -80,9 +80,9 @@ export function rack(canvas: HTMLCanvasElement, logos: string[], upright: boolea
   const brass = keep(new THREE.MeshStandardMaterial({ color: paint(0.9, 0.58, 0.2), metalness: 1, roughness: 0.24 }));
   const ring = (r: number, t: number, at: THREE.Vector3, squash = 1) => new THREE.TorusGeometry(r, t, 12, 40).scale(1, squash, 1).translate(at.x, at.y, at.z);
   const lathe = (points: number[][], n = 40) => new THREE.LatheGeometry(points.map(([r, y]) => new THREE.Vector2(r, y)), n);
-  const spots = Array.from({ length: COLS * ROWS }, (_, n) => v(X0 + (n % COLS) * DX, Y0 - Math.floor(n / COLS) * DY, 0.16));
+  const spots = Array.from({ length: COLS * ROWS }, (_, n) => v(X0 + (n % COLS) * DX, Y0 - Math.floor(n / COLS) * DY, HANG));
   scene.add(solid(spots.flatMap((p) => [
-    lathe([[0, 0], [0.058, 0], [0.058, 0.012], [0.04, 0.026], [0.02, 0.032], [0.017, 0.2], [0.027, 0.205], [0.027, 0.225], [0, 0.235]], 28).rotateX(Math.PI / 2).translate(p.x, p.y + 0.012, 0),
+    lathe([[0, 0], [0.058, 0], [0.058, 0.012], [0.04, 0.026], [0.02, 0.032], [0.017, 0.2], [0.027, 0.205], [0.027, 0.225], [0, 0.235]], 28).rotateX(Math.PI / 2).scale(1, 1, HANG / 0.16).translate(p.x, p.y + 0.012, 0),
   ]), brass));
   const keyShape = keep(mergeGeometries([
     ring(0.088, 0.019, v(0, -0.085, 0), 0.86), ring(0.046, 0.015, v(-0.092, -0.165, 0)), ring(0.046, 0.015, v(0.092, -0.165, 0)),
@@ -156,7 +156,7 @@ export function rack(canvas: HTMLCanvasElement, logos: string[], upright: boolea
     eye.position.copy(at); eye.lookAt(look); eye.fov = 2 * Math.atan(tan) * 180 / Math.PI; eye.aspect = aspect; eye.updateProjectionMatrix(); eye.updateMatrixWorld();
 
     // the lamp goes along the rack from right to left and stops over the first key
-    const x = mix(upright ? 1.6 : 2.6, X0, ease(now.lamp)), closer = now.near, lift = upright ? mix(4.25 * now.wall, 2.84, closer) : 0;
+    const x = mix(upright ? 1.6 : 2.6, spots[FIRST].x, ease(now.lamp)), closer = now.near, lift = upright ? mix(1.41 * now.wall, 1.42, closer) : 0;
     lamp.position.set(x + 0.9, 4.7 - closer * 0.6 + lift, 4.4); lamp.target.position.set(x - 0.15, mix(-0.35, 0, closer) + lift, 0.3); lamp.angle = mix(0.5, 0.36, Math.min(now.wall, 1)); lamp.intensity = 4.4 + 0.12 * Math.sin(time * 1.3) + 0.08 * Math.sin(time * 3.1);
 
     swing = Math.max(swing * Math.exp(-step * 1.1), Math.min(pace * 0.05, 0.1)); // the scroll sets the keys swinging, and they settle by themselves
