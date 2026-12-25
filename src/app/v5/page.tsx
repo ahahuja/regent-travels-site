@@ -7,6 +7,7 @@ import { Journeys } from '@/components/v5/Journeys';
 import { Keys } from '@/components/v5/Keys';
 import { Nav } from '@/components/v5/Nav';
 import { Places } from '@/components/v5/Places';
+import { Post } from '@/components/v5/Post';
 import './v5.css';
 
 // Homepage from the PRD (Arun, 24 Dec), concept "One horizon", built one step at a time. Desktop first.
@@ -30,6 +31,7 @@ export default function HomeV5() {
       <Journeys />
       <How />
       <Keys />
+      <Post />
       <div className="v5-veil" aria-hidden="true"><i /></div>
     </div>
   );

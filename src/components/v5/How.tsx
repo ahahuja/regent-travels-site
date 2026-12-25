@@ -27,7 +27,7 @@ export function How() {
     const follow = () => {
       const top = el.getBoundingClientRect().top;
       tl?.time(gsap.utils.clamp(0, STEPS_END + EARLY, EARLY - top / stage.clientHeight * 100));
-      if (top < 46) { page.classList.toggle('is-light', tl ? now.land < 0.5 || now.cloud > 0.6 : el.querySelector('.v5-step-live')!.getBoundingClientRect().top > 46); page.classList.remove('is-page'); } // the bar is white over the photo
+      if (top < 46 && !page.classList.contains('is-morning')) { page.classList.toggle('is-light', tl ? now.land < 0.5 || now.cloud > 0.6 : el.querySelector('.v5-step-live')!.getBoundingClientRect().top > 46); page.classList.remove('is-page'); } // the bar is white over the photo
     };
     const quiet = onScroll(follow);
     // leaves, water and the plane never quite hold still, so while they are in the picture it is painted all the time

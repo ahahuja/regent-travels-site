@@ -51,7 +51,7 @@ export function Difference() {
       tl?.time(gsap.utils.clamp(0, LAST, -top / stage.clientHeight * 100));
       el.classList.toggle('is-here', top <= 0);
       // over the white page the bar is ink; over the photo it is white again
-      if (top < 46) { page.classList.toggle('is-light', now.t < (upright.matches ? 273 : 261)); page.classList.remove('is-page'); }
+      if (top < 46 && !page.classList.contains('is-morning')) { page.classList.toggle('is-light', now.t < (upright.matches ? 273 : 261)); page.classList.remove('is-page'); }
     };
     const quiet = onScroll(follow);
     const mm = gsap.matchMedia();

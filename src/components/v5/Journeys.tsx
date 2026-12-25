@@ -34,7 +34,7 @@ export function Journeys() {
     const follow = () => {
       const top = el.getBoundingClientRect().top;
       tl?.time(gsap.utils.clamp(0, TRIPS_END + AHEAD, AHEAD - top / stage.clientHeight * 100));
-      if (top < 46) { page.classList.toggle('is-light', tl ? !(ready[now.city] && now.bloom > 0.8) : intro.getBoundingClientRect().bottom > 46); page.classList.remove('is-page'); } // the bar is white over the photos
+      if (top < 46 && !page.classList.contains('is-morning')) { page.classList.toggle('is-light', tl ? !(ready[now.city] && now.bloom > 0.8) : intro.getBoundingClientRect().bottom > 46); page.classList.remove('is-page'); } // the bar is white over the photos
     };
     const quiet = onScroll(follow);
     const mm = gsap.matchMedia();

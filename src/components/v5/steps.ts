@@ -1,7 +1,10 @@
-// The timing of "How it works" and of the keys after it, in hundredths of a screen from the moment each section fills it. v5.css sets their heights to match.
+// The timing of "How it works" and of the keys and postcards after it, in hundredths of a screen from the moment each section fills it. v5.css sets their heights to match.
 export const EARLY = 45; // the pen starts this much earlier, on the way in
 export const STEPS_END = 396; // the plane is gone; the last 24 of these it flies into the keyhole of the next section
 export const STEP_RESTS = [[44, 66], [176, 194], [340, 350]];
 export const KEYS_END = 284;
-export const KEY_RESTS = [[112, 122], [184, 204], [272, Infinity]];
+export const KEY_RESTS = [[112, 122], [184, 204], [272, 284]];
+export const POST_AT = [104, 240, 376]; // when each of the three postcards is picked up
+export const POST_END = POST_AT[2] + 116;
+export const POST_RESTS = [[94, 104], ...POST_AT.flatMap((t) => [[t + 46, t + 58], [t + 108, t === POST_AT[2] ? Infinity : t + 116]])];
 export const HOLE = { x: 0.5, y: 0.42 }; // where the plane goes in, as shares of the screen

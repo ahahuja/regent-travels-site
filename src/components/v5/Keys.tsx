@@ -50,7 +50,7 @@ export function Keys() {
     const quiet = onScroll(follow);
     const tick = (time: number, delta: number) => { // the lamp flickers and the keys never quite hang still
       const pace = Math.abs(scrollY - from) / H / Math.max(delta, 8) * 1000; from = scrollY;
-      if (!show || !ready || !here || now.open === 0) return;
+      if (!show || !ready || !here || now.open === 0 || page.classList.contains('is-morning')) return;
       if (tapped >= 0 && Math.abs(scrollY - tappedAt) > 60) tapped = -1;
       const n = page.classList.contains('is-in') && mouse ? show.under(mouse.x, mouse.y) : tapped;
       show.hold(n); room.style.cursor = mouse && n >= 0 ? 'pointer' : '';

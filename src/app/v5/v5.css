@@ -322,8 +322,8 @@ b + .v5-hand { margin: 0.08em 0 0 0.02em; }
   .is-flat .v5-step-live { background-image: url(/v5/how/still-live-tall.webp); }
 }
 
-/* Credentials (Keys.tsx, keys.ts): the coast darkens, a keyhole opens over it and we follow the plane into a grand hotel. 384vh is KEYS_END in steps.ts and the last screen. */
-.v5-keys { position: relative; height: 384vh; margin-top: -180vh; color: var(--v5-white); pointer-events: none; }
+/* Credentials (Keys.tsx, keys.ts): the coast darkens, a keyhole opens over it and we follow the plane into a grand hotel. 444vh is KEYS_END in steps.ts, 60 under the morning light of the next section, and the last screen. */
+.v5-keys { position: relative; height: 444vh; margin-top: -180vh; color: var(--v5-white); pointer-events: none; }
 .v5-keys-stage { position: sticky; top: 0; height: 100vh; overflow: clip; visibility: hidden; }
 .v5-keys-dusk { position: absolute; inset: 0; background: radial-gradient(circle at 50% 42%, rgb(40 20 12 / 0.55), rgb(9 14 30 / 0.86) 60%); opacity: 0; }
 .v5-keys-rim { position: absolute; inset: 0; background: linear-gradient(115deg, #7a4a16, #f3cf86 34%, #b8792c 50%, #ffe3a3 63%, #80501b); }
@@ -345,3 +345,64 @@ b + .v5-hand { margin: 0.08em 0 0 0.02em; }
 .is-flat .v5-keys-stage { position: relative; visibility: visible; }
 .is-flat .v5-keys-room { background: url(/v5/keys/still.webp) 50% 50% / cover; }
 @media (max-aspect-ratio: 4/5) { .is-flat .v5-keys-room { background-image: url(/v5/keys/still-tall.webp); } }
+
+/* Testimonials (Post.tsx): morning light runs over the dark wood and leaves a sunlit table with postcards. 592vh is POST_END in steps.ts and the last screen. */
+.v5-post { position: relative; height: 592vh; margin-top: -160vh; color: var(--v5-ink); pointer-events: none; }
+.v5-post-stage { position: sticky; top: 0; height: 100vh; overflow: clip; visibility: hidden; }
+.v5-post-dawn { position: absolute; inset: 0; background: linear-gradient(248deg, #ffe3b0 calc(var(--w) * 210% - 80%), rgb(255 190 110 / 0.55) calc(var(--w) * 210% - 40%), rgb(255 170 90 / 0) calc(var(--w) * 210%)); }
+.v5-post-table { position: absolute; inset: 0; pointer-events: auto; background: #f6ecde url(/v5/post/table.webp) 0 0 / cover; mask-image: linear-gradient(248deg, #000 calc(var(--w) * 210% - 110%), transparent calc(var(--w) * 210% - 55%)); }
+.is-morning .v5-post-table { mask-image: none; }
+.v5-post picture { display: contents; }
+.v5-post-light { position: absolute; z-index: 20; inset: 0; overflow: clip; pointer-events: none; background: url(/v5/post/light.webp) 60% 40% / cover; }
+.v5-post-light::before { content: ''; position: absolute; inset: -6%; background: url(/v5/post/leaves.webp) 100% 0 / cover; transform-origin: 104% 8%; animation: v5-leaves 7s ease-in-out infinite alternate; }
+@keyframes v5-leaves { from { transform: rotate(-1.1deg); } 40% { transform: rotate(0.5deg) translate(-0.4%, 0.5%); } to { transform: rotate(1.3deg) translate(0.3%, 0.9%); } }
+.v5-post .v5-hand { color: var(--v5-sun); white-space: nowrap; }
+.v5-post .v5-beat { filter: none; }
+.v5-card, .v5-card-shade { position: absolute; top: 0; left: 0; width: var(--cw); height: var(--ch); }
+.v5-card-shade { background: rgb(92 52 20 / 0.62); filter: blur(16px); border-radius: 6px; }
+.v5-card { margin: 0; transform-style: preserve-3d; }
+.v5-front, .v5-back { position: absolute; inset: 0; box-sizing: border-box; container-type: size; overflow: clip; border-radius: 4px; background: #fffdf8; backface-visibility: hidden; }
+.v5-front::after, .v5-back::after { content: ''; position: absolute; inset: 0; background: rgb(60 32 10); opacity: var(--dim, 0); }
+.v5-front img { position: absolute; inset: var(--pad); width: calc(100% - 2 * var(--pad)); height: calc(100% - 2 * var(--pad)); object-fit: cover; }
+.v5-back { transform: rotateY(180deg); background: #fdf7ea; }
+.v5-back blockquote { position: absolute; margin: 0; inset: 9cqh auto auto 5.5cqw; width: 50cqw; font: 400 6.5cqw/1.04 var(--v5-hand), cursive; color: #1d3c6b; -webkit-text-stroke: 0.012em; }
+.v5-back figcaption { position: absolute; left: 63.5cqw; right: 5.5cqw; bottom: 9cqh; font-size: max(12px, 1.95cqw); line-height: 1.3; }
+.v5-back figcaption > * { display: block; padding: 0.75em 0; border-bottom: 1.5px solid rgb(25 34 41 / 0.2); font-weight: 500; }
+.v5-back figcaption b { font-size: 1.2em; font-weight: 700; }
+.v5-back::before { content: ''; position: absolute; left: 59cqw; top: 8cqh; bottom: 8cqh; width: 1.5px; background: rgb(25 34 41 / 0.2); }
+.v5-stamp { position: absolute; right: 5cqw; top: 7.5cqh; width: 13.5cqw; aspect-ratio: 0.82; padding: 1.1cqw; background: #fff; box-sizing: border-box; filter: drop-shadow(0 1px 1.5px rgb(60 32 10 / 0.4)); }
+.v5-stamp::before { content: ''; position: absolute; inset: -0.55cqw; background: radial-gradient(circle, #fff 0.42cqw, transparent 0.46cqw) 0 0 / 1.35cqw 1.35cqw; z-index: -1; }
+.v5-stamp img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.v5-mark-ink { position: absolute; right: 13cqw; top: 6cqh; width: 24cqw; fill: none; stroke: #b3331a; stroke-width: 2.6; opacity: 0.78; }
+.v5-mark-ink text { fill: #b3331a; stroke: none; font: 700 13px var(--v5-sans); text-anchor: middle; }
+.v5-far { position: absolute; z-index: 30; inset: 0; visibility: hidden; background: #fffdf8; }
+.v5-far-photo { position: absolute; inset: 0; overflow: clip; }
+.v5-far img { position: absolute; top: 0; left: 0; max-width: none; transform-origin: 0 0; }
+.v5-far-photo::after { content: ''; position: absolute; inset: 0; opacity: var(--foot, 0); background: linear-gradient(rgb(12 20 34 / 0.5), transparent 21%), radial-gradient(95% 100% at 0 100%, rgb(12 20 34 / 0.8), rgb(12 20 34 / 0.45) 40%, transparent 68%); }
+.v5-there { color: var(--v5-white); }
+.v5-post .v5-there .v5-hand { color: inherit; }
+@media (min-aspect-ratio: 4001/5000) { .v5-post .v5-beat { width: max-content; max-width: min(27vw, 24rem); } .v5-post .v5-there { max-width: none; } }
+@media (max-aspect-ratio: 4/5) {
+  .v5-post .v5-beat { bottom: calc(100lvh - 100svh + var(--v5-foot) - 0.45rem); }
+  .v5-post-light { background-position: 38% 40%; }
+  .v5-post-light::before { opacity: 0.7; }
+  .v5-back blockquote { inset: 28cqh 8cqw auto; width: auto; font-size: 10.4cqw; }
+  .v5-back figcaption { left: 8cqw; right: 8cqw; bottom: 4cqh; font-size: max(12px, 4cqw); }
+  .v5-back figcaption > * { padding: 0.5em 0; }
+  .v5-back figcaption > :last-child { border: 0; }
+  .v5-back::before { left: 8cqw; right: 8cqw; top: 25.5cqh; bottom: auto; width: auto; height: 1.5px; }
+  .v5-stamp { right: 8cqw; top: 4.5cqh; width: 20cqw; padding: 1.7cqw; }
+  .v5-stamp::before { inset: -0.8cqw; background: radial-gradient(circle, #fff 0.62cqw, transparent 0.7cqw) 0 0 / 2cqw 2cqw; }
+  .v5-mark-ink { right: 20cqw; top: 4cqh; width: 40cqw; }
+  .v5-far-photo::after { background: linear-gradient(rgb(12 20 34 / 0.5), transparent 18%), linear-gradient(to top, rgb(12 20 34 / 0.72), rgb(12 20 34 / 0.38) 32%, transparent 52%); }
+}
+.v5-keys.is-flat + .v5-post, .v5-post.is-flat { margin-top: 0; }
+.v5-post.is-flat { height: auto; }
+.is-flat .v5-post-stage { position: relative; height: auto; visibility: visible; }
+.is-flat .v5-post-dawn, .is-flat :is(.v5-far, .v5-there, .v5-card-shade, .v5-card.is-extra) { display: none; }
+.is-flat .v5-post-table { position: relative; mask-image: none; padding: 150px var(--v5-edge) 90px; }
+.v5-post.is-flat .v5-beat { position: relative; inset: 0; margin-bottom: 56px; }
+.is-flat .v5-card { position: relative; width: auto; height: auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 24px; margin-bottom: 24px; }
+.is-flat .v5-front img { inset: 2.4cqw; width: 95.2cqw; height: calc(100cqh - 4.8cqw); }
+.is-flat :is(.v5-front, .v5-back) { position: relative; aspect-ratio: 1.5; transform: none; box-shadow: 0 12px 28px rgb(92 52 20 / 0.25); }
+@media (max-aspect-ratio: 4/5) { .is-flat :is(.v5-front, .v5-back) { aspect-ratio: 0.74; } }
