@@ -17,12 +17,12 @@ const ease = (k: number) => k * k * (3 - 2 * k);
 // where the camera stands, what it looks at and half the width it sees, one step ahead: at the desk, before the rack, at the first key
 const VIEWS = {
   wide: [[v(-0.85, 0.7, 11.2), v(-0.85, -0.3, 0), 0.49], [v(-0.98, 0.4, 9.6), v(-0.96, 0.22, 0), 0.458], [v(-1.35, 0.35, 3.1), v(-1.3, -0.02, 0), 0.4286]],
-  tall: [[v(-0.2, 0.1, 12), v(-0.2, -1.2, 0), 0.16], [v(-0.39, 1.71, 7), v(-0.39, 1.41, 0), 0.172], [v(-0.53, 1.42, 4.1), v(-0.53, 1.16, 0), 0.142]],
+  tall: [[v(-0.39, 0.1, 12), v(-0.39, -1.2, 0), 0.16], [v(-0.39, 1.1, 7), v(-0.39, 0.8, 0), 0.256], [v(-0.44, 1.42, 4), v(-0.44, 1.16, 0), 0.142]],
 } as const;
 
 export function rack(canvas: HTMLCanvasElement, logos: string[], upright: boolean, ready: () => void, lost: () => void) {
-  // upright screens get three narrow columns: the keys keep their size and hang (HANG) just in front of the boards
-  const [COLS, ROWS, SHELF, X0, DX, HANG] = upright ? [3, 4, 3.65, -1.137, 0.747, 0.26] : [4, 3, 2.23, -0.95, 1.12, 0.16], Y0 = SHELF - 0.26;
+  // upright screens get three columns that fill their width
+  const [COLS, ROWS, SHELF, X0] = upright ? [3, 4, 3.65, -1.51] : [4, 3, 2.23, -0.95], DX = 1.12, Y0 = SHELF - 0.26;
   const gl = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); // throws where there is no graphics card
   gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.05;
   gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFShadowMap;
@@ -80,9 +80,9 @@ export function rack(canvas: HTMLCanvasElement, logos: string[], upright: boolea
   const brass = keep(new THREE.MeshStandardMaterial({ color: paint(0.9, 0.58, 0.2), metalness: 1, roughness: 0.24 }));
   const ring = (r: number, t: number, at: THREE.Vector3, squash = 1) => new THREE.TorusGeometry(r, t, 12, 40).scale(1, squash, 1).translate(at.x, at.y, at.z);
   const lathe = (points: number[][], n = 40) => new THREE.LatheGeometry(points.map(([r, y]) => new THREE.Vector2(r, y)), n);
-  const spots = Array.from({ length: COLS * ROWS }, (_, n) => v(X0 + (n % COLS) * DX, Y0 - Math.floor(n / COLS) * DY, HANG));
+  const spots = Array.from({ length: COLS * ROWS }, (_, n) => v(X0 + (n % COLS) * DX, Y0 - Math.floor(n / COLS) * DY, 0.16));
   scene.add(solid(spots.flatMap((p) => [
-    lathe([[0, 0], [0.058, 0], [0.058, 0.012], [0.04, 0.026], [0.02, 0.032], [0.017, 0.2], [0.027, 0.205], [0.027, 0.225], [0, 0.235]], 28).rotateX(Math.PI / 2).scale(1, 1, HANG / 0.16).translate(p.x, p.y + 0.012, 0),
+    lathe([[0, 0], [0.058, 0], [0.058, 0.012], [0.04, 0.026], [0.02, 0.032], [0.017, 0.2], [0.027, 0.205], [0.027, 0.225], [0, 0.235]], 28).rotateX(Math.PI / 2).translate(p.x, p.y + 0.012, 0),
   ]), brass));
   const keyShape = keep(mergeGeometries([
     ring(0.088, 0.019, v(0, -0.085, 0), 0.86), ring(0.046, 0.015, v(-0.092, -0.165, 0)), ring(0.046, 0.015, v(0.092, -0.165, 0)),
@@ -151,8 +151,8 @@ export function rack(canvas: HTMLCanvasElement, logos: string[], upright: boolea
     const step = clamp(time - before, 0, 0.1), views = upright ? VIEWS.tall : VIEWS.wide; before = time;
     const [a, b, k] = now.near > 0 ? [views[1], views[2], now.near] : [views[0], views[1], now.wall];
     at.lerpVectors(a[0], b[0], k); look.lerpVectors(a[1], b[1], k); const aspect = w / h, roomy = upright ? mix(Math.max(aspect / 0.462, 1), 1, now.wall) : 1; // a stouter upright screen sees more of the desk
-    const half = mix(a[2], b[2], k) * roomy, tan = half / (upright ? aspect : Math.min(aspect, 16 / 9)), aside = mix(a[2], b[2], k) * (roomy - 1) * at.z * (1 - now.near); at.x += aside; look.x += aside;
-    const raise = (upright ? Math.max(2.6 - tan * at.z, 0) * 0.45 : Math.max(tan * at.z - 2.5, 0)) * now.wall * (1 - now.near); at.y += raise; look.y += raise; // the top row clear of the bar, the desk out of sight
+    const half = mix(a[2], b[2], k) * roomy, tan = half / (upright ? aspect : Math.min(aspect, 16 / 9));
+    const raise = (upright ? Math.max(2.95 - 0.78 * tan * at.z, 0) : Math.max(tan * at.z - 2.5, 0)) * now.wall * (1 - now.near); at.y += raise; look.y += raise; // the top row clear of the bar, the desk out of sight
     eye.position.copy(at); eye.lookAt(look); eye.fov = 2 * Math.atan(tan) * 180 / Math.PI; eye.aspect = aspect; eye.updateProjectionMatrix(); eye.updateMatrixWorld();
 
     // the lamp goes along the rack from right to left and stops over the first key
