@@ -1,9 +1,9 @@
 // The evening of the footer (Dusk.tsx): a sunset over open sea (Pexels 15991147, its own small sun painted out) with a sun that sets, REGENT TRAVELS
-// standing on the horizon and lying broken on the water, then dusk and stars. One WebGL picture; above the beach it is clear until the water turns gold.
+// standing on the horizon and lying broken on the water, with the water darkening under the links. One WebGL picture; above the beach it is clear until the water turns gold.
 const vert = '#version 300 es\nin vec2 a; void main() { gl_Position = vec4(a, 0, 1); }';
 const frag = `#version 300 es
 precision highp float;
-uniform vec2 uRes; uniform float uTime, uLine, uCover, uSunY, uSunR, uNight, uRise; uniform vec4 uWord; // uWord: left, height, width, 1 for letters that come one by one
+uniform vec2 uRes; uniform float uTime, uLine, uCover, uSunY, uSunR, uShade, uRise; uniform vec4 uWord; // uWord: left, height, width, 1 for letters that come one by one
 uniform sampler2D uSky, uSwell, uGrain, uName;
 out vec4 o;
 float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -14,31 +14,19 @@ float name(vec2 at) {
   float turn = texture(uName, vec2(q.x, 0.5)).g * uWord.w, k = clamp(uRise * 1.7 - turn * 0.7, 0.0, 1.0); k = 1.0 - pow(1.0 - k, 3.0);
   q.y -= (1.0 - k) * 1.04; return q.y < 0.0 || q.y > 1.0 ? 0.0 : texture(uName, q).r;
 }
-float stars(vec2 p) {
-  vec2 cell = floor(p * 34.0), in_ = fract(p * 34.0) - 0.5; float h = hash(cell); if (h < 0.72) return 0.0;
-  vec2 off = (vec2(hash(cell + 7.1), hash(cell + 3.7)) - 0.5) * 0.7; float big = pow(hash(cell + 1.3), 5.0);
-  float d = length(in_ - off) / 34.0 * uRes.y, r = mix(0.7, 1.5, big) * uRes.y / 1000.0;
-  return (1.0 - smoothstep(r * 0.4, r + 0.6, d)) * mix(0.4, 1.0, big) * (0.72 + 0.28 * sin(uTime * (0.7 + h * 1.6) + h * 90.0));
-}
-
 void main() {
   float asp = uRes.x / uRes.y; vec2 p = vec2(gl_FragCoord.x / uRes.y, 1.0 - gl_FragCoord.y / uRes.y), mid = vec2(asp / 2.0, uLine);
   float up = uLine - p.y, wide = max(asp, 1.62), soft = 1.4 / uRes.y; // up: how far above the line
   vec2 sun = vec2(p.x - mid.x, up - uSunY);
-  vec3 c; float alpha = 1.0, sunIn = smoothstep(-uSunR - 0.02, uSunR * 0.6, uSunY); // how much of the sun is still there
+  vec3 c; float alpha = 1.0;
   if (up > 0.0) {
-    vec3 day = texture(uSky, vec2((p.x - mid.x) / wide + 0.5 + 0.004 * sin(uTime * 0.05), 1.0 - up / (wide * 0.4108))).rgb;
-    float t = 1.0 - up / max(uLine, 0.3), cloud = dot(day, vec3(0.33)) / 0.59;
-    vec3 night = mix(mix(vec3(0.063, 0.149, 0.29), vec3(0.204, 0.275, 0.431), clamp(t / 0.62, 0.0, 1.0)), vec3(0.93, 0.47, 0.275), pow(clamp((t - 0.62) / 0.38, 0.0, 1.0), 1.5)) * mix(1.0, cloud, 0.26 * (1.0 - smoothstep(0.35, 0.7, t)));
-    vec3 ember = day * vec3(0.86, 0.52, 0.5); // on the way there the sky glows red before it turns blue
-    c = uNight < 0.5 ? mix(day, ember, uNight * 2.0) : mix(ember, night, uNight * 2.0 - 1.0);
-    c += vec3(1.0, 0.965, 0.925) * stars(p) * smoothstep(0.55, 1.0, uNight) * smoothstep(0.32, 0.6, up / max(uLine, 0.3) + 0.12);
+    c = texture(uSky, vec2((p.x - mid.x) / wide + 0.5 + 0.004 * sin(uTime * 0.05), 1.0 - up / (wide * 0.4108))).rgb;
     float d = length(sun);
-    c += vec3(1.0, 0.59, 0.235) * 0.3 * exp(-max(d - uSunR, 0.0) / (uSunR * 1.3)) * sunIn;
+    c += vec3(1.0, 0.59, 0.235) * 0.3 * exp(-max(d - uSunR, 0.0) / (uSunR * 1.3));
     c = mix(c, mix(vec3(1.0, 0.985, 0.88), vec3(1.0, 0.86, 0.56), clamp(0.5 - sun.y / uSunR * 0.5, 0.0, 1.0)), smoothstep(uSunR + soft, uSunR - soft, d));
     float m = name(vec2(p.x, up)), rim = m * (1.0 - name(vec2(p.x, up + 0.0028)));
-    c = mix(c, mix(mix(vec3(0.078, 0.11, 0.204), vec3(0.16, 0.133, 0.18), clamp(1.0 - up / uWord.y, 0.0, 1.0)), vec3(0.035, 0.055, 0.094), uNight), m);
-    c = mix(c, vec3(1.0, 0.78, 0.47), rim * mix(0.75, 0.22, uNight));
+    c = mix(c, mix(vec3(0.078, 0.11, 0.204), vec3(0.16, 0.133, 0.18), clamp(1.0 - up / uWord.y, 0.0, 1.0)), m);
+    c = mix(c, vec3(1.0, 0.78, 0.47), rim * 0.75);
   } else {
     float d = -up, tall = max(wide * 0.3596, 1.02 - uLine), v = d / tall, far = d + 0.05;
     // the swell: the picture is pushed about by two sets of waves that roll towards us, and drifts and starts over in turns
@@ -47,27 +35,25 @@ void main() {
     vec2 push = vec2(a.b * 0.05 + b.b * 0.03, a.g * 0.02 + b.b * 0.05) * smoothstep(0.0, 0.5, d) * 0.9; vec3 w = vec3(0);
     for (int i = 0; i < 2; i++) { float k = fract(uTime * 0.11 + float(i) * 0.5); w += texture(uSwell, vec2((p.x - mid.x) / wide + 0.5, v) + push + vec2(0, (k - 0.5) * -0.045 * min(v * 2.0, 1.0))).rgb * (1.0 - abs(k * 2.0 - 1.0)); }
     float L = dot(w, vec3(0.33));
-    vec3 night = vec3(0.051, 0.094, 0.157) + L * vec3(0.376, 0.345, 0.373) * (1.0 - 0.55 * min(v, 1.0)) + L * vec3(0.67, 0.294, 0.118) * exp(-v * 7.0);
-    vec3 ember = w * vec3(0.8, 0.56, 0.6);
-    c = uNight < 0.5 ? mix(w, ember, uNight * 2.0) : mix(ember, night, uNight * 2.0 - 1.0);
+    c = w;
     // the sun's road
-    float road = exp(-pow((p.x - mid.x + push.x * 0.5) / (uSunR * (0.8 + v * 1.5)), 2.0)) * clamp(L * 2.4 - 0.35 + 0.5 * exp(-d * 60.0), 0.0, 1.0) * (1.0 - 0.5 * min(v, 1.0)) * sunIn;
+    float road = exp(-pow((p.x - mid.x + push.x * 0.5) / (uSunR * (0.8 + v * 1.5)), 2.0)) * clamp(L * 2.4 - 0.35 + 0.5 * exp(-d * 60.0), 0.0, 1.0) * (1.0 - 0.5 * min(v, 1.0));
     c = c * (1.0 - road * 0.7) + vec3(1.0, 0.804, 0.47) * road * 0.95;
     // the name again, broken by the waves
     float bent = d / 1.35, shake = 0.35 + smoothstep(0.0, 0.2, d) * 1.6, m = name(vec2(p.x + (b.b * 0.05 + a.b * 0.03) * shake, max(bent + b.g * 0.03 * shake, 0.0))) * clamp(1.0 - bent / uWord.y / 1.02, 0.0, 1.0);
-    c = mix(c, mix(vec3(0.11, 0.105, 0.17), vec3(0.035, 0.055, 0.094), uNight), m * 0.72 * (0.75 + 0.5 * clamp(0.6 - L, 0.0, 1.0)));
+    c = mix(c, vec3(0.11, 0.105, 0.17), m * 0.72 * (0.75 + 0.5 * clamp(0.6 - L, 0.0, 1.0)));
     alpha = 1.0 - smoothstep(uCover - 0.5, uCover, d + a.b * 0.25);
   }
-  // darker behind the bar, and at night behind the links
-  c *= 1.0 - mix(0.42, 0.25, uNight) * (1.0 - smoothstep(0.0, 0.21, p.y));
-  c = mix(c, vec3(0.027, 0.05, 0.094), 0.6 * uNight * smoothstep(0.5, 1.0, p.y));
-  c += (hash(gl_FragCoord.xy * 0.017 + fract(uTime)) - 0.5) / 160.0; // no bands in the dusk
+  // darker behind the bar, and in the water behind the links
+  c *= 1.0 - 0.42 * (1.0 - smoothstep(0.0, 0.21, p.y));
+  c = mix(c, vec3(0.09, 0.035, 0.035), 0.8 * uShade * smoothstep(0.02, 0.24, -up));
+  c += (hash(gl_FragCoord.xy * 0.017 + fract(uTime)) - 0.5) / 160.0; // no bands in the sky
   o = vec4(clamp(c, 0.0, 1.0) * alpha, alpha);
 }`;
 
-const NAMES = ['uRes', 'uTime', 'uLine', 'uCover', 'uSunY', 'uSunR', 'uNight', 'uRise', 'uWord', 'uSky', 'uSwell', 'uGrain', 'uName'] as const;
+const NAMES = ['uRes', 'uTime', 'uLine', 'uCover', 'uSunY', 'uSunR', 'uShade', 'uRise', 'uWord', 'uSky', 'uSwell', 'uGrain', 'uName'] as const;
 /** line: the horizon, sunY: the sun's height above it, sunR: its size, all in screen heights. The rest runs from 0 to 1. */
-export type Evening = { line: number; cover: number; sunY: number; sunR: number; night: number; rise: number };
+export type Evening = { line: number; cover: number; sunY: number; sunR: number; shade: number; rise: number };
 
 export async function evening(canvas: HTMLCanvasElement, font: string, lost: () => void) {
   const gl = canvas.getContext('webgl2', { antialias: false, premultipliedAlpha: true, powerPreference: 'high-performance' });
@@ -114,7 +100,7 @@ export async function evening(canvas: HTMLCanvasElement, font: string, lost: () 
     const high = c.height / dpr / h; gl.uniform4f(u.uWord, edge / h, high, wide / h, upright ? 0 : 1); return high;
   };
   const draw = (now: Evening, time: number) => {
-    gl.uniform2f(u.uRes, canvas.width, canvas.height); gl.uniform1f(u.uTime, time); gl.uniform1f(u.uLine, now.line); gl.uniform1f(u.uCover, now.cover); gl.uniform1f(u.uSunY, now.sunY); gl.uniform1f(u.uSunR, now.sunR); gl.uniform1f(u.uNight, now.night); gl.uniform1f(u.uRise, now.rise);
+    gl.uniform2f(u.uRes, canvas.width, canvas.height); gl.uniform1f(u.uTime, time); gl.uniform1f(u.uLine, now.line); gl.uniform1f(u.uCover, now.cover); gl.uniform1f(u.uSunY, now.sunY); gl.uniform1f(u.uSunR, now.sunR); gl.uniform1f(u.uShade, now.shade); gl.uniform1f(u.uRise, now.rise);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
   const bad = (e: Event) => { e.preventDefault(); lost(); };

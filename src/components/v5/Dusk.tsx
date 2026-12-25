@@ -1,6 +1,6 @@
 'use client';
-// PRD section 12, the footer (Arun approved the mockups, 25 Dec). The last wave covers the beach, the view lifts from the water to a sunset, the sun goes
-// down behind REGENT TRAVELS on the horizon, and the links come up over the dark sea. The horizon rides on top of them, so they fit any screen.
+// PRD section 12, the footer (Arun approved the mockups, 25 Dec). The last wave covers the beach, the view lifts from the water to a sunset, REGENT
+// TRAVELS stands up on the horizon before the setting sun, and the links come up over the water. The horizon rides on top of them, so they fit any screen.
 // Contact details are from regenttravels.net. All links are placeholders (Arun) except the credit. The short lines are draft copy.
 import { useRef } from 'react';
 import { gsap } from 'gsap';
@@ -22,7 +22,7 @@ export function Dusk() {
 
   usePage(() => {
     const el = root.current!, page = el.closest<HTMLElement>('.v5-page')!, stage = el.querySelector<HTMLElement>('.v5-dusk-stage')!, foot = el.querySelector<HTMLElement>('.v5-foot')!;
-    const now: Evening = { line: -0.2, cover: 0.1, sunY: 0.17, sunR: 0.08, night: 0, rise: 0 }, big = { up: 0 }; // up: the big sun is lifted until it clears the name
+    const now: Evening = { line: -0.2, cover: 0.1, sunY: 0.17, sunR: 0.08, shade: 0, rise: 0 }, big = { up: 0 }; // up: the big sun is lifted until it clears the name
     let show: Awaited<ReturnType<typeof evening>> | undefined, tl: gsap.core.Timeline | undefined, left = false, here = false, W = 1, H = 1, high = 0.14, line = 0;
 
     const follow = () => {
@@ -30,7 +30,8 @@ export function Dusk() {
       const t = -el.getBoundingClientRect().top / stage.clientHeight * 100;
       tl.time(gsap.utils.clamp(0, DUSK_END, t));
       stage.style.visibility = t > 0 ? 'visible' : 'hidden';
-      line = Math.min(now.line, foot.getBoundingClientRect().top / stage.clientHeight); // the links push the horizon up
+      const top = foot.getBoundingClientRect().top / stage.clientHeight;
+      now.shade = gsap.utils.clamp(0, 1, (1 - top) / 0.4); line = Math.min(now.line, top); // the links push the horizon up
       page.classList.toggle('is-end', t > DUSK_END && (line - high) * stage.clientHeight < 96); // no room left for the bar above the name
     };
     const quiet = onScroll(follow);
@@ -41,7 +42,7 @@ export function Dusk() {
       follow();
     };
     const ro = new ResizeObserver(size), seen = new IntersectionObserver((all) => { here = all.at(-1)!.isIntersecting; });
-    const lie = () => { // no motion, or no graphics card: the night as a picture
+    const lie = () => { // no motion, or no graphics card: the sunset as a picture
       if (left || el.classList.contains('is-flat')) return;
       tl?.revert(); tl = undefined; show?.stop(); show = undefined; near.disconnect(); seen.disconnect(); ro.disconnect(); page.classList.remove('is-end');
       stage.removeAttribute('style'); el.classList.add('is-flat');
@@ -62,10 +63,9 @@ export function Dusk() {
       tl = gsap.timeline({ paused: true, defaults: { ease: 'none' } })
         // the view lifts from the water to the horizon, and gold runs over the sea towards us
         .to(now, { line: 0.58, duration: 72, ease: 'sine.inOut' }, 0).to(now, { cover: 1.9, duration: 62 }, 0).to(now, { sunY: 0.1, duration: 58, ease: 'sine.out' }, 0)
-        // the name stands up as the sun goes down behind it
+        // the name stands up as the sun sinks behind it
         .to(now, { sunR: 0.154, sunY: 0.03, duration: 46, ease: 'sine.inOut' }, 58).to(big, { up: 1, duration: 46, ease: 'sine.inOut' }, 58)
         .to(now, { rise: 1, duration: 40 }, 64)
-        .to(now, { sunY: -0.18, duration: 34, ease: 'sine.in' }, 114).to(big, { up: 0, duration: 34, ease: 'sine.in' }, 114).to(now, { night: 1, duration: 42, ease: 'sine.inOut' }, 114)
         .set({}, {}, DUSK_END);
       ro.observe(stage); ro.observe(foot); seen.observe(stage); near.observe(el);
       gsap.ticker.add(tick);
