@@ -113,7 +113,7 @@ export function painter(canvas: HTMLCanvasElement | OffscreenCanvas, base: strin
     const part = parts.find(({ fixed }) => fixed.every(([k, v]) => scene[k as keyof typeof scene] === v))!;
     prepare(part);
     const { prog, u } = part;
-    if (!seen || !u || !look.W) return; // until its shader is ready the last picture stays
+    if ((!seen && shown) || !u || !look.W) return; // until its shader is ready the last picture stays
     gl.useProgram(prog);
     // Slower graphics cards get a softer picture before they get a slower one.
     if (time > 3) {

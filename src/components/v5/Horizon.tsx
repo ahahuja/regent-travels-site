@@ -90,7 +90,7 @@ export function Horizon() {
     size();
     const ro = new ResizeObserver(size);
     ro.observe(stage);
-    const io = new IntersectionObserver(([e]) => { look.seen = e.isIntersecting; });
+    const io = new IntersectionObserver(([e]) => { look.seen = e.isIntersecting; if (!look.seen) shown(); }); // reloaded further down the page, the loader has no picture to wait for
     io.observe(stage);
 
     let from = scrollY;
