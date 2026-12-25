@@ -8,7 +8,7 @@ import { onScroll, prefersReducedMotion } from '@/engine';
 import { usePage } from '@/engine/next';
 import { Btn } from './Btn';
 import type { Now, theatre } from './journeys';
-import { AHEAD, EACH, FIRST, TRIPS_END } from './trips';
+import { AHEAD, EACH, FIRST, FLY, TRIPS_END } from './trips';
 import { Hand, speak } from './Words';
 
 const TRIPS = [
@@ -40,7 +40,7 @@ export function Journeys() {
     const mm = gsap.matchMedia();
     const lie = () => { // no motion, or no graphics card: the three photos, each on a screen of its own
       if (left || el.classList.contains('is-flat')) return;
-      mm.revert(); tl = undefined; show?.stop(); show = undefined; near.disconnect();
+      mm.revert(); gsap.set(el.querySelectorAll('.v5-beat, .v5-cta'), { clearProps: 'all' }); tl = undefined; show?.stop(); show = undefined; near.disconnect();
       el.classList.add('is-flat');
       follow();
     };
@@ -63,20 +63,20 @@ export function Journeys() {
         tl = gsap.timeline({ paused: true, defaults: { ease: 'none' }, onUpdate: paint });
         tl.add(speak('.v5-trips-intro', 30), 10).to('.v5-trips-intro', { autoAlpha: 0, y: 34, duration: 10, ease: 'power2.in' }, AHEAD + 40);
         TRIPS.forEach(({ id }, i) => {
-          const at = AHEAD + FIRST + i * EACH, both = `.v5-${id}, .v5-${id}-white`;
+          const at = AHEAD + FIRST + i * EACH, fly = i === 2 ? FLY : 0, both = `.v5-${id}, .v5-${id}-white`;
           gsap.set(`${both}, .v5-trip-${id} .v5-cta`, { autoAlpha: 0 });
           tl!.set(now, { city: i, rise: 0, sun: 0, cam: 1, bloom: 0, near: 0, words: 0 }, at)
-            .to(now, { rise: 1, duration: 56 }, at)
-            .to(now, { cam: 0, duration: 88, ease: 'sine.inOut' }, at)
-            .to(now, { sun: 1, duration: 84, ease: 'sine.inOut' }, at + 4)
+            .to(now, { rise: 1, duration: 50 }, at)
+            .to(now, { cam: 0, duration: fly ? 44 : 88, ease: 'sine.inOut' }, at + (fly ? 72 : 0)) // Dubai stands still first, seen from high up, then we fly down into it
+            .to(now, { sun: 1, duration: 56, ease: 'sine.inOut' }, at + 4)
             .to(now, { words: 1, duration: 22 }, at + 20)
-            .to(now, { bloom: 1, duration: 38, ease: 'sine.in' }, at + 76)
-            .to(now, { near: 1, duration: EACH - 100, ease: 'sine.out' }, at + 100)
+            .to(now, { bloom: 1, duration: 38, ease: 'sine.in' }, at + 76 + fly)
+            .to(now, { near: 1, duration: EACH - 100, ease: 'sine.out' }, at + 100 + fly)
             .set(both, { autoAlpha: 1 }, at + 28).add(speak(`.v5-${id}`, 24), at + 28).add(speak(`.v5-${id}-white`, 24), at + 28)
-            .fromTo(`.v5-trip-${id} .v5-cta`, { autoAlpha: 0, y: 26 }, { autoAlpha: 1, y: 0, duration: 12, ease: 'power2.out' }, at + 104);
+            .fromTo(`.v5-trip-${id} .v5-cta`, { autoAlpha: 0, y: 26 }, { autoAlpha: 1, y: 0, duration: 12, ease: 'power2.out' }, at + 104 + fly);
           if (i < TRIPS.length - 1) { // a clean page slides over it, and the next place rises from that
-            tl!.fromTo('.v5-sheet', { y: 0, yPercent: 104 }, { yPercent: 0, duration: 25, immediateRender: !i }, at + EACH - 25).to(canvas, { yPercent: -14, duration: 25 }, at + EACH - 25)
-              .set(`${both}, .v5-trip-${id} .v5-cta`, { autoAlpha: 0 }, at + EACH).set(canvas, { yPercent: 0 }, at + EACH).set('.v5-sheet', { yPercent: 104 }, at + EACH);
+            tl!.fromTo('.v5-sheet', { y: 0, yPercent: 112 }, { yPercent: 0, duration: 25, immediateRender: !i }, at + EACH - 25).to(canvas, { yPercent: -14, duration: 25 }, at + EACH - 25)
+              .set(`${both}, .v5-trip-${id} .v5-cta`, { autoAlpha: 0 }, at + EACH).set(canvas, { yPercent: 0 }, at + EACH).set('.v5-sheet', { yPercent: 112 }, at + EACH);
           }
         });
         follow();
