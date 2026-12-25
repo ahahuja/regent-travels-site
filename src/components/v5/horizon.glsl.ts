@@ -577,6 +577,7 @@ void main() {
   c *= .82;
   c = (c * (2.51 * c + .03)) / (c * (2.43 * c + .59) + .14);
   c = pow(clamp(c, 0., 1.), vec3(1. / 2.2));
+  c = max(mix(vec3(dot(c, vec3(.2126, .7152, .0722))), c, 1.25), 0.); // 25% more saturation in every scene, as Arun asked
   // The only thing laid over the picture is some shade behind the white words, at the foot and along the top.
   c *= 1. - .50 * smoothstep(.06, -.28, p.y) * (1. - .4 * uSpace) - .16 * smoothstep(uHorizon - .20, uHorizon, p.y);
   c += (hash(gl_FragCoord.xy + fract(uTime) * 91.) - .5) * .022;
