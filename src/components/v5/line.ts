@@ -117,7 +117,7 @@ export function artist(canvas: HTMLCanvasElement, photo: HTMLImageElement, groun
       const u = mix(0.01, APEX, 1 - (1 - part(t, 2, 62)) ** 1.6) + part(t, 62, 80) * 0.012;
       const i = u * 700, [p, q] = [along(Math.floor(i) / 700), along(Math.ceil(i) / 700)], f = i % 1;
       const rides: XY = [mix(p[0], q[0], f), mix(p[1], q[1], f)], held = route[Math.round((APEX + 0.012) * 700)];
-      const small = unit * (tall ? 0.0445 : 0.089) * soft(part(t, 0, 10));
+      const small = unit * (tall ? 0.028 : 0.045) * soft(part(t, 0, 10));
       if (t < 78) return [...rides, small];
       const behind: XY = tall ? [X(0.733), h - A * 0.686] : [X(0.785), h - A * 0.7], big = unit * (tall ? 0.115 : 0.194);
       const up = soft(part(t, 78, 120));
@@ -176,13 +176,13 @@ export function artist(canvas: HTMLCanvasElement, photo: HTMLImageElement, groun
       if (photo.naturalWidth) { // it grows less than the door does, so it stays far away until we are in
         g.save(); g.clip(inside); g.translate(...from); g.scale(1 / near, 1 / near); g.translate(-to[0], -to[1]);
         const [ax, ay] = zoomed([x, top]), [bx, by] = zoomed([x + w, h]), box = [Math.max(0, ax), Math.max(0, ay), Math.min(W, bx), Math.min(H, by)];
-        const ratio = photo.naturalWidth / photo.naturalHeight, full = Math.max(W, H * ratio), first = high * 1.12 * ratio;
-        const iw = Math.max(mix(first, full, k), box[2] - box[0], (box[3] - box[1]) * ratio), ih = iw / ratio, focus = tall ? 0.47 : 0.5;
+        const ratio = photo.naturalWidth / photo.naturalHeight, full = Math.max(W, H * ratio), first = Math.max(high * ratio, w) * 1.12;
+        const iw = Math.max(mix(first, full, k), box[2] - box[0], (box[3] - box[1]) * ratio), ih = iw / ratio;
         const keep = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
-        g.drawImage(photo, keep(mix(x + w / 2 - first * 0.47, (W - full) * focus, k), box[2] - iw, box[0]), keep(mix(top - high * 0.026, (H - full / ratio) / 2, k), box[3] - ih, box[1]), iw, ih);
+        g.drawImage(photo, keep(mix(x + (w - first) * 0.6, (W - full) * (tall ? 0.6 : 0.5), k), box[2] - iw, box[0]), keep(mix(top + (high - first / ratio) * 0.6, (H - full / ratio) * 0.62, k), box[3] - ih, box[1]), iw, ih);
         if (go) { // the shade the white words and the bar stand on
           const shade = g.createLinearGradient(0, 0, 0, H);
-          for (const [at, a] of [[0, 0.35], [0.2, 0], [0.45, 0], [0.88, 0.78], [1, 0.78]]) shade.addColorStop(at, `rgb(30 8 4 / ${a * go})`);
+          for (const [at, a] of [[0, 0.45], [0.22, 0], [0.45, 0], [0.9, 0.75], [1, 0.75]]) shade.addColorStop(at, `rgb(2 26 26 / ${a * go})`);
           g.fillStyle = shade; g.fillRect(0, 0, W, H);
         }
         g.restore();

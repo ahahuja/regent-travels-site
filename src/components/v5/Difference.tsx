@@ -50,7 +50,7 @@ export function Difference() {
       const top = el.getBoundingClientRect().top;
       tl?.time(gsap.utils.clamp(0, LAST, -top / stage.clientHeight * 100));
       el.classList.toggle('is-here', top <= 0);
-      // over the white page the bar is ink; over the canyon it is white again
+      // over the white page the bar is ink; over the photo it is white again
       if (top < 46) { page.classList.toggle('is-light', now.t < (upright.matches ? 273 : 261)); page.classList.remove('is-page'); }
     };
     const quiet = onScroll(follow);
@@ -84,7 +84,7 @@ export function Difference() {
     <section ref={root} className="v5-tale" aria-labelledby="v5-difference">
       <div className="v5-tale-stage">
         <h2 id="v5-difference" className="v5-unseen">The Regent difference</h2>
-        <img className="v5-unseen" src="/v5/canyon.webp" alt="" />
+        <img className="v5-unseen" src="/v5/seacave.webp" alt="" />
         <canvas className="v5-floor" aria-hidden="true" />
         <canvas aria-hidden="true" />
         {TELLS.map((tell) => <div key={tell.id} className="v5-tell"><canvas aria-hidden="true" />{words(tell)}</div>)}
