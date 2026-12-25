@@ -27,14 +27,20 @@ void main() {
     vec2 stir = vec2(noise(p * 2.6 + vec2(uTime * 0.05, 3.0)) - 0.5, noise(p * 3.1 + vec2(7.0, uTime * 0.04)) - 0.5) * 0.006 * smoothstep(0.03, 0.4, d), at = vec2(x + 0.4875 + 0.004 * sin(uTime * 0.05), v) + stir;
     vec4 sky = texture(uSky, at); vec3 s = sky.rgb;
     float sun = length(vec2(x, (up - 0.03 * wide) / wide)); s += vec3(1.0, 0.62, 0.22) * (0.16 + 0.03 * sin(uTime * 0.6)) * exp(-sun * 11.0);
-    float foot = wide * mix(0.013, 0.0215, uWord.w), t = up + foot, m = name(vec2(p.x, t)), rim = m * (1.0 - name(vec2(p.x, t + 0.003))), low = clamp(1.0 - t / uWord.y, 0.0, 1.0);
-    vec3 ink = mix(vec3(0.085, 0.15, 0.285), vec3(0.2, 0.17, 0.235), low) + vec3(0.85, 0.42, 0.12) * mix(0.25, 0.75, uWord.w) * low * low * exp(-pow(x * 8.0, 2.0));
-    ink = mix(ink, vec3(1.0, 0.86, 0.6), rim * 0.55);
+    float foot = wide * mix(0.013, 0.0215, uWord.w), t = up + foot, m = name(vec2(p.x, t)), low = clamp(1.0 - t / uWord.y, 0.0, 1.0), warm = exp(-abs(x) * 5.5);
+    // The name has the sun behind it: its face is as cool and as bright as the shaded side of the clouds, lit from below by them, with the sky spilling over its edges.
+    vec3 near = textureLod(uSky, at, 7.0).rgb, ink = mix(vec3(0.21, 0.27, 0.375), mix(vec3(0.47, 0.5, 0.59), vec3(0.93, 0.62, 0.42), warm), low * low * mix(0.45, 0.9, uWord.w)) * 0.86 + near * 0.12;
+    vec2 to = normalize(vec2(-x, 0.012)) * 0.0022; float rim = m * (1.0 - name(vec2(p.x + to.x, t + to.y + 0.0012)));
+    ink += vec3(1.0, 0.52, 0.18) * mix(0.24, 0.42, uWord.w) * exp(-sun * 13.0);
+    ink = mix(ink, vec3(1.0, 0.85, 0.6), rim * mix(0.28, 0.95, warm));
+    // and it throws a soft shadow over the clouds towards us
+    float veil = 0.0; for (int i = 0; i < 6; i++) { float r = float(i) * 0.5; veil += name(vec2(mid.x + (p.x - mid.x) / (1.0 + d * 0.9) + (r - 1.25) * 0.02 * (0.2 + d * 6.0) + stir.x * 5.0, max(d - foot * 0.2, 0.0) * (1.1 + 0.1 * r) + 0.004)); }
+    s *= 1.0 - vec3(0.3, 0.25, 0.17) * veil / 6.0 * sky.a * smoothstep(0.24, 0.0, d);
     s = mix(s, ink, m * (1.0 - sky.a));
     // a little mist around the feet of the letters
     float mist = smoothstep(0.38, 0.75, puff(vec2(p.x * 3.4 - uTime * 0.018, p.y * 8.0 + uTime * 0.006))) * exp(-pow((t - foot * 0.55) / (foot * 0.62), 2.0)) * uRise;
-    s = mix(s, mix(vec3(0.5, 0.52, 0.6), vec3(1.0, 0.76, 0.46), exp(-abs(x) * 5.0)), mist * 0.62);
-    s = mix(s, vec3(0.03, 0.075, 0.14), 0.78 * uShade * smoothstep(0.06, 0.3, -up)); // darker behind the links
+    s = mix(s, mix(vec3(0.7, 0.71, 0.77), vec3(1.0, 0.8, 0.56), exp(-abs(x) * 5.0)), mist * 0.62);
+    s = mix(s, vec3(0.845, 0.855, 0.895), 0.72 * uShade * smoothstep(0.02, 0.2, -up)); // paler behind the links
     c = vec4(s, 1.0);
   } else if (uDark > 0.0) { // the plane's shadow on the sand, softer the higher it flies
     float dark = 0.0, soft = 0.006 + 0.05 * length(uDrop); vec2 q = vec2((p.x - uDrop.x) / asp, 1.0 - p.y + uDrop.y);
@@ -45,13 +51,14 @@ void main() {
     vec2 q = p - vec2(asp / 2.0, 0.5); float thick = 0.0, glow = 0.0;
     for (int i = 0; i < 3; i++) {
       float k = fract(uTravel + float(i) / 3.0), w = sin(3.1416 * k); vec2 r = q * mix(0.8, 3.8, k) + vec2(3.7, 9.1) * float(i + 1) + vec2(uTime * 0.02, 0.0);
-      float d = puff(r); thick += w * d; glow += w * (d - puff(r + vec2(-0.16, -0.24)));
+      // the billows are the photo's own clouds
+      vec3 real = texture(uSky, vec2(0.21 + 0.37 * float(i) + uTime * 0.0015, 0.8) + q * vec2(1.0, 1.25) * mix(0.09, 0.24, k)).rgb; float d = puff(r); thick += w * d; glow += w * dot(real, vec3(0.333));
     }
-    thick *= 0.52; float much = uCloud + uPart * (p.y - uLine) * 1.5, a = smoothstep(1.02 - much, 1.32 - much, thick + 0.22), lit = clamp(0.72 + glow * 2.7 - (thick - 0.45) * 0.5, 0.0, 1.0);
-    vec3 day = mix(vec3(0.8, 0.86, 0.925), vec3(1.0, 0.992, 0.975), lit), late = mix(vec3(0.44, 0.5, 0.6), vec3(1.0, 0.83, 0.6), lit * clamp(1.15 - length(q * vec2(0.7, 1.0)), 0.25, 1.0));
+    thick *= 0.52; float much = uCloud + uPart * (p.y - uLine) * 1.5, a = smoothstep(1.02 - much, 1.32 - much, thick + 0.22), lit = clamp((glow / 1.73 - 0.36) * 2.7, 0.0, 1.0);
+    vec3 day = mix(vec3(0.8, 0.86, 0.925), vec3(1.0, 0.992, 0.975), lit), late = mix(vec3(0.63, 0.67, 0.75), vec3(1.0, 0.875, 0.7), lit * clamp(1.25 - length(q * vec2(0.6, 0.8)), 0.45, 1.0));
     c = mix(c, vec4(mix(day, late, uPart), 1.0), a);
   }
-  c.rgb *= 1.0 - 0.42 * (1.0 - smoothstep(0.0, 0.21, p.y)); // darker behind the bar
+  c.rgb *= 1.0 - 0.42 * mix(1.0, smoothstep(0.02, 0.3, uLine), uAbove) * (1.0 - smoothstep(0.0, 0.21, p.y)); // darker behind the bar
   c.rgb += (noise(gl_FragCoord.xy * 0.73 + fract(uTime) * 61.0) - 0.5) / 160.0 * c.a; // no bands in the sky
   o = vec4(clamp(c.rgb, 0.0, 1.0), c.a);
 }`;

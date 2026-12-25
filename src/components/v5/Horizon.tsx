@@ -120,14 +120,22 @@ export function Horizon() {
     const touch = (e: TouchEvent) => { finger = e.touches.length > 0; wait(); };
     for (const type of ['touchstart', 'touchend', 'touchcancel'] as const) addEventListener(type, touch, { passive: true });
 
-    // The loader's sun keeps rising and dipping until the fonts are in and the first frame is really on the screen.
-    // Then it hands over to the real one, which comes up in the same spot.
+    // The loader's shade stays down, light leaking under it, until the fonts are in and the first frame is really on the screen.
+    // Then it goes up, the sun rises in the window, and we go through it. The scene is moved over so that its sun stands in the pane.
+    const pane = page.querySelector('.v5-pane')!.getBoundingClientRect(), through = 1.7 * Math.max(look.W / pane.width, look.H / pane.height);
     const intro = gsap.timeline({ paused: true })
-      .to('.v5-veil', { autoAlpha: 0, duration: 1.2, ease: 'power2.inOut' }, 0)
-      .to(rise, { y: 0, day: 0, duration: 2.8, ease: 'power2.out' }, 0.2)
-      .add(speak('.v5-hero', 2.2), 0.5)
-      .from('.v5-top, .v5-cta, .v5-line', { opacity: 0, duration: 1.2 }, 1.1);
-    const least = new Promise((done) => setTimeout(done, Math.max(0, 1600 - performance.now()))); // one full rise, so it never just flashes
+      .set('.v5-shade', { animation: 'none', yPercent: -13 }, 0).set('.v5-leak', { animation: 'none' }, 0)
+      .set('.v5-hero', { opacity: 0 }, 0).set('.v5-hero', { opacity: 1 }, 2)
+      .to('.v5-pane', { autoAlpha: 0, duration: 0.5 }, 0)
+      .to('.v5-shade', { yPercent: -103, duration: 1.1, ease: 'power2.inOut' }, 0.05)
+      .to('.v5-dim, .v5-leak', { opacity: 0, duration: 1, ease: 'power1.inOut' }, 0.1)
+      .to(rise, { y: 0, day: 0, duration: 2.6, ease: 'power2.out' }, 0.1)
+      .to('.v5-cabin', { scale: through, duration: 1.7, ease: 'power3.in' }, 0.75)
+      .fromTo('.v5-stage canvas', { xPercent: -27 }, { xPercent: 0, duration: 1.35, ease: 'power2.inOut', clearProps: 'transform' }, 0.95)
+      .set('.v5-veil', { autoAlpha: 0 }, 2.45)
+      .add(speak('.v5-hero', 2.2), 2)
+      .from('.v5-top, .v5-cta, .v5-line', { opacity: 0, duration: 1.2 }, 2.2);
+    const least = new Promise((done) => setTimeout(done, Math.max(0, 1300 - performance.now()))); // long enough to see where we are
     Promise.all([first, document.fonts.ready, least]).then(() => { if (!left) intro.play(); });
 
     // The journey.

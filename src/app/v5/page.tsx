@@ -26,6 +26,9 @@ const squarePeg = localFont({ src: './fonts/square-peg.woff2', weight: '400', di
 export default function HomeV5() {
   return (
     <div className={`v5-page ${outfit.variable} ${squarePeg.variable}`}>
+      {/* The loader: a cabin window with its shade down. Horizon.tsx lifts it and takes us through. First in the page, so that nothing shows before it. */}
+      <link rel="preload" as="image" href="/v5/window.webp" fetchPriority="high" />
+      <div className="v5-veil" aria-hidden="true"><div className="v5-cabin"><i className="v5-wall" /><i className="v5-pane" /><i className="v5-frame" /><i className="v5-dim" /><div className="v5-recess"><i className="v5-shade" /></div><i className="v5-leak" /></div></div>
       <Nav />
       <Horizon />
       <Places />
@@ -36,7 +39,6 @@ export default function HomeV5() {
       <Post />
       <Sea />
       <Dusk />
-      <div className="v5-veil" aria-hidden="true"><i /></div>
     </div>
   );
 }
