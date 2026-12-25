@@ -34,7 +34,7 @@ export function Sea() {
       const w = stage.clientWidth, h = stage.clientHeight;
       if (show && (w !== W || h !== H)) {
         W = w; H = h;
-        const big = Math.min(w / h > 0.8 ? w * 0.206 : (w - 2 * parseFloat(getComputedStyle(ask).left)) / 3.25, (ask.offsetTop - Math.min(138, h * 0.24)) / 1.5);
+        const big = 0.9 * Math.min(w / h > 0.8 ? w * 0.206 : (w - 2 * parseFloat(getComputedStyle(ask).left)) / 3.25, (ask.offsetTop - Math.min(138, h * 0.24)) / 1.5);
         show.size(w, h, { foot: (ask.offsetTop + h * 0.17) / 2 + big * 0.6, big }); // in the middle between the water and the button
       }
       follow();
