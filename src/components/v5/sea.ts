@@ -68,8 +68,8 @@ export type Lines = { foot: number; big: number };
 
 // The four places, as shares of the screen: left end, baseline and lean.
 const PLACES = {
-  wide: [['Santorini', 0.12, 0.545, 4], ['Kyoto', 0.6, 0.53, -3], ['Venice', 0.27, 0.86, 3], ['Agra', 0.71, 0.85, -4]],
-  tall: [['Santorini', 0.12, 0.385, 4], ['Kyoto', 0.5, 0.54, -4], ['Venice', 0.14, 0.71, 3], ['Agra', 0.54, 0.87, -4]],
+  wide: [['Santorini', 0.225, 0.48, 4], ['Kyoto', 0.58, 0.47, -3], ['Venice', 0.3, 0.765, 3], ['Agra', 0.6, 0.755, -4]],
+  tall: [['Santorini', 0.15, 0.36, 4], ['Kyoto', 0.43, 0.5, -4], ['Venice', 0.19, 0.645, 3], ['Agra', 0.48, 0.785, -4]],
 } as const;
 
 const blur = (src: Float32Array, w: number, h: number, r: number) => { // three box blurs are as good as a soft one

@@ -3,7 +3,7 @@
 const vert = '#version 300 es\nin vec2 a; void main() { gl_Position = vec4(a, 0, 1); }';
 const frag = `#version 300 es
 precision highp float;
-uniform vec2 uRes; uniform float uTime, uLine, uCover, uSunY, uSunR, uNight, uRise, uShade; uniform vec4 uWord; // uWord: left, height, width, 1 for letters that come one by one
+uniform vec2 uRes; uniform float uTime, uLine, uCover, uSunY, uSunR, uNight, uRise; uniform vec4 uWord; // uWord: left, height, width, 1 for letters that come one by one
 uniform sampler2D uSky, uSwell, uGrain, uName;
 out vec4 o;
 float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -58,17 +58,16 @@ void main() {
     c = mix(c, mix(vec3(0.11, 0.105, 0.17), vec3(0.035, 0.055, 0.094), uNight), m * 0.72 * (0.75 + 0.5 * clamp(0.6 - L, 0.0, 1.0)));
     alpha = 1.0 - smoothstep(uCover - 0.5, uCover, d + a.b * 0.25);
   }
-  // darker behind the bar, and behind the words at the foot
+  // darker behind the bar, and at night behind the links
   c *= 1.0 - mix(0.42, 0.25, uNight) * (1.0 - smoothstep(0.0, 0.21, p.y));
-  float corner = length(vec2(p.x / max(asp * 0.8, 1.0), (1.0 - p.y) / 0.9)); c = mix(c, vec3(0.1, 0.031, 0.02), uShade * 0.72 * (1.0 - smoothstep(0.0, 0.72, corner)));
   c = mix(c, vec3(0.027, 0.05, 0.094), 0.6 * uNight * smoothstep(0.5, 1.0, p.y));
   c += (hash(gl_FragCoord.xy * 0.017 + fract(uTime)) - 0.5) / 160.0; // no bands in the dusk
   o = vec4(clamp(c, 0.0, 1.0) * alpha, alpha);
 }`;
 
-const NAMES = ['uRes', 'uTime', 'uLine', 'uCover', 'uSunY', 'uSunR', 'uNight', 'uRise', 'uShade', 'uWord', 'uSky', 'uSwell', 'uGrain', 'uName'] as const;
+const NAMES = ['uRes', 'uTime', 'uLine', 'uCover', 'uSunY', 'uSunR', 'uNight', 'uRise', 'uWord', 'uSky', 'uSwell', 'uGrain', 'uName'] as const;
 /** line: the horizon, sunY: the sun's height above it, sunR: its size, all in screen heights. The rest runs from 0 to 1. */
-export type Evening = { line: number; cover: number; sunY: number; sunR: number; night: number; rise: number; shade: number };
+export type Evening = { line: number; cover: number; sunY: number; sunR: number; night: number; rise: number };
 
 export async function evening(canvas: HTMLCanvasElement, font: string, lost: () => void) {
   const gl = canvas.getContext('webgl2', { antialias: false, premultipliedAlpha: true, powerPreference: 'high-performance' });
@@ -115,7 +114,7 @@ export async function evening(canvas: HTMLCanvasElement, font: string, lost: () 
     const high = c.height / dpr / h; gl.uniform4f(u.uWord, edge / h, high, wide / h, upright ? 0 : 1); return high;
   };
   const draw = (now: Evening, time: number) => {
-    gl.uniform2f(u.uRes, canvas.width, canvas.height); gl.uniform1f(u.uTime, time); gl.uniform1f(u.uLine, now.line); gl.uniform1f(u.uCover, now.cover); gl.uniform1f(u.uSunY, now.sunY); gl.uniform1f(u.uSunR, now.sunR); gl.uniform1f(u.uNight, now.night); gl.uniform1f(u.uRise, now.rise); gl.uniform1f(u.uShade, now.shade);
+    gl.uniform2f(u.uRes, canvas.width, canvas.height); gl.uniform1f(u.uTime, time); gl.uniform1f(u.uLine, now.line); gl.uniform1f(u.uCover, now.cover); gl.uniform1f(u.uSunY, now.sunY); gl.uniform1f(u.uSunR, now.sunR); gl.uniform1f(u.uNight, now.night); gl.uniform1f(u.uRise, now.rise);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
   const bad = (e: Event) => { e.preventDefault(); lost(); };
