@@ -55,8 +55,8 @@ export function resetScroll() {
   state.y = 0;
   state.velocity = 0;
 }
-export function scrollToTarget(target: string | HTMLElement | number) {
-  if (lenis) lenis.scrollTo(target, { duration: 1.8, easing: (t) => 1 - Math.pow(1 - t, 4) });
+export function scrollToTarget(target: string | HTMLElement | number, duration = 1.8, easing = (t: number) => 1 - Math.pow(1 - t, 4)) {
+  if (lenis) lenis.scrollTo(target, { duration, easing });
   else if (typeof target === 'number') scrollTo({ top: target });
   else (typeof target === 'string' ? document.querySelector(target) : target)?.scrollIntoView();
 }

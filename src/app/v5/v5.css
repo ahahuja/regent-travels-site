@@ -37,23 +37,32 @@
 @keyframes v5-dawn { from { translate: 0 11vh; } }
 
 /* One block of words for every picture: handwriting, capitals, and a sentence as wide as the capitals. Same size, same place. */
-.v5-beat { position: absolute; top: calc(var(--v5-horizon) + 1.5vh); left: var(--v5-edge); width: min-content; text-shadow: 0 0 1.4em rgb(0 0 0 / 0.28); }
+.v5-beat { position: absolute; top: calc(var(--v5-horizon) + 1.5vh); left: var(--v5-edge); width: min-content; filter: drop-shadow(0 0 1.4em rgb(0 0 0 / 0.28)); }
 .v5-big { font-size: min(8vw, 13.4vh); font-weight: 900; letter-spacing: -0.035em; line-height: 0.86; }
 .v5-big b { display: block; white-space: nowrap; font-weight: inherit; text-transform: uppercase; }
+.v5-big b > div { white-space: nowrap; }
 .v5-hand { display: block; width: max-content; margin: 0 0 0.02em 0.06em; font: 400 0.8em/0.8 var(--v5-hand), cursive; letter-spacing: 0; -webkit-text-stroke: 0.012em; rotate: -4deg; transform-origin: 0 100%; }
+/* The same line twice: plain text that holds the place, and the one the pen writes, which stands on its baseline. */
+.v5-hand svg { display: inline-block; width: 0.1em; height: 0.1em; margin-right: -0.1em; overflow: visible; vertical-align: baseline; }
+.v5-hand text { font: 400 1000px var(--v5-hand); fill: currentColor; stroke: currentColor; stroke-width: 12px; }
+.v5-hand path { fill: none; stroke: #fff; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 2; stroke-dashoffset: calc(1.02 - 1.02 * clamp(0, (var(--w, 1) - var(--s)) / var(--l), 1)); }
+.v5-hand span { visibility: hidden; }
+.is-still .v5-hand svg { display: none; }
+.is-still .v5-hand span { visibility: visible; }
 b + .v5-hand { margin: 0.08em 0 0 0.02em; }
 .v5-page .v5-text { margin-top: 1.1rem; font-size: 1.1875rem; text-wrap: pretty; }
 .v5-cta { position: absolute; z-index: 6; right: var(--v5-edge); bottom: 7vh; }
 
-.v5-sun { position: absolute; left: 0; top: 0; border-radius: 50%; cursor: grab; touch-action: none; z-index: 5; }
-.v5-sun:focus-visible { outline-offset: 2px; }
-.is-held .v5-sun { cursor: grabbing; }
+.v5-arc { position: absolute; right: calc(var(--v5-edge) - 6px); top: 34vh; translate: 0 -50%; height: 24vh; overflow: visible; fill: none; stroke: var(--v5-white); stroke-linecap: round; pointer-events: none; filter: drop-shadow(0 0 5px rgb(20 34 48 / 0.55)); --p: 0; }
+.v5-arc .way { stroke-width: 1.5; opacity: 0.45; }
+.v5-arc .gone { stroke-width: 2.5; stroke-dasharray: var(--p) 2; }
+.v5-arc .dot { stroke-width: 13; stroke-dasharray: 0 2; stroke-dashoffset: calc(-0.999 * var(--p)); }
 
 /* Reduced motion, or no graphics card: the places as still screens. */
 .is-still .v5-day { height: auto; }
 .is-still .v5-stage { position: relative; height: auto; }
 .is-still .v5-beat { position: relative; inset: 0; box-sizing: border-box; display: grid; grid-template-columns: min-content; align-content: start; width: auto; height: 100vh; padding: calc(var(--v5-top) + 1.5vh) var(--v5-edge) 0; background: 50% 61% / cover; }
-.is-still :is(canvas, .v5-veil, .v5-sun) { display: none; }
+.is-still :is(canvas, .v5-veil, .v5-arc) { display: none; }
 .is-still .v5-cta { position: fixed; }
 .is-still .v5-hero { background-image: url(/v5/still-sea.webp); }
 .is-still .v5-valley { background-image: url(/v5/still-valley.webp); }
@@ -91,7 +100,6 @@ b + .v5-hand { margin: 0.08em 0 0 0.02em; }
   .v5-big b { width: calc(100vw - 2 * var(--v5-edge)); white-space: normal; }
   .v5-page .v5-text { width: calc(100vw - 2 * var(--v5-edge)); font-size: 1.0625rem; }
   .is-still .v5-beat { align-content: end; padding: 0 var(--v5-edge) 102px; }
+  .v5-arc { right: 10px; top: 28vh; height: 20vh; }
   .v5-cta { right: auto; left: var(--v5-edge); bottom: calc(100lvh - 100svh + 28px); }
 }
-/* A finger on the sun should scroll the page. */
-@media (pointer: coarse) { .v5-sun { pointer-events: none; } }
