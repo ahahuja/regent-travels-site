@@ -376,64 +376,45 @@ vec3 citadel(vec2 p, vec3 c) {
 }
 
 // The climb. The Earth is a real sphere of radius 1, and its edge is held on our horizon while we rise.
-// uEarth is laid out by compass bearing and by angle under the edge: by day in the top half, its city lights below.
+// uEarth is a photograph from orbit (NASA), laid out along the edge and by depth under it, in screen heights: 1.95 wide, .78 deep.
 const float LENS = 1.4;
 vec3 orbit(vec2 p, vec3 sky) {
   float rise = smoothstep(.0, .85, uSpace), h = .0006 * pow(200., rise), k = sqrt(h * (2. + h)), high = smoothstep(.35, .85, uSpace);
-  vec3 rd = normalize(vec3(p, LENS)), C = vec3(0., -1., k), S = normalize(vec3(uSun.xy, LENS));
+  vec3 rd = normalize(vec3(p, LENS)), C = vec3(0., -1., k);
   float b = dot(rd, C), hit = b * b - k * k;
   float edge = k * (LENS - sqrt(LENS * LENS + uSun.x * uSun.x)); // where the line is under the sun
   float seen = smoothstep(-uSun.z * .9, uSun.z * 1.2, uSun.y - edge) * high;
-  vec2 q = p - uSun.xy; float d = length(q);
-  // The air seen edge on: a thin bright skin, blue above, burning where the sun is close.
+  vec2 q = p - uSun.xy; float d = length(q), warm = exp(-d * 3.2) * smoothstep(-.12, .02, uSun.y - edge);
+  // The air seen edge on: a thin bright skin, deep blue above it.
   float alt = max((k * k - b * b) / (sqrt(1. + k * k - b * b) + 1.), 0.);
-  float rim = dot(normalize(rd * b - C), S), lit = smoothstep(-.20, .10, rim), burn = exp(-d * 3.2) * smoothstep(-.22, .0, rim);
-  vec3 c = vec3(.035, .14, .42) * exp(-alt / .024) * (lit * .9 + burn * .8) + vec3(.34, .60, .82) * exp(-alt / .0075) * (lit * .8 + burn);
-  c += vec3(1.5, .52, .14) * exp(-alt / .0042) * burn * 1.5 + vec3(.010, .030, .062) * exp(-alt / .012);
-  c += vec3(.80, .88, 1.) * stars(p + 3.) * smoothstep(.01, .05, alt) * (1. - .75 * seen * max(exp(-d * 3.), smoothstep(.1, .4, uSun.y)));
-  c += vec3(.0015, .004, .013) * (1. + 2. * exp(-alt / .09)); // never quite black
+  vec3 c = vec3(.012, .16, .75) * exp(-alt / .021) + vec3(.30, .72, 1.1) * exp(-alt / .0065) * (.8 + warm);
+  c += vec3(.80, .88, 1.) * stars(p + 3.) * smoothstep(.02, .07, alt) * (1. - .75 * seen * exp(-d * 3.));
+  c += vec3(.0008, .003, .014);
   c = mix(sky * mix(1., .25, smoothstep(.0, .5, uSpace) * smoothstep(-.1, .6, p.y)), c, high);
-  c = mix(c, vec3(9., 7.4, 5.6), smoothstep(uSun.z + .001, uSun.z - .001, d) * high);
+  c = mix(c, vec3(9., 8.4, 7.4), smoothstep(uSun.z + .001, uSun.z - .001, d) * high);
   if (hit > 0. && b > 0.) {
     vec3 skin = c;
     float t = k * k / (b + sqrt(hit)), face = max(-dot(rd, rd * t - C), 0.);
-    vec3 N = rd * t - C, U = vec3(0., 1., -k) / (1. + h), A = vec3(0., k, 1.) / (1. + h);
-    float sun = dot(N, S), day = smoothstep(-.05, .16, sun), dusk = smoothstep(-.16, .0, sun) * smoothstep(.20, .0, sun);
-    // The ground, from the height we end at. Until then cloud covers it.
-    float cs = dot(N, U), sn = sqrt(max(1. - cs * cs, 0.));
-    vec2 uv = vec2(.5 + (atan(N.x, dot(N, A)) + (1. - uSpace) * .5) / radians(100.), clamp((atan(1.12 - cs, sn) - .46732) / radians(19.), .004, .996) * .5);
-    vec3 map = pow(textureLod(uEarth, uv, 0.).rgb, vec3(2.2)), lamps = pow(textureLod(uEarth, uv + vec2(0., .5), 0.).rrr, vec3(1.25, 1.7, 2.6));
-    float water = smoothstep(.0, .10, map.b - map.r);
-    vec3 warm = mix(vec3(1.30, .70, .42), vec3(1.02, 1.04, 1.06), smoothstep(.0, .17, sun));
-    map = mix(vec3(dot(map, vec3(.3, .6, .1))), map, .72); // the same milky film as every place before it
-    vec3 land = map * (warm * day * 1.25 + vec3(.010, .017, .036));
-    land += warm * water * pow(max(dot(reflect(rd, N), S), 0.), 42.) * day * 1.6; // the sea holds the sun
-    land += lamps * vec3(1.9, 1.15, .62) * 1.7 * (1. - smoothstep(-.10, .06, sun));
-    // Cloud: a closed floor under the peaks, open weather by the time we see it all.
-    float f = 15. * pow(.12 / h, .65), foot = f * t / (LENS * uRes.y) / max(face, .02);
-    vec2 g = vec2(N.x, dot(N, A)) * f + vec2(uTime * .006, 4.);
-    vec2 bend = vec2(noise(g * .7 + 3.), noise(g * .7 + 19.)) * 1.2;
-    float keep = 1. / (1. + foot * 2.5), n = mix(.5, fbm(g + bend, 6), keep), lift = mix(.5, fbm(g + bend + normalize(vec2(uSun.x, .8)) * .16, 4), keep);
-    if (high < 1.) { // close to, it is heaped
-      float heap = (1. - high) * keep;
-      n = mix(n, heaped(g * 1.3 + bend, 5), heap); lift = mix(lift, heaped(g * 1.3 + bend + normalize(vec2(uSun.x, .8)) * .2, 4), heap);
+    vec3 N = rd * t - C, A = vec3(0., k, 1.) / (1. + h);
+    // The photograph, still rolling past as we slow down.
+    float fit = max(1., uRes.x / uRes.y / 1.85), deep = max(k * (LENS - sqrt(LENS * LENS + p.x * p.x)) - p.y, 0.);
+    vec2 uv = vec2(.5 + (p.x + .03 * sin(uTime * .03)) / (1.95 * fit), deep / (.78 * fit) + .06 + (1. - uSpace) * .5);
+    vec3 far = pow(texture(uEarth, clamp(uv, .002, .998)).rgb, vec3(2.2)) * vec3(1.45, 1.75, 2.05) * (1. + .8 * warm);
+    if (high < 1.) { // close to, cloud lies heaped under the peaks
+      float f = 15. * pow(.12 / h, .65), foot = f * t / (LENS * uRes.y) / max(face, .02), keep = 1. / (1. + foot * 2.5);
+      vec2 g = vec2(N.x, dot(N, A)) * f + vec2(uTime * .006, 4.), bend = vec2(noise(g * .7 + 3.), noise(g * .7 + 19.)) * 1.2;
+      float n = mix(.5, heaped(g * 1.3 + bend, 5), keep), lift = mix(.5, heaped(g * 1.3 + bend + normalize(vec2(uSun.x, .8)) * .2, 4), keep);
+      vec3 near = mix(vec3(.12, .30, .32), mix(vec3(.74, .84, .84), vec3(1.16, 1.08, .96), exp(-abs(q.x) * 1.5)), clamp(.5 + (n - lift) * 3.2 + (n - .5) * .9, 0., 1.)) * (.30 + uDay);
+      far = mix(near, far, high);
     }
-    float open = smoothstep(.45, .92, uSpace), th = mix(-.2, .47, open);
-    float cover = smoothstep(th, th + mix(.35, .26, open), n) * mix(1., .9, open);
-    float body = clamp(.5 + (n - lift) * 3.2 + (n - .5) * .9, 0., 1.), early = .30 + uDay;
-    vec3 near = mix(vec3(.12, .30, .32), mix(vec3(.74, .84, .84), vec3(1.16, 1.08, .96), exp(-abs(q.x) * 1.5)), body) * early;
-    vec3 far = mix(vec3(.50, .56, .70), vec3(1.05), body) * warm * day + mix(vec3(.007, .011, .022), vec3(.020, .028, .046), body) + vec3(.8, .24, .09) * dusk * body * .35;
-    c = mix(land, mix(near, far, high), cover);
     // The same air again, looking down through it.
-    float haze = exp(-face / .085), low = exp(-d * 3.2) * smoothstep(-.30, .0, sun);
-    vec3 veil = vec3(.20, .42, .68) * smoothstep(-.14, .12, sun) + vec3(1.1, .40, .13) * low * .8 + vec3(.010, .028, .058);
-    c = mix(c, mix(sky, veil, high), clamp(haze * mix(.8, .85, high) + high * .10 * day, 0., 1.));
+    c = mix(far, mix(min(sky, vec3(1.)), vec3(.10, .34, .85) + vec3(.9, .8, .6) * warm, high), exp(-face / .07) * .8);
     c = mix(skin, c, smoothstep(0., 2.5, hit * LENS / (2. * k) * uRes.y)); // no hard pixels along the line
   }
   // The glare belongs to the lens, so it lies over everything.
   float turn = atan(q.y, q.x);
   float rays = exp(-abs(sin(turn * 3. + 1.)) * d * 75.) * smoothstep(0., .03, d) * exp(-d * 7.) + pow(noise(vec2(turn * 14., 2.)), 4.) * exp(-d * 13.);
-  c += (vec3(.95, .62, .36) * exp(-d * 10.) + vec3(2.4, 1.9, 1.45) * exp(-d * 32.) + vec3(1., .82, .66) * rays * .55 + vec3(.8, .55, .36) * exp(-abs(q.y) * 220.) * exp(-abs(q.x) * 4.) * .6) * seen;
+  c += (vec3(.55, .62, .70) * exp(-d * 10.) + vec3(2.2, 2.1, 1.9) * exp(-d * 32.) + vec3(1., .95, .88) * rays * .55) * seen;
   return c;
 }
 
@@ -587,7 +568,7 @@ void main() {
   float push = .65 + .35 * uAlps * (1. - uWild) + .35 * uInca * (1. - uSpace);
   c = max(mix(vec3(l), c, 1. + push * (1. - smoothstep(.05, .75, loud))), 0.);
   c = mix(c, c * c * (3. - 2. * c), .3);
-  c *= 1. - .68 * smoothstep(.06, -.28, p.y) * (1. - .5 * uSpace) - .32 * smoothstep(uHorizon - .30, uHorizon, p.y);
+  c *= 1. - .68 * smoothstep(.06, -.28, p.y) * (1. - .25 * uSpace) - .32 * smoothstep(uHorizon - .30, uHorizon, p.y);
   c += (hash(gl_FragCoord.xy + fract(uTime) * 91.) - .5) * .022;
   o = vec4(c, 1.);
 }`;

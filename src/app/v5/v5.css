@@ -26,7 +26,7 @@
 .v5-page .v5-btn:focus-visible { border-radius: 99px; }
 
 .v5-day { position: relative; height: 2283vh; /* 34vh for each step of the timeline, plus the last screen */ }
-.v5-stage { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 560px; overflow: clip; background: var(--v5-night); }
+.v5-stage { position: sticky; top: 0; height: 100vh; overflow: clip; background: var(--v5-night); }
 .v5-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* The loader: the first sun rising and dipping on the line, where the real one is about to come up. */
 .v5-veil { position: fixed; inset: 0; background: var(--v5-night); z-index: 60; pointer-events: none; }
@@ -40,7 +40,7 @@
 .v5-beat { position: absolute; top: calc(var(--v5-horizon) + 1.5vh); left: var(--v5-edge); width: min-content; text-shadow: 0 0 1.4em rgb(0 0 0 / 0.28); }
 .v5-big { font-size: min(8vw, 13.4vh); font-weight: 900; letter-spacing: -0.035em; line-height: 0.86; }
 .v5-big b { display: block; white-space: nowrap; font-weight: inherit; text-transform: uppercase; }
-.v5-hand { display: block; width: max-content; margin: 0 0 0.02em 0.06em; font: 400 1em/0.8 var(--v5-hand), cursive; letter-spacing: 0; -webkit-text-stroke: 0.012em; rotate: -4deg; transform-origin: 0 100%; }
+.v5-hand { display: block; width: max-content; margin: 0 0 0.02em 0.06em; font: 400 0.8em/0.8 var(--v5-hand), cursive; letter-spacing: 0; -webkit-text-stroke: 0.012em; rotate: -4deg; transform-origin: 0 100%; }
 b + .v5-hand { margin: 0.08em 0 0 0.02em; }
 .v5-page .v5-text { margin-top: 1.1rem; font-size: 1.1875rem; text-wrap: pretty; }
 .v5-cta { position: absolute; z-index: 6; right: var(--v5-edge); bottom: 7vh; }
@@ -53,7 +53,7 @@ b + .v5-hand { margin: 0.08em 0 0 0.02em; }
 .is-still .v5-day { height: auto; }
 .is-still .v5-stage { position: relative; height: auto; }
 .is-still .v5-beat { position: relative; inset: 0; box-sizing: border-box; display: grid; grid-template-columns: min-content; align-content: start; width: auto; height: 100vh; padding: calc(var(--v5-top) + 1.5vh) var(--v5-edge) 0; background: 50% 61% / cover; }
-.is-still :is(canvas, .v5-veil, .v5-sun, .v5-hour, .v5-first, .v5-dry, .v5-walk, .v5-high) { display: none; }
+.is-still :is(canvas, .v5-veil, .v5-sun) { display: none; }
 .is-still .v5-cta { position: fixed; }
 .is-still .v5-hero { background-image: url(/v5/still-sea.webp); }
 .is-still .v5-valley { background-image: url(/v5/still-valley.webp); }
@@ -86,12 +86,12 @@ b + .v5-hand { margin: 0.08em 0 0 0.02em; }
 /* Phones: the line sits higher, the capitals take two lines at full width, and the button hangs right under the words. */
 @media (max-aspect-ratio: 4/5) {
   :root:has(.v5-page) { --v5-horizon: 46%; --v5-top: 46vh; }
-  .v5-beat { top: auto; bottom: calc(28px + 52px + 22px); }
+  .v5-beat { top: auto; bottom: calc(100lvh - 100svh + 28px + 52px + 22px); }
   .v5-big { font-size: min(14.5vw, 10.5vh); }
   .v5-big b { width: calc(100vw - 2 * var(--v5-edge)); white-space: normal; }
   .v5-page .v5-text { width: calc(100vw - 2 * var(--v5-edge)); font-size: 1.0625rem; }
   .is-still .v5-beat { align-content: end; padding: 0 var(--v5-edge) 102px; }
-  .v5-cta { right: auto; left: var(--v5-edge); bottom: 28px; }
+  .v5-cta { right: auto; left: var(--v5-edge); bottom: calc(100lvh - 100svh + 28px); }
 }
 /* A finger on the sun should scroll the page. */
 @media (pointer: coarse) { .v5-sun { pointer-events: none; } }

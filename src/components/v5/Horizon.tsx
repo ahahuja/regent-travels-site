@@ -16,18 +16,14 @@ import { frag } from './horizon.glsl';
 
 gsap.registerPlugin(ScrollTrigger);
 
-// Every picture carries the same three: a handwritten line, a headline and a sentence. The PRD names the experiences; the rest is draft copy.
+// One text to a place, always the same three: a handwritten line, a headline and a sentence. The passages between places stay silent.
+// The PRD names the experiences; the rest is draft copy.
 const BEATS = [
-  { id: 'hour', hand: 'Every place has', caps: 'its best hour', text: 'Tell us how you like to travel, and we plan each day around the hour that suits the place.' },
-  { id: 'first', hand: 'The sky gets', caps: 'there first', text: 'Leave the ground in the dark and meet the sunrise on its way down to everyone else.' },
   { id: 'valley', hand: 'Among stories', caps: 'and traditions', text: 'Drift over the stone valleys of Cappadocia while the villages below are still waking up.' },
   { id: 'north', hand: 'Chasing the', caps: 'Northern Lights', text: 'A quiet Arctic shore, a warm coat, and a sky that never moves the same way twice.' },
   { id: 'alps', hand: 'Journey through', caps: 'Swiss Alps', text: 'A window seat on the slow red train, with a lake on one side and the peaks on the other.' },
-  { id: 'dry', hand: 'Then the land', caps: 'lies down flat', text: 'The peaks stay behind and the view opens, until there is only grass and sky ahead.' },
   { id: 'wild', hand: 'Roam in the', caps: 'wilderness', text: 'Late afternoon on the African plains, when the heat lets go and the herds start to move.' },
-  { id: 'walk', hand: 'Walk far enough,', caps: 'above the clouds', text: 'Old stone paths climb through the mist until it lies in the valleys below you.' },
   { id: 'inca', caps: 'The Inca Trail', hand: 'reimagined', handLast: true, text: 'Reach Machu Picchu as the sun does, while cloud still clings to the stones.' },
-  { id: 'high', hand: 'Higher still, the', caps: 'horizon bends', text: 'Past the last peaks, the line you have followed all this way begins to curve.' },
   { id: 'space', hand: 'At the', caps: 'edge of space', text: 'A black sky, the curve of the Earth, and a sunrise seen from above.' },
 ];
 
@@ -195,7 +191,7 @@ export function Horizon() {
       if (to) tl.to(`${sel} > *`, { autoAlpha: 0, y: 34, duration: 0.5, ease: 'power2.in' }, to);
     };
     const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: el, start: 'top top', end: 'bottom bottom', scrub: true } });
-    tl.to('.v5-hero', { autoAlpha: 0, y: 34, duration: 0.8, ease: 'power1.in' }, 0.1)
+    tl.to('.v5-hero', { autoAlpha: 0, y: 34, duration: 0.8, ease: 'power1.in' }, 0.9)
       .to(scene, { y: 0.21, day: 0.62, duration: 2.2, ease: 'sine.inOut' }, 0)
       .to(scene, { x: 0, r: 0.1, duration: 2.2, ease: 'sine.inOut' }, 0.4)
       .to(scene, { r: 0.205, y: 0.27, day: 0.85, duration: 1.7, ease: 'power1.inOut' }, 2.7)
@@ -204,9 +200,7 @@ export function Horizon() {
       .to(scene, { land: 1.25, duration: 2, ease: 'sine.inOut' }, 6.1)
       .to(scene, { x: 0.23, y: 0.285, duration: 2.6, ease: 'sine.inOut' }, 5.7)
       .to(scene, { zoom: 1, duration: 3.6, ease: 'sine.out' }, 6.4);
-    beat('.v5-hour', 1.2, 3.7);
-    beat('.v5-first', 4.6, 6.7);
-    beat('.v5-valley', 7.6, 10.8);
+    beat('.v5-valley', 7, 10.8);
 
     // The balloon burns down into the setting sun. The valley dims, water runs over it, and as night opens out from the last
     // light the peaks are already coming up in front of it.
@@ -221,7 +215,7 @@ export function Horizon() {
       .set(scene, { sky: 0 }, 13.8)
       .to(scene, { glow: 1, duration: 2.4, ease: 'sine.in' }, 13.6)
       .to(scene, { y: -0.45, duration: 1 }, 14.8);
-    beat('.v5-north', 14.2, 18.4);
+    beat('.v5-north', 13.8, 18.4);
 
     // The lights go out and the sky pales. Mist takes these peaks and gives back others, over a lake with a train along the shore.
     tl.set(scene, { air: 0, x: 0.25, r: 0.045 }, 18)
@@ -230,14 +224,13 @@ export function Horizon() {
       .to(scene, { alps: 1, duration: 4, ease: 'sine.inOut' }, 18.3)
       .to(scene, { y: 0.44, duration: 2.8, ease: 'sine.out' }, 18.6)
       .to(scene, { day: 0.85, duration: 2.8, ease: 'sine.inOut' }, 21.3);
-    beat('.v5-alps', 22.2, 26);
+    beat('.v5-alps', 22, 28.6);
 
     // The peaks go into the dust, and grass runs over the lake. A family of elephants walks in before the sun.
     tl.to(scene, { wild: 1, duration: 4.4, ease: 'sine.inOut' }, 28.6)
       .to(scene, { x: -0.13, y: 0.125, r: 0.085, day: 0.6, duration: 4.4, ease: 'sine.inOut' }, 28.8)
       .to(scene, { herd: 0, duration: 4.6, ease: 'sine.out' }, 31.6);
-    beat('.v5-dry', 26.9, 30);
-    beat('.v5-wild', 33.4, 37.8);
+    beat('.v5-wild', 32.6, 38);
 
     // The sun drops behind the herd and cloud climbs over the grass. When it sinks again it is morning, and high in the Andes.
     tl.to(scene, { y: -0.25, day: 0.42, duration: 2.8, ease: 'sine.in' }, 37.9)
@@ -245,8 +238,7 @@ export function Horizon() {
       .set(scene, { x: -0.19, r: 0.05 }, 41.8)
       .to(scene, { inca: 1, duration: 5.4, ease: 'sine.inOut' }, 42)
       .to(scene, { y: 0.345, day: 0.72, duration: 4.6, ease: 'sine.out' }, 42.8);
-    beat('.v5-walk', 40, 43.4);
-    beat('.v5-inca', 45.8, 50.6);
+    beat('.v5-inca', 45, 51);
 
     // Straight up. The peaks fall away, the line bends, night crosses the Earth, and the sun breaks over the edge of it.
     tl.to(scene, { space: 1, duration: 9.4, ease: 'sine.inOut' }, 50.6)
@@ -254,9 +246,8 @@ export function Horizon() {
       .set(scene, { r: 0.024 }, 56.6)
       .to(scene, { x: 0.3, duration: 4, ease: 'sine.inOut' }, 56.4)
       .to(scene, { round: 1, duration: 8, ease: 'sine.inOut' }, 52.4)
-      .to(scene, { y: 0.02, duration: 3, ease: 'sine.out' }, 58.6);
-    beat('.v5-high', 53.6, 57.6);
-    beat('.v5-space', 59.6);
+      .to(scene, { y: 0.045, duration: 3, ease: 'sine.out' }, 58.6);
+    beat('.v5-space', 58);
     tl.set({}, {}, 64.2);
 
     // Taking hold of the sun.
