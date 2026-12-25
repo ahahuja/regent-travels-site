@@ -279,6 +279,8 @@ b + .v5-hand { margin: 0.08em 0 0 0.02em; }
   .v5-trips .v5-over::before, .is-flat .v5-trip::before { background: linear-gradient(rgb(16 26 38 / 0.38), transparent 18%), linear-gradient(to top, rgb(9 32 56 / 0.8), rgb(9 32 56 / 0.58) 38%, transparent 62%); }
 }
 @media (min-aspect-ratio: 4001/5000) and (max-height: 560px) { .v5-trips .v5-beat { max-width: 42vw; } }
+.v5-trips .v5-trips-intro { inset: 0; width: auto; max-width: none; display: grid; place-content: center; justify-items: center; text-align: center; } /* the only words here in the middle (Arun, 25 Dec) */
+.v5-trips-intro .v5-hand { margin-inline: auto; transform-origin: 50% 100%; }
 .v5-trips.is-flat { height: auto; }
 .is-flat .v5-trips-stage { position: relative; height: auto; }
 .is-flat :is(canvas, .v5-over, .v5-sheet) { display: none; }
