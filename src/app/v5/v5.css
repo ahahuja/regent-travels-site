@@ -9,8 +9,8 @@
 .v5-page ::selection { background: var(--v5-sun); color: var(--v5-ink); }
 
 .v5-top { position: fixed; z-index: 50; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 14px var(--v5-edge); }
-.v5-top img { display: block; height: 80px; width: auto; }
-.v5-top nav > a:not(.v5-btn) { position: relative; padding-block: 10px; }
+.v5-top img { display: block; height: 80px; width: auto; filter: drop-shadow(0 0 8px rgb(20 34 48 / 0.4)); }
+.v5-top nav > a:not(.v5-btn) { position: relative; padding-block: 10px; text-shadow: 0 0 2px rgb(20 34 48 / 0.45), 0 0 14px rgb(20 34 48 / 0.6); }
 /* A small horizon draws itself under the link. */
 .v5-top nav > a:not(.v5-btn)::after { content: ''; position: absolute; inset: auto 0 6px; height: 2px; background: var(--v5-sun); scale: 0 1; transition: scale 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
 .v5-top nav > a:not(.v5-btn):is(:hover, :focus-visible)::after { scale: 1 1; }

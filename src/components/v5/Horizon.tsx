@@ -28,7 +28,7 @@ const BEATS = [
 ];
 
 const vert = '#version 300 es\nin vec2 a; void main() { gl_Position = vec4(a, 0, 1); }';
-const names = ['uRes', 'uTime', 'uHorizon', 'uDay', 'uHeat', 'uSky', 'uLand', 'uZoom', 'uSun', 'uNoon', 'uAir', 'uTide', 'uGlide', 'uNorth', 'uGlow', 'uStir', 'uPolar', 'uDrift', 'uDeep', 'uAlps', 'uTrain', 'uWild', 'uHerd', 'uCalf', 'uFog', 'uInca', 'uSpace', 'uValley', 'uBalloon', 'uIsland', 'uMountains', 'uIce', 'uPeaks', 'uTree', 'uWalk', 'uInti', 'uEarth'] as const;
+const names = ['uRes', 'uTime', 'uHorizon', 'uDay', 'uHeat', 'uSky', 'uLand', 'uZoom', 'uSun', 'uNoon', 'uAir', 'uTide', 'uGlide', 'uNorth', 'uGlow', 'uStir', 'uPolar', 'uDrift', 'uDeep', 'uAlps', 'uTrain', 'uWild', 'uHerd', 'uCalf', 'uFog', 'uInca', 'uSpace', 'uValley', 'uBalloon', 'uIsland', 'uMountains', 'uIce', 'uPeaks', 'uTree', 'uWalk', 'uInti', 'uEarth', 'uClouds'] as const;
 
 // The journey in parts. Each fixes what stands still while it plays, which leaves a small, quick shader.
 // The first one that fits the scene is drawn; the values must be exactly those the timeline rests on.
@@ -79,8 +79,9 @@ function paint(canvas: HTMLCanvasElement) {
     }
     if (want.u) { const rest = parts.filter((part) => !part.prog); (later ? rest : rest.slice(0, 1)).forEach(start); } // the others side by side, once the page is up
   };
-  const maps = [['uValley', '/v5/valley.webp'], ['uBalloon', '/v5/balloon.webp'], ['uMountains', '/v5/mountains.webp'], ['uPeaks', '/v5/alps.webp'], ['uTree', '/v5/acacia.webp'], ['uWalk', '/v5/elephant.webp'], ['uInti', '/v5/inca.webp'], ['uEarth', '/v5/earth.webp']] as const;
-  maps.forEach(([, src], unit) => {
+  const maps = [['uValley', '/v5/valley.webp'], ['uBalloon', '/v5/balloon.webp'], ['uMountains', '/v5/mountains.webp'], ['uPeaks', '/v5/alps.webp'], ['uTree', '/v5/acacia.webp'], ['uWalk', '/v5/elephant.webp'], ['uInti', '/v5/inca.webp'], ['uEarth', '/v5/earth.webp'], ['uClouds', '/v5/clouds.webp']] as const;
+  const loaded = new Set<string>();
+  maps.forEach(([name, src], unit) => {
     const img = new Image();
     img.src = src;
     img.decode().then(() => {
@@ -91,9 +92,10 @@ function paint(canvas: HTMLCanvasElement) {
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      loaded.add(name);
     }).catch(() => {});
   });
-  return { gl, parts, prepare };
+  return { gl, parts, prepare, loaded };
 }
 
 export function Horizon() {
@@ -106,7 +108,7 @@ export function Horizon() {
     const canvas = $('canvas') as HTMLCanvasElement;
     const art = prefersReducedMotion() ? null : paint(canvas);
     if (!art) { page.classList.add('is-still'); return; }
-    const { gl, parts, prepare } = art;
+    const { gl, parts, prepare, loaded } = art;
     const stage = $('.v5-stage'), grip = $('.v5-sun');
 
     // x is a share of the screen width; everything else is in screen heights.
@@ -197,7 +199,7 @@ export function Horizon() {
       gl.uniform3f(u.uStir, stir.x, stir.y, stir.s);
       gl.uniform3f(u.uSun, x, y, r);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
-      shown();
+      if (loaded.has('uClouds')) shown(); // the opening sky is a photograph, so the loader waits for it too
 
       const d = (r * 2 + 0.03) * H;
       grip.style.width = grip.style.height = `${d}px`;
