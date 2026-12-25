@@ -1,22 +1,21 @@
 'use client';
 // PRD section 08, credentials (Arun approved the mockups, 25 Dec). The plane flies into a keyhole and lands on the desk of a grand hotel;
-// every key on the rack is a partner or a membership, and its tag turns over to show what it opens for the traveler.
-// All names and what they give are INVENTED samples: Regent has to replace them with approved ones before launch.
+// every key on the rack is a hotel partner, its logo engraved in the tag. The partners are Arun's list, the same twelve as on Regent's
+// current site; the logos were traced from the pictures there. Regent has to confirm it may show them before launch.
 import { useRef } from 'react';
 import { gsap } from 'gsap';
 import { onScroll, prefersReducedMotion } from '@/engine';
 import { usePage } from '@/engine/next';
-import type { rack, Room, Tag } from './keys';
+import type { rack, Room } from './keys';
 import { HOLE, KEYS_END } from './steps';
 import { Hand, speak } from './Words';
 
-// Seven to a row, | starts a new line. The first of the second row turns by itself.
-const TAGS: Tag[] = [
-  ['ASTER|HOUSE', 'BREAKFAST|WHENEVER|YOU WAKE'], ['LUMEN|RAIL', 'WINDOW|SEATS, HELD|FOR YOU'], ['OLIVE|GROVE', 'DINNER UNDER|THE OLDEST|TREE'], ['WINTER|HALL', 'A FIRE LIT|BEFORE YOU|ARRIVE'], ['NORTH|LODGE', 'A KNOCK|WHEN THE|LIGHTS APPEAR'], ['HERON|ISLE', 'BREAKFAST|ON THE|SANDBANK'], ['CEDAR|HOUSE', 'ROOMS|SIDE BY SIDE|FOR FAMILIES'],
-  ['SALT|PALACE', 'A BETTER ROOM,|AND A TABLE BY|THE WINDOW'], ['GUILD OF|TRAVEL', 'HELP AT|ANY HOUR,|ANYWHERE'], ['CORAL|BAY', 'A BOAT|OF YOUR OWN|FOR A DAY'], ['VILLA|SERENO', 'LATE|CHECKOUT,|ALWAYS'], ['KASBAH|NOOR', 'THE ROOFTOP|TO YOURSELVES|AT DUSK'], ['TEA|GARDEN', 'THE QUIET|TABLE BY|THE POND'], ['SILVER|PINE', 'THE SPA|AFTER HOURS'],
-  ['PEAK|CAMP', 'THE TENT|WITH THE|BEST VIEW'], ['THE|LANTERN', 'A COOKING|LESSON|WITH THE CHEF'], ['CASA|LUNA', 'WELCOME|DRINKS ON THE|TERRACE'], ['FJORD|LINE', 'A CABIN|WITH A|BALCONY'], ['THE|ATLAS', 'A GUIDE|WHO GREW UP|HERE'], ['GUIDES’|CIRCLE', 'DOORS OPEN|BEFORE THE|CROWDS'], ['DUNE|HOTEL', 'SUPPER|UNDER THE|STARS'],
-].map(([name, gives]) => ({ name, gives }));
-const line = (words: string) => words.replaceAll('|', ' ').toLowerCase();
+// File of the logo and its name; the fifth is the key we end at
+const PARTNERS = [
+  ['raffles', 'Raffles Hotels & Resorts'], ['mandarin-oriental', 'Mandarin Oriental'], ['oetker-collection', 'Oetker Collection'], ['aman', 'Aman'],
+  ['four-seasons', 'Four Seasons'], ['dorchester-collection', 'Dorchester Collection'], ['belmond', 'Belmond'], ['six-senses', 'Six Senses'],
+  ['shangri-la', 'Shangri-La'], ['st-regis', 'St. Regis'], ['rosewood', 'Rosewood'], ['sujan', 'Suján'],
+];
 
 /** A keyhole around a point, as a CSS shape, with an edge of e all around it. */
 const hole = (x: number, y: number, r0: number, e = 0) => {
@@ -68,17 +67,22 @@ export function Keys() {
       mm.revert(); gsap.set(el.querySelectorAll('.v5-beat, .v5-keys-dusk'), { clearProps: 'all' }); tl = undefined; show?.stop(); show = undefined; near.disconnect(); seen.disconnect();
       room.style.clipPath = stage.style.visibility = ''; page.classList.remove('is-in'); el.classList.add('is-flat');
     };
-    const size = () => { W = stage.clientWidth; H = stage.clientHeight; show?.size(W, H); follow(); };
+    let make: typeof rack | undefined, upright = false;
+    const hang = () => { // a turned phone gets the rack of its new shape
+      show?.stop(); ready = false; upright = W / H <= 0.8;
+      show = make!(canvas, PARTNERS.map(([file]) => file), upright, () => { ready = true; el.classList.add('is-ready'); }, lie);
+      show.size(W, H);
+    };
+    const size = () => { W = stage.clientWidth; H = stage.clientHeight; if (show && upright !== W / H <= 0.8) hang(); else show?.size(W, H); follow(); };
     const ro = new ResizeObserver(size);
     const seen = new IntersectionObserver(([e]) => { here = e.isIntersecting; });
     const near = new IntersectionObserver(async ([e]) => { // fetched while the section before is on the screen
       if (!e.isIntersecting) return;
       near.disconnect();
       try {
-        const { rack } = await import('./keys');
+        make = (await import('./keys')).rack;
         if (left || el.classList.contains('is-flat')) return;
-        show = rack(canvas, getComputedStyle(page).getPropertyValue('--v5-sans'), TAGS, () => { ready = true; el.classList.add('is-ready'); }, lie);
-        size();
+        size(); hang();
       } catch { lie(); }
     }, { rootMargin: '250% 0px' });
     page.addEventListener('still', lie, { once: true });
@@ -117,9 +121,9 @@ export function Keys() {
           <canvas aria-hidden="true" />
           <div className="v5-beat">
             <h2 id="v5-keys" className="v5-big" aria-label="We hold the keys"><Hand>We hold the</Hand> <b>keys</b></h2>
-            <p className="v5-text">Hotels, guides and railways that open a little wider for our travelers.</p>
+            <p className="v5-text">Hotels that open a little wider for our travelers.</p>
           </div>
-          <ul className="v5-unseen">{TAGS.map(({ name, gives }) => <li key={name}>{`${line(name)}: ${line(gives)}`}</li>)}</ul>
+          <ul className="v5-unseen">{PARTNERS.map(([file, name]) => <li key={file}>{name}</li>)}</ul>
         </div>
       </div>
     </section>

@@ -1,5 +1,5 @@
 // The key wall of a grand old hotel (three.js): a paper plane lands on the desk, the camera goes up to the rack, and a key that is
-// reached for comes off its hook and turns its tag over. Keys.tsx has the words and the timing.
+// reached for comes off its hook. Every tag carries the logo of a partner, engraved. Keys.tsx has the words and the timing.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -8,20 +8,21 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 export type Room = {
   fly: number; // the plane, from beside us to the desk
   wall: number; near: number; // the camera goes up to the rack, then to the first key of the second row
-  lamp: number; turn: number; // the light travels along the rack; that first key turns by itself
+  lamp: number; turn: number; // the light travels along the rack; that first key swings by itself
 };
-export type Tag = { name: string; gives: string }; // both sides of a tag, | starts a new line
 
-const COLS = 7, ROWS = 3, X0 = -0.95, DX = 1.12, Y0 = 1.97, DY = 1.42, SHELF = 2.23, R = 0.27, DESK = -2.64, FIRST = COLS; // FIRST: the key that turns by itself
+const X0 = -0.95, DX = 1.12, DY = 1.42, R = 0.33, DESK = -2.64, FIRST = 4; // FIRST: the key we end at, always in the first column
 const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z), clamp = THREE.MathUtils.clamp, mix = THREE.MathUtils.lerp;
 const ease = (k: number) => k * k * (3 - 2 * k);
 // where the camera stands, what it looks at and half the width it sees, one step ahead: at the desk, before the rack, at the first key
 const VIEWS = {
-  wide: [[v(-0.85, 0.7, 11.2), v(-0.85, -0.3, 0), 0.49], [v(-1.1, 0.78, 6.6), v(-0.72, 0.6, 0), 0.4286], [v(-1.22, 0.44, 3.7), v(-1.1, 0.05, 0), 0.4286]],
-  tall: [[v(0.04, 0.1, 12), v(0.04, -1.2, 0), 0.16], [v(-0.39, 0.3, 7), v(-0.39, 0.0, 0), 0.168], [v(-1.02, 0, 4), v(-1.02, -0.24, 0), 0.128]],
+  wide: [[v(-0.85, 0.7, 11.2), v(-0.85, -0.3, 0), 0.49], [v(-0.98, 0.4, 9.6), v(-0.96, 0.22, 0), 0.458], [v(-1.35, 0.35, 3.1), v(-1.3, -0.02, 0), 0.4286]],
+  tall: [[v(-0.2, 0.1, 12), v(-0.2, -1.2, 0), 0.16], [v(-0.39, 4.55, 7), v(-0.39, 4.25, 0), 0.172], [v(-1.0, 2.84, 4), v(-1.0, 2.58, 0), 0.142]],
 } as const;
 
-export function rack(canvas: HTMLCanvasElement, sans: string, tags: Tag[], ready: () => void, lost: () => void) {
+export function rack(canvas: HTMLCanvasElement, logos: string[], upright: boolean, ready: () => void, lost: () => void) {
+  // upright screens get two columns, which the camera passes on its way up from the desk
+  const [COLS, ROWS, SHELF] = upright ? [2, 6, 6.49] : [4, 3, 2.23], Y0 = SHELF - 0.26;
   const gl = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); // throws where there is no graphics card
   gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.05;
   gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFShadowMap;
@@ -93,31 +94,28 @@ export function rack(canvas: HTMLCanvasElement, sans: string, tags: Tag[], ready
   ].map((g) => (g.index ? g.toNonIndexed() : g)))!);
   const ringShape = keep(ring(0.1, 0.011, v(0, -0.1, 0)).rotateY(0.3));
 
-  // The engraving of all the tags, on one sheet: names first, then what each gives.
-  const CELL = 448, sheet = Object.assign(document.createElement('canvas'), { width: CELL * COLS, height: CELL * ROWS * 2 }), pen = sheet.getContext('2d')!;
+  // The engraving of all the tags, on one sheet.
+  const CELL = 640, sheet = Object.assign(document.createElement('canvas'), { width: CELL * COLS, height: CELL * ROWS }), pen = sheet.getContext('2d')!;
   const engraved = keep(new THREE.CanvasTexture(sheet)); engraved.colorSpace = THREE.SRGBColorSpace; engraved.anisotropy = 8;
-  const plate = keep(new THREE.MeshStandardMaterial({ map: engraved, bumpMap: engraved, bumpScale: 0.35, color: paint(0.93, 0.62, 0.25), metalness: 1, roughness: 0.34 }));
-  const engrave = () => {
-    pen.fillStyle = '#fff'; pen.fillRect(0, 0, sheet.width, sheet.height); pen.textAlign = 'center'; pen.textBaseline = 'middle';
-    [...tags.map((t) => t.name), ...tags.map((t) => t.gives)].forEach((words, i) => {
-      const cx = (i % COLS + 0.5) * CELL, cy = (Math.floor(i / COLS) + 0.5) * CELL, lines = words.split('|'), turned = i >= tags.length;
-      for (let r = 6; r < CELL / 2; r += 1.5) { pen.strokeStyle = `rgb(90 60 20 / ${0.035 * Math.abs(Math.sin(r * 12.9898 + i))})`; pen.beginPath(); pen.arc(cx, cy, r, 0, 7); pen.stroke(); } // turned on a lathe
-      pen.strokeStyle = pen.fillStyle = '#1d1005'; pen.lineWidth = 6; pen.beginPath(); pen.arc(cx, cy, CELL * 0.43, 0, 7); pen.stroke();
-      let px = turned ? 45 : 66; pen.letterSpacing = '1px';
-      do { pen.font = `600 ${--px}px ${sans}`; } while (lines.some((l, k) => Math.hypot(pen.measureText(l).width / 2, (Math.abs(k - (lines.length - 1) / 2) + 0.4) * px * 1.14) > CELL * 0.375));
-      lines.forEach((l, k) => pen.fillText(l, cx, cy + (k - (lines.length - 1) / 2) * px * 1.14 + px * 0.05));
+  const plate = keep(new THREE.MeshStandardMaterial({ map: engraved, bumpMap: engraved, bumpScale: 1.1, color: paint(0.93, 0.62, 0.25), metalness: 1, roughness: 0.34 }));
+  const engrave = (marks: HTMLImageElement[]) => {
+    pen.fillStyle = '#fff'; pen.fillRect(0, 0, sheet.width, sheet.height);
+    marks.forEach((mark, i) => {
+      const cx = (i % COLS + 0.5) * CELL, cy = (Math.floor(i / COLS) + 0.5) * CELL, k = CELL * 0.72 / Math.hypot(mark.width, mark.height * 0.8), mw = mark.width * k, mh = mark.height * k; // room all around the logo
+      for (let r = 8; r < CELL / 2; r += 2) { pen.strokeStyle = `rgb(90 60 20 / ${0.035 * Math.abs(Math.sin(r * 12.9898 + i))})`; pen.beginPath(); pen.arc(cx, cy, r, 0, 7); pen.stroke(); } // turned on a lathe
+      pen.strokeStyle = '#1d1005'; pen.lineWidth = 8; pen.beginPath(); pen.arc(cx, cy, CELL * 0.43, 0, 7); pen.stroke();
+      pen.drawImage(mark, cx - mw / 2, cy - mh / 2, mw, mh);
     });
     engraved.needsUpdate = true;
   };
-  const face = (n: number, turned: boolean) => {
-    const g = new THREE.CircleGeometry(R - 0.021, 56), uv = g.attributes.uv, i = n + (turned ? tags.length : 0);
-    for (let k = 0; k < uv.count; k++) uv.setXY(k, (i % COLS + 0.5 + (uv.getX(k) - 0.5) * 0.93) / COLS, 1 - (Math.floor(i / COLS) + 0.5 - (uv.getY(k) - 0.5) * 0.93) / (ROWS * 2));
-    if (turned) g.rotateY(Math.PI);
-    return g.translate(0, -0.36, turned ? -0.0185 : 0.0185);
+  const face = (i: number) => {
+    const g = new THREE.CircleGeometry(R - 0.021, 56), uv = g.attributes.uv;
+    for (let k = 0; k < uv.count; k++) uv.setXY(k, (i % COLS + 0.5 + (uv.getX(k) - 0.5) * 0.93) / COLS, 1 - (Math.floor(i / COLS) + 0.5 - (uv.getY(k) - 0.5) * 0.93) / ROWS);
+    return g.translate(0, -0.36, 0.0185);
   };
   let seed = 5; const dice = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-  const keys = tags.map((_, n) => {
-    const all = new THREE.Group(), tag = new THREE.Group(), key = new THREE.Mesh(keyShape, brass), faces = new THREE.Mesh(keep(mergeGeometries([face(n, false), face(n, true)])!), plate);
+  const keys = logos.map((_, n) => {
+    const all = new THREE.Group(), tag = new THREE.Group(), key = new THREE.Mesh(keyShape, brass), faces = new THREE.Mesh(keep(face(n)), plate);
     key.position.set(0.05, -0.2, -0.03); tag.position.set(-0.05, -0.2, 0.05);
     tag.add(new THREE.Mesh(tagShape, brass), faces); all.add(new THREE.Mesh(ringShape, brass), key, tag); scene.add(all);
     all.traverse((o) => { o.castShadow = o !== faces; o.receiveShadow = true; });
@@ -148,26 +146,26 @@ export function rack(canvas: HTMLCanvasElement, sans: string, tags: Tag[], ready
 
   let w = 1, h = 1, gone = false, held = -1, before = 0, swing = 0, room: Room | undefined;
   const at = v(0, 0, 0), look = v(0, 0, 0), spot = v(0, 0, 0), up = v(0, 1, 0), aim = new THREE.Object3D();
-  const isTall = () => w / h <= 0.8;
   const draw = (now: Room, time: number, pace: number) => {
     room = now;
-    const step = clamp(time - before, 0, 0.1), upright = isTall(), views = upright ? VIEWS.tall : VIEWS.wide; before = time;
+    const step = clamp(time - before, 0, 0.1), views = upright ? VIEWS.tall : VIEWS.wide; before = time;
     const [a, b, k] = now.near > 0 ? [views[1], views[2], now.near] : [views[0], views[1], now.wall];
-    at.lerpVectors(a[0], b[0], k); look.lerpVectors(a[1], b[1], k); const aspect = w / h, roomy = upright ? Math.max(aspect / 0.462, 1) : 1; // a stouter upright screen sees more of the rack, to its right
+    at.lerpVectors(a[0], b[0], k); look.lerpVectors(a[1], b[1], k); const aspect = w / h, roomy = upright ? mix(Math.max(aspect / 0.462, 1), 1, now.wall) : 1; // a stouter upright screen sees more of the desk
     const half = mix(a[2], b[2], k) * roomy, tan = half / (upright ? aspect : Math.min(aspect, 16 / 9)), aside = mix(a[2], b[2], k) * (roomy - 1) * at.z * (1 - now.near); at.x += aside; look.x += aside;
+    const raise = (upright ? Math.max(2.6 - tan * at.z, 0) * 0.45 : Math.max(tan * at.z - 2.5, 0)) * now.wall * (1 - now.near); at.y += raise; look.y += raise; // the top row clear of the bar, the desk out of sight
     eye.position.copy(at); eye.lookAt(look); eye.fov = 2 * Math.atan(tan) * 180 / Math.PI; eye.aspect = aspect; eye.updateProjectionMatrix(); eye.updateMatrixWorld();
 
     // the lamp goes along the rack from right to left and stops over the first key
-    const x = mix(upright ? 1.6 : 2.6, X0, ease(now.lamp)), closer = now.near;
-    lamp.position.set(x + 0.9, 4.7 - closer * 0.6, 4.4); lamp.target.position.set(x - 0.15, mix(-0.35, 0, closer), 0.3); lamp.angle = mix(0.5, 0.36, Math.min(now.wall, 1)); lamp.intensity = 4.4 + 0.12 * Math.sin(time * 1.3) + 0.08 * Math.sin(time * 3.1);
+    const x = mix(upright ? 1.6 : 2.6, X0, ease(now.lamp)), closer = now.near, lift = upright ? mix(4.25 * now.wall, 2.84, closer) : 0;
+    lamp.position.set(x + 0.9, 4.7 - closer * 0.6 + lift, 4.4); lamp.target.position.set(x - 0.15, mix(-0.35, 0, closer) + lift, 0.3); lamp.angle = mix(0.5, 0.36, Math.min(now.wall, 1)); lamp.intensity = 4.4 + 0.12 * Math.sin(time * 1.3) + 0.08 * Math.sin(time * 3.1);
 
     swing = Math.max(swing * Math.exp(-step * 1.1), Math.min(pace * 0.05, 0.1)); // the scroll sets the keys swinging, and they settle by themselves
     keys.forEach((it, n) => {
       const goal = n === held ? 1 : 0; it.held += (goal - it.held) * (1 - Math.exp(-step * (goal ? 8 : 10))); if (Math.abs(goal - it.held) < 0.0005) it.held = goal;
       const calm = 1 - it.held, sway = (0.006 + swing) * calm, turn = Math.max(it.held, n === FIRST ? now.turn : 0);
-      it.all.rotation.z = it.lean * calm + sway * Math.sin(time * it.beat * 2.4 + it.late);
-      it.key.rotation.z = 0.23 + sway * 0.7 * Math.sin(time * it.beat * 2.4 + it.late - 0.7); it.tag.rotation.z = -0.12 * calm * (1 - turn) + sway * 0.9 * Math.sin(time * it.beat * 2.4 + it.late - 0.5);
-      it.tag.rotation.y = Math.PI * turn; it.tag.position.z = 0.05 + 0.3 * Math.sin(Math.PI * turn);
+      it.all.rotation.z = it.lean * (1 - turn) + sway * Math.sin(time * it.beat * 2.4 + it.late);
+      it.key.rotation.z = 0.23 + sway * 0.7 * Math.sin(time * it.beat * 2.4 + it.late - 0.7); it.tag.rotation.z = -0.12 * (1 - turn) + sway * 0.9 * Math.sin(time * it.beat * 2.4 + it.late - 0.5);
+      it.tag.rotation.y = 0.75 * Math.sin(2 * Math.PI * turn) * (1 - turn); it.tag.position.z = 0.05 + 0.2 * Math.sin(Math.PI * turn); // a swing through the light, back to its logo
       it.all.position.copy(it.home);
       if (it.held > 0) { // into the hand: near enough to read, and clear of the bar, the words and the edges
         spot.set(it.home.x - 0.05, it.home.y - 0.56, it.home.z + 0.05).applyMatrix4(eye.matrixWorldInverse);
@@ -203,10 +201,10 @@ export function rack(canvas: HTMLCanvasElement, sans: string, tags: Tag[], ready
   const bad = (e: Event) => { e.preventDefault(); lost(); };
   canvas.addEventListener('webglcontextlost', bad);
   (async () => {
-    const [res] = await Promise.all([fetch('/v5/keys/wood.webp'), document.fonts.load(`600 40px ${sans.split(',')[0]}`)]);
+    const marks = logos.map((name) => Object.assign(new Image(), { src: `/v5/keys/logos/${name}.svg` })), [res] = await Promise.all([fetch('/v5/keys/wood.webp'), ...marks.map((m) => m.decode())]);
     if (!res.ok) throw new Error('wood');
     grain.image = await createImageBitmap(await res.blob()); grain.needsUpdate = true;
-    engrave();
+    engrave(marks);
     await gl.compileAsync(scene, eye);
     if (!gone) ready();
   })().catch(() => { if (!gone) lost(); });
