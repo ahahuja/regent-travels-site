@@ -3,6 +3,7 @@
 // so the shader only has to turn the paper around each crease in order. How.tsx has the words and the timing.
 import * as THREE from 'three';
 import { NIB, PEN } from './pen';
+import { HOLE } from './steps';
 
 /** Everything that moves with the scroll, from 0 to 1. */
 export type Now = {
@@ -220,7 +221,7 @@ export function folder(canvas: HTMLCanvasElement, hand: string, ready: () => voi
     eye.position.lerpVectors(a[0], b[0], k); eye.position.z += Math.sin(k * Math.PI) * 0.8; eye.position.x += (tall ? 0.8 : 2.6) * ease(now.smooth); if (tall) { eye.position.y -= 4.4 * ease(now.smooth); eye.position.z += 3.4 * ease(now.smooth); }
     eye.quaternion.copy(towards(a[0], a[1])).slerp(towards(b[0], b[1]), k);
     const half = mix(a[2], b[2], k); // half the width of the view, one step ahead
-    eye.fov = 2 * Math.atan(half / (tall ? wide : Math.min(wide, 16 / 9))) / rad; eye.aspect = wide; eye.near = 1; eye.far = 80; eye.updateProjectionMatrix(); eye.updateMatrixWorld();
+    eye.fov = 2 * Math.atan(half / (tall ? wide : Math.min(wide, 16 / 9))) / rad; eye.aspect = wide; eye.near = 1; eye.far = 80 + 190 * now.away; eye.updateProjectionMatrix(); eye.updateMatrixWorld();
 
     for (const [name, value] of [['uOpen', now.open], ['uRise', now.rise], ['uFlat', now.flat], ['uSmooth', now.smooth], ['uNose', now.nose], ['uSides', now.sides], ['uWings', now.wings], ['uRoute', now.route]] as const) u[name].value = value;
     write(now.ink);
@@ -230,7 +231,8 @@ export function folder(canvas: HTMLCanvasElement, hand: string, ready: () => voi
     if (fly > 0) {
       const far = tall ? 27 : 30, half2 = Math.tan(eye.fov * rad / 2), drift = Math.min(now.land, 1);
       const spot = tall ? [0.0, 0.27] : [-0.045, 0.255], leave = now.away ** 2;
-      const goal = v((spot[0] + leave * 0.35 + drift * 0.008 * Math.sin(time * 0.5)) * 2 * half2 * wide * far * 0.5 * 2, (spot[1] + leave * 0.3 + drift * 0.012 * Math.sin(time * 0.8)) * 2 * half2 * far, -far * (1 + leave * 0.5));
+      const deep = far * (1 + leave * 6), calm = drift * (1 - leave); // away into the keyhole of the next section
+      const goal = v((mix(spot[0], HOLE.x - 0.5, leave) + calm * 0.008 * Math.sin(time * 0.5)) * 2 * half2 * wide * deep, (mix(spot[1], 0.5 - HOLE.y, leave) + calm * 0.012 * Math.sin(time * 0.8)) * 2 * half2 * deep, -deep);
       const from = v(0.8, 0, 0.7).applyMatrix4(eye.matrixWorldInverse), turned = eye.quaternion.clone().invert();
       const swing = Math.sin(fly * Math.PI), at = from.lerp(goal, fly).add(v(tall ? 0.6 * swing : -2.4 * swing, -0.6 * swing, 0));
       const pose = turned.slerp(AIMS[tall ? 1 : 0], fly).multiply(new THREE.Quaternion().setFromAxisAngle(v(1, 0, 0), 0.45 * swing + drift * 0.05 * Math.sin(time * 0.65))).multiply(new THREE.Quaternion().setFromAxisAngle(v(0, 1, 0), -0.15 * swing + drift * 0.025 * Math.sin(time * 0.8 + 1)));
@@ -263,7 +265,7 @@ export function folder(canvas: HTMLCanvasElement, hand: string, ready: () => voi
     u.uFrame.value.set(fw, fh, clamp(cx - fw / 2 + 0.01 * now.away, 0, 1 - fw), clamp(cy - fh / 2, 0, 1 - fh));
     u.uWater.value!.repeat.set(1, 1);
     const p = mid.clone().project(eye), size = zone * 2 / (2 * Math.tan(eye.fov * rad / 2) * Math.max(mid.clone().applyMatrix4(eye.matrixWorldInverse).z * -1, 1));
-    u.uDrop.value.set(p.x / 2 + 0.5 + (tall ? 0.1 : 0.035), p.y / 2 + 0.5 - (tall ? 0.1 : 0.19), 1 / size * 1.25, fly);
+    u.uDrop.value.set(p.x / 2 + 0.5 + (tall ? 0.1 : 0.035), p.y / 2 + 0.5 - (tall ? 0.1 : 0.19), 1 / size * 1.25, fly * (1 - now.away));
     u.uCloud.value = now.cloud; u.uLand.value = now.land; u.uTravel.value = now.fly * 1.15; u.uTime.value = time; u.uWide.value = wide; u.uTall.value = tall ? 1 : 0; u.uVeil.value = Math.sin(clamp(now.fly * 1.5 - 0.5, 0, 1) * Math.PI) * 0.75;
 
     gl.clear();

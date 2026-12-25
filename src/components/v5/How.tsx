@@ -32,7 +32,7 @@ export function How() {
     const quiet = onScroll(follow);
     // leaves, water and the plane never quite hold still, so while they are in the picture it is painted all the time
     const tick = (time: number) => {
-      if (!show || !ready || !here || !(stale || now.open < 0.5 || now.land > 0 || now.cloud > 0)) return;
+      if (!show || !ready || !here || page.classList.contains('is-in') || !(stale || now.open < 0.5 || now.land > 0 || now.cloud > 0)) return;
       stale = false;
       show.draw(now, time);
     };
@@ -67,7 +67,7 @@ export function How() {
           tl!.set(`.v5-step-${id} .v5-beat`, { autoAlpha: 1 }, at(from)).add(speak(`.v5-step-${id}`, 24), at(from));
           if (to) tl!.to(`.v5-step-${id} .v5-beat`, { autoAlpha: 0, y: 34, duration: 10, ease: 'power2.in' }, at(to));
         };
-        say('wish', -20, 72); say('plan', 142, 198); say('live', 316);
+        say('wish', -20, 72); say('plan', 142, 198); say('live', 316, 350);
         tl.to(now, { ink: 0.985, duration: 68 }, at(-30)).to(now, { ink: 1, duration: 16 }, at(38)) // the wish, and the pen is put down
           .to(now, { open: 1, duration: 46, ease: 'sine.inOut' }, at(74)).to(now, { view: 1, duration: 58, ease: 'sine.inOut' }, at(76))
           .to(now, { rise: 1, duration: 48 }, at(112)).to(now, { route: 1, duration: 46, ease: 'sine.inOut' }, at(132))
@@ -75,7 +75,7 @@ export function How() {
           .to(now, { nose: 1, duration: 20, ease: 'sine.inOut' }, at(222)).to(now, { sides: 1, duration: 20, ease: 'sine.inOut' }, at(238)).to(now, { wings: 1, duration: 18, ease: 'sine.inOut' }, at(253))
           .to(now, { fly: 1, duration: 62, ease: 'sine.inOut' }, at(266))
           .to(now, { cloud: 1.45, duration: 24, ease: 'sine.out' }, at(272)).set(now, { land: 0.001 }, at(296)).to(now, { land: 1, duration: 1 }, at(296)).to(now, { cloud: 0, duration: 30, ease: 'sine.inOut' }, at(297))
-          .to(now, { away: 1, duration: 30 }, at(STEPS_END - 30));
+          .to(now, { away: 1, duration: 46 }, at(STEPS_END - 46));
         follow();
       });
       ro.observe(stage); seen.observe(stage); near.observe(el);

@@ -4,6 +4,7 @@ import { Difference } from '@/components/v5/Difference';
 import { Horizon } from '@/components/v5/Horizon';
 import { How } from '@/components/v5/How';
 import { Journeys } from '@/components/v5/Journeys';
+import { Keys } from '@/components/v5/Keys';
 import { Nav } from '@/components/v5/Nav';
 import { Places } from '@/components/v5/Places';
 import './v5.css';
@@ -28,6 +29,7 @@ export default function HomeV5() {
       <Difference />
       <Journeys />
       <How />
+      <Keys />
       <div className="v5-veil" aria-hidden="true"><i /></div>
     </div>
   );

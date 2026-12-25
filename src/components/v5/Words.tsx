@@ -12,10 +12,10 @@ export function Hand({ children }: { children: string }) {
   return (
     <i className="v5-hand">
       <svg viewBox="0 -100 100 100" aria-hidden="true">
-        <mask id={`pen-${children.replace(' ', '-')}`} maskUnits="userSpaceOnUse" x="-400" y="-1400" width="9000" height="2400">
+        <mask id={`pen-${children.replaceAll(' ', '-')}`} maskUnits="userSpaceOnUse" x="-400" y="-1400" width="9000" height="2400">
           {PEN[children].map(([d, s, l]) => <path key={s} d={d} pathLength={1} strokeWidth={NIB} style={{ '--s': s, '--l': l } as CSSProperties} />)}
         </mask>
-        <text mask={`url(#pen-${children.replace(' ', '-')})`}>{children}</text>
+        <text mask={`url(#pen-${children.replaceAll(' ', '-')})`}>{children}</text>
       </svg>
       <span>{children}</span>
     </i>

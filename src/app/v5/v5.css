@@ -294,8 +294,8 @@ b + .v5-hand { margin: 0.08em 0 0 0.02em; }
   .is-flat .v5-trip-dubai { background: url(/v5/journeys/dubai-tall.webp) 50% 50% / cover; }
 }
 
-/* How it works (How.tsx, how.ts): one screen on which a sheet of paper is a letter, a map and a plane. 472vh is STEPS_END in steps.ts and the last screen. */
-.v5-how { position: relative; height: 472vh; background: #fbf3e6; color: var(--v5-ink); }
+/* How it works (How.tsx, how.ts): one screen on which a sheet of paper is a letter, a map and a plane. 552vh is 372 for the three steps, 80 under the keyhole of the next section, and the last screen. */
+.v5-how { position: relative; height: 552vh; background: #fbf3e6; color: var(--v5-ink); }
 .v5-unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .v5-how-stage { position: sticky; top: 0; height: 100vh; overflow: clip; }
 .v5-how canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.6s; }
@@ -321,3 +321,27 @@ b + .v5-hand { margin: 0.08em 0 0 0.02em; }
   .is-flat .v5-step-plan { background-image: url(/v5/how/still-plan-tall.webp); }
   .is-flat .v5-step-live { background-image: url(/v5/how/still-live-tall.webp); }
 }
+
+/* Credentials (Keys.tsx, keys.ts): the coast darkens, a keyhole opens over it and we follow the plane into a grand hotel. 384vh is KEYS_END in steps.ts and the last screen. */
+.v5-keys { position: relative; height: 384vh; margin-top: -180vh; color: var(--v5-white); pointer-events: none; }
+.v5-keys-stage { position: sticky; top: 0; height: 100vh; overflow: clip; visibility: hidden; }
+.v5-keys-dusk { position: absolute; inset: 0; background: radial-gradient(circle at 50% 42%, rgb(40 20 12 / 0.55), rgb(9 14 30 / 0.86) 60%); opacity: 0; }
+.v5-keys-rim { position: absolute; inset: 0; background: linear-gradient(115deg, #7a4a16, #f3cf86 34%, #b8792c 50%, #ffe3a3 63%, #80501b); }
+.v5-keys-room { position: absolute; inset: 0; background: #1c0d07; }
+.v5-keys canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.6s; }
+.v5-keys.is-ready canvas { opacity: 1; }
+.is-in .v5-keys-room { pointer-events: auto; }
+.v5-keys-room::before { content: ''; position: absolute; z-index: 1; inset: 0; pointer-events: none; background: linear-gradient(rgb(20 8 4 / 0.78), rgb(20 8 4 / 0.5) 9%, transparent 21%), radial-gradient(90% 95% at 0 100%, rgb(20 8 4 / 0.82), rgb(20 8 4 / 0.45) 42%, transparent 66%); }
+.v5-keys .v5-beat { z-index: 2; pointer-events: none; filter: drop-shadow(0 0 1.2em rgb(20 8 4 / 0.6)); }
+.v5-keys .v5-hand { white-space: nowrap; }
+@media (min-aspect-ratio: 4001/5000) { .v5-keys .v5-beat { width: max-content; max-width: min(25vw, 22rem); } }
+@media (max-aspect-ratio: 4/5) {
+  .v5-keys .v5-beat { bottom: calc(100lvh - 100svh + var(--v5-foot) - 0.45rem); }
+  .v5-keys-room::before { background: linear-gradient(rgb(20 8 4 / 0.8), rgb(20 8 4 / 0.5) 8%, transparent 17%), linear-gradient(to top, rgb(20 8 4 / 0.95), rgb(20 8 4 / 0.8) 26%, transparent 48%); }
+}
+.v5-how.is-flat + .v5-keys, .v5-keys.is-flat { margin-top: 0; }
+.v5-keys.is-flat { height: 100vh; }
+.is-flat .v5-keys-rim { display: none; }
+.is-flat .v5-keys-stage { position: relative; visibility: visible; }
+.is-flat .v5-keys-room { background: url(/v5/keys/still.webp) 50% 50% / cover; }
+@media (max-aspect-ratio: 4/5) { .is-flat .v5-keys-room { background-image: url(/v5/keys/still-tall.webp); } }
