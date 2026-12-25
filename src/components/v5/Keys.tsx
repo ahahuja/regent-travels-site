@@ -75,7 +75,7 @@ export function Keys() {
     };
     const size = () => { W = stage.clientWidth; H = stage.clientHeight; if (show && upright !== W / H <= 0.8) hang(); else show?.size(W, H); follow(); };
     const ro = new ResizeObserver(size);
-    const seen = new IntersectionObserver(([e]) => { here = e.isIntersecting; });
+    const seen = new IntersectionObserver((all) => { here = all.at(-1)!.isIntersecting; });
     const near = new IntersectionObserver(async ([e]) => { // fetched while the section before is on the screen
       if (!e.isIntersecting) return;
       near.disconnect();

@@ -45,7 +45,7 @@ export function How() {
     };
     const size = () => { show?.size(stage.clientWidth, stage.clientHeight); stale = true; follow(); };
     const ro = new ResizeObserver(size);
-    const seen = new IntersectionObserver(([e]) => { here = e.isIntersecting; stale = true; });
+    const seen = new IntersectionObserver((all) => { here = all.at(-1)!.isIntersecting; stale = true; });
     const near = new IntersectionObserver(async ([e]) => { // fetched while the section before is on the screen
       if (!e.isIntersecting) return;
       near.disconnect();

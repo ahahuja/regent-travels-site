@@ -346,8 +346,8 @@ b + .v5-hand { margin: 0.08em 0 0 0.02em; }
 .is-flat .v5-keys-room { background: url(/v5/keys/still.webp) 50% 50% / cover; }
 @media (max-aspect-ratio: 4/5) { .is-flat .v5-keys-room { background-image: url(/v5/keys/still-tall.webp); } }
 
-/* Testimonials (Post.tsx): morning light runs over the dark wood and leaves a sunlit table with postcards. 592vh is POST_END in steps.ts and the last screen. */
-.v5-post { position: relative; height: 592vh; margin-top: -160vh; color: var(--v5-ink); pointer-events: none; }
+/* Testimonials (Post.tsx): morning light runs over the dark wood and leaves a sunlit table with postcards. 668vh is POST_END in steps.ts, 76 under the wave of the next section, and the last screen. */
+.v5-post { position: relative; height: 668vh; margin-top: -160vh; color: var(--v5-ink); pointer-events: none; }
 .v5-post-stage { position: sticky; top: 0; height: 100vh; overflow: clip; visibility: hidden; }
 .v5-post-dawn { position: absolute; inset: 0; background: linear-gradient(248deg, #ffe3b0 calc(var(--w) * 210% - 80%), rgb(255 190 110 / 0.55) calc(var(--w) * 210% - 40%), rgb(255 170 90 / 0) calc(var(--w) * 210%)); }
 .v5-post-table { position: absolute; inset: 0; pointer-events: auto; background: #f6ecde url(/v5/post/table.webp) 0 0 / cover; mask-image: linear-gradient(248deg, #000 calc(var(--w) * 210% - 110%), transparent calc(var(--w) * 210% - 55%)); }
@@ -406,3 +406,20 @@ b + .v5-hand { margin: 0.08em 0 0 0.02em; }
 .is-flat .v5-front img { inset: 2.4cqw; width: 95.2cqw; height: calc(100cqh - 4.8cqw); }
 .is-flat :is(.v5-front, .v5-back) { position: relative; aspect-ratio: 1.5; transform: none; box-shadow: 0 12px 28px rgb(92 52 20 / 0.25); }
 @media (max-aspect-ratio: 4/5) { .is-flat :is(.v5-front, .v5-back) { aspect-ratio: 0.74; } }
+
+/* The final call to action (Sea.tsx, sea.ts): a wave runs over the last postcard and leaves a beach with words in the sand. 446vh is SEA_END in steps.ts and the last screen. */
+.v5-sea { position: relative; height: 446vh; margin-top: -176vh; color: var(--v5-ink); pointer-events: none; }
+.v5-sea-stage { position: sticky; top: 0; height: 100vh; overflow: clip; visibility: hidden; }
+.v5-sea canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.6s; }
+.v5-sea.is-ready canvas { opacity: 1; }
+.v5-sea .v5-big { position: absolute; bottom: 30%; left: var(--v5-edge); opacity: 0; } /* read out; the sand shows it */
+.v5-ask { position: absolute; bottom: var(--v5-foot); left: var(--v5-edge); display: flex; align-items: center; gap: clamp(24px, 2.8vw, 56px); pointer-events: auto; }
+.v5-page .v5-ask .v5-text { margin: 0; }
+.v5-btn.is-sun { --pill: #cb4518; --says: var(--v5-white); }
+@media (max-aspect-ratio: 4/5) { .v5-ask { bottom: calc(100lvh - 100svh + var(--v5-foot)); right: var(--v5-edge); flex-direction: column; align-items: flex-start; } }
+.v5-post.is-flat + .v5-sea, .v5-sea.is-flat { margin-top: 0; }
+.v5-sea.is-flat { height: 100vh; }
+.is-flat .v5-sea-stage { position: relative; visibility: visible; background: #cf9a70 url(/v5/sea/still.webp) 50% 0 / cover; }
+.v5-sea.is-flat canvas { display: none; }
+.v5-sea.is-flat .v5-big { opacity: 1; bottom: calc(var(--v5-foot) + 52px + 7vh); }
+@media (max-aspect-ratio: 4/5) { .is-flat .v5-sea-stage { background-image: url(/v5/sea/still-tall.webp); } .v5-sea.is-flat .v5-big { bottom: calc(100lvh - 100svh + var(--v5-foot) + 170px); } }
