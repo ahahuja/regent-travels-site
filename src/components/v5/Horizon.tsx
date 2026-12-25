@@ -146,7 +146,7 @@ export function Horizon() {
       .to('.v5-veil', { autoAlpha: 0, duration: 1.2, ease: 'power2.inOut' }, 0)
       .to(rise, { y: 0, day: 0, duration: 2.8, ease: 'power2.out' }, 0.2)
       .add(speak('.v5-hero', 2.2), 0.5)
-      .from('.v5-top, .v5-cta, .v5-arc', { opacity: 0, duration: 1.2 }, 1.1);
+      .from('.v5-top, .v5-cta, .v5-line', { opacity: 0, duration: 1.2 }, 1.1);
     const least = new Promise((done) => setTimeout(done, Math.max(0, 1600 - performance.now()))); // one full rise, so it never just flashes
     Promise.all([first, document.fonts.ready, least]).then(() => { if (!left) intro.play(); });
 
@@ -215,7 +215,7 @@ export function Horizon() {
       .to(scene, { round: 1, duration: 8, ease: 'sine.inOut' }, 52.4)
       .to(scene, { y: 0.045, duration: 3, ease: 'sine.out' }, 58.6);
     beat('.v5-space', 58);
-    tl.fromTo('.v5-arc', { '--p': 0 }, { '--p': 1, duration: 64.2 }, 0);
+    tl.fromTo('.v5-line', { '--p': 0 }, { '--p': 1, duration: 64.2 }, 0);
 
     // The lights, the clouds and the calf notice the pointer.
     const move = (e: PointerEvent) => { look.at = { x: (e.clientX - look.W / 2) / look.H, y: look.horizon - e.clientY / look.H }; };
@@ -249,10 +249,7 @@ export function Horizon() {
           </div>
         ))}
         <Btn className="v5-cta">Plan Your Journey</Btn>
-        {/* How far the journey has come: a small sun climbing its arc. */}
-        <svg className="v5-arc" viewBox="0 0 30 200" aria-hidden="true">
-          {['way', 'gone', 'dot'].map((c) => <path key={c} className={c} d="M5 196Q45 100 5 4" pathLength={1} />)}
-        </svg>
+        <i className="v5-line" aria-hidden="true" />{/* how far the journey has come */}
       </div>
     </section>
   );

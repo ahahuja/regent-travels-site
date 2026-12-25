@@ -1,5 +1,5 @@
 /* /v5, "One horizon". Every rule hangs off .v5-* or :root:has(.v5-page), so nothing here reaches the other pages. */
-:root:has(.v5-page) { --v5-night: #192229; --v5-ink: #192229; --v5-white: #fffaf4; --v5-sun: #e2572b; --v5-edge: clamp(24px, 2.8vw, 56px); --v5-horizon: 61%; --v5-top: 61vh; background: var(--v5-night); }
+:root:has(.v5-page) { --v5-night: #192229; --v5-ink: #192229; --v5-white: #fffaf4; --v5-sun: #e2572b; --v5-edge: clamp(24px, 2.8vw, 56px); --v5-horizon: 61%; background: var(--v5-night); }
 :root:has(.v5-page) :is(#loader, #curtain, .header) { display: none !important; }
 
 .v5-page { background: var(--v5-night); color: var(--v5-white); font: 500 1.0625rem/1.5 var(--v5-sans), system-ui, sans-serif; }
@@ -37,7 +37,7 @@
 @keyframes v5-dawn { from { translate: 0 11vh; } }
 
 /* One block of words for every picture: handwriting, capitals, and a sentence as wide as the capitals. Same size, same place. */
-.v5-beat { position: absolute; top: calc(var(--v5-horizon) + 1.5vh); left: var(--v5-edge); width: min-content; filter: drop-shadow(0 0 1.4em rgb(0 0 0 / 0.28)); }
+.v5-beat { position: absolute; bottom: calc(7vh - 0.45rem); /* the last line of words stands level with the foot of the button */ left: var(--v5-edge); width: min-content; filter: drop-shadow(0 0 1.4em rgb(0 0 0 / 0.28)); }
 .v5-big { font-size: min(8vw, 13.4vh); font-weight: 900; letter-spacing: -0.035em; line-height: 0.86; }
 .v5-big b { display: block; white-space: nowrap; font-weight: inherit; text-transform: uppercase; }
 .v5-big b > div { white-space: nowrap; }
@@ -53,16 +53,14 @@ b + .v5-hand { margin: 0.08em 0 0 0.02em; }
 .v5-page .v5-text { margin-top: 1.1rem; font-size: 1.1875rem; text-wrap: pretty; }
 .v5-cta { position: absolute; z-index: 6; right: var(--v5-edge); bottom: 7vh; }
 
-.v5-arc { position: absolute; right: calc(var(--v5-edge) - 6px); top: 34vh; translate: 0 -50%; height: 24vh; overflow: visible; fill: none; stroke: var(--v5-white); stroke-linecap: round; pointer-events: none; filter: drop-shadow(0 0 5px rgb(20 34 48 / 0.55)); --p: 0; }
-.v5-arc .way { stroke-width: 1.5; opacity: 0.45; }
-.v5-arc .gone { stroke-width: 2.5; stroke-dasharray: var(--p) 2; }
-.v5-arc .dot { stroke-width: 13; stroke-dasharray: 0 2; stroke-dashoffset: calc(-0.999 * var(--p)); }
+.v5-line { position: absolute; z-index: 6; inset: auto 0 calc(100lvh - 100dvh); /* above a phone browser's own bar */ height: 3px; background: rgb(255 250 244 / 0.28); pointer-events: none; }
+.v5-line::before { content: ''; position: absolute; inset: 0; background: var(--v5-white); scale: var(--p, 0) 1; transform-origin: 0 50%; }
 
 /* Reduced motion, or no graphics card: the places as still screens. */
 .is-still .v5-day { height: auto; }
 .is-still .v5-stage { position: relative; height: auto; }
-.is-still .v5-beat { position: relative; inset: 0; box-sizing: border-box; display: grid; grid-template-columns: min-content; align-content: start; width: auto; height: 100vh; padding: calc(var(--v5-top) + 1.5vh) var(--v5-edge) 0; background: 50% 61% / cover; }
-.is-still :is(canvas, .v5-veil, .v5-arc) { display: none; }
+.is-still .v5-beat { position: relative; inset: 0; box-sizing: border-box; display: grid; grid-template-columns: min-content; align-content: end; width: auto; height: 100vh; padding: 0 var(--v5-edge) calc(7vh - 0.45rem); background: 50% 61% / cover; }
+.is-still :is(canvas, .v5-veil, .v5-line) { display: none; }
 .is-still .v5-cta { position: fixed; }
 .is-still .v5-hero { background-image: url(/v5/still-sea.webp); }
 .is-still .v5-valley { background-image: url(/v5/still-valley.webp); }
@@ -94,12 +92,11 @@ b + .v5-hand { margin: 0.08em 0 0 0.02em; }
 }
 /* Phones: the line sits higher, the capitals take two lines at full width, and the button hangs right under the words. */
 @media (max-aspect-ratio: 4/5) {
-  :root:has(.v5-page) { --v5-horizon: 46%; --v5-top: 46vh; }
-  .v5-beat { top: auto; bottom: calc(100lvh - 100svh + 28px + 52px + 22px); }
+  :root:has(.v5-page) { --v5-horizon: 46%; }
+  .v5-beat { bottom: calc(100lvh - 100svh + 28px + 52px + 22px); }
   .v5-big { font-size: min(14.5vw, 10.5vh); }
   .v5-big b { width: calc(100vw - 2 * var(--v5-edge)); white-space: normal; }
   .v5-page .v5-text { width: calc(100vw - 2 * var(--v5-edge)); font-size: 1.0625rem; }
-  .is-still .v5-beat { align-content: end; padding: 0 var(--v5-edge) 102px; }
-  .v5-arc { right: 10px; top: 28vh; height: 20vh; }
+  .is-still .v5-beat { padding: 0 var(--v5-edge) 102px; }
   .v5-cta { right: auto; left: var(--v5-edge); bottom: calc(100lvh - 100svh + 28px); }
 }
