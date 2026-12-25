@@ -396,7 +396,7 @@ vec3 citadel(vec2 p, vec3 c) {
 // uEarth is a photograph from orbit (NASA), laid out along the edge and by depth under it, in screen heights: 1.95 wide, .78 deep.
 const float LENS = 1.4;
 vec3 orbit(vec2 p, vec3 sky) {
-  float rise = smoothstep(.0, .85, uSpace), h = .0006 * pow(200., rise), k = sqrt(h * (2. + h)), high = smoothstep(.35, .85, uSpace);
+  float rise = smoothstep(.0, 1., uSpace), h = .0006 * pow(200., rise), k = sqrt(h * (2. + h)), high = smoothstep(.35, .85, uSpace);
   vec3 rd = normalize(vec3(p, LENS)), C = vec3(0., -1., k);
   float b = dot(rd, C), hit = b * b - k * k;
   float edge = k * (LENS - sqrt(LENS * LENS + uSun.x * uSun.x)); // where the line is under the sun
@@ -414,9 +414,17 @@ vec3 orbit(vec2 p, vec3 sky) {
     vec3 skin = c;
     float t = k * k / (b + sqrt(hit)), face = max(-dot(rd, rd * t - C), 0.);
     vec3 N = rd * t - C, A = vec3(0., k, 1.) / (1. + h);
-    // The photograph, still rolling past as we slow down.
-    float fit = max(1., uRes.x / uRes.y / 1.85), deep = max(k * (LENS - sqrt(LENS * LENS + p.x * p.x)) - p.y, 0.);
-    vec2 uv = vec2(.5 + (p.x + .03 * sin(uTime * .03)) / (1.95 * fit), deep / (.78 * fit) + .06 + (1. - uSpace) * .5);
+    // Where this piece of ground will lie once we have stopped, seen from there: the photograph sits on the sphere, so the globe
+    // turns under us and shrinks as we climb. K and H are k and h at the top of the climb.
+    const float H = .12, K = .5044;
+    float away = 1. - k / K, turnX = .012 * sin(uTime * .05) - .10 * away, turnY = -.10 * away; // any further and the photograph runs out
+    vec3 g0 = vec3(N.x, dot(N, vec3(0., 1., -k)) / (1. + h), dot(N, A)); // across, up, ahead
+    g0.xy = mat2(cos(turnX), -sin(turnX), sin(turnX), cos(turnX)) * g0.xy;
+    g0.yz = mat2(cos(turnY), -sin(turnY), sin(turnY), cos(turnY)) * g0.yz;
+    vec3 P0 = g0.x * vec3(1., 0., 0.) + (g0.y * vec3(0., 1., -K) + g0.z * vec3(0., K, 1.)) / (1. + H) + vec3(0., -1., K);
+    vec2 p0 = P0.xy / max(P0.z, .02) * LENS;
+    float fit = max(1., uRes.x / uRes.y / 1.85), deep = max(K * (LENS - sqrt(LENS * LENS + p0.x * p0.x)) - p0.y, 0.);
+    vec2 uv = vec2(.5 + p0.x / (1.95 * fit), deep / (.78 * fit) + .06);
     vec3 far = photo(rich(texture(uEarth, clamp(uv, .002, .998)).rgb, 1.5)) * 1.15;
     if (high < 1.) { // close to, cloud lies heaped under the peaks
       float f = 15. * pow(.12 / h, .65), foot = f * t / (LENS * uRes.y) / max(face, .02), keep = 1. / (1. + foot * 2.5);
