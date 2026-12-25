@@ -42,6 +42,7 @@ vec3 photo(vec3 c) {
   return (b + sqrt(b * b + 4. * a * .14 * y)) / (2. * a) / .82;
 }
 vec3 P(float r, float g, float b) { return photo(vec3(r, g, b) / 255.); }
+vec3 rich(vec3 c, float s) { return max(mix(vec3(dot(c, vec3(.2126, .7152, .0722))), c, s), 0.); } // more colour in one thing, same brightness
 
 // Sky colour in linear light. p.y is the height above the horizon. The sea reflects this same sky.
 vec3 air(vec2 p, int detail) {
@@ -112,7 +113,7 @@ vec4 body(vec2 p, float soft) {
   float cool = 1. - uHeat;
   float cover = mix(disc, b.a, smoothstep(.12, .5, cool));
   cover = max(cover, disc * (1. - smoothstep(.3, .75, cool)));
-  vec3 cloth = photo(b.rgb) * vec3(1.08, 1.04, 1.0);
+  vec3 cloth = photo(rich(b.rgb, 1.5)) * vec3(1.08, 1.04, 1.0);
   cloth *= .8 + .5 * smoothstep(-r, r, q.x * .8 - q.y * .3);
   // Light still burning inside the envelope, strongest low down and through the pale panels.
   float ember = smoothstep(1.0, .35, cool);
@@ -191,7 +192,7 @@ vec4 train(vec2 p, float soft) {
   float under = cover * smoothstep(.0062 + soft, .0062 - soft, p.y) * max(.8, smoothstep(.0135 + soft, .0135 - soft, wheel));
   float gap = (k < 2.5 || x < .075) && (k > .5 || x > .075) ? smoothstep(.029 + soft, .029 - soft, p.y) * smoothstep(.006, .008, p.y) : 0.;
   float a = max(max(body, under), gap * step(min(x, .152 - x), .004));
-  return vec4(mix(mix(vec3(.018), c * light, body), min(air(vec2(p.x, .04), 0), vec3(.6)), .06), a);
+  return vec4(mix(mix(vec3(.018), rich(c, 1.3) * light, body), min(air(vec2(p.x, .04), 0), vec3(.6)), .06), a);
 }
 
 // The mist lifts off the peaks first and off the shore last.
@@ -203,7 +204,7 @@ vec3 alps(vec2 p, vec3 c, float soft) {
   if (uv.y > 0.) {
     vec4 t = texture(uPeaks, vec2(uv.x, min(uv.y, .995)));
     c = mix(c, P(204., 222., 236.) * (.35 + .65 * day), smoothstep(.14, .0, p.y) * day * .85); // the last mist on the shore is white
-    vec3 k = photo(t.rgb), glow = vec3(.98, .52, .40) * (.25 + smoothstep(.02, .42, p.y)); // alpenglow holds to the tops
+    vec3 k = photo(rich(t.rgb, 1.5)), glow = vec3(.98, .52, .40) * (.25 + smoothstep(.02, .42, p.y)); // alpenglow holds to the tops
     k *= mix(glow, vec3(1.), day);
     k = mix(k, min(air(vec2(p.x, .05), 0), vec3(.5, .6, .8)), (.10 + .10 * smoothstep(.12, .0, p.y)) * (1. - .6 * day));
     c = mix(c, k, t.a * (1. - mist));
@@ -253,7 +254,7 @@ vec4 elephant(vec2 p, float at, float tall, float walked) {
   vec4 a = textureLod(uWalk, (vec2(mod(i, 6.), floor(i / 6.)) + q) / vec2(6., 4.), lod);
   vec4 b = textureLod(uWalk, (vec2(mod(j, 6.), floor(j / 6.)) + q) / vec2(6., 4.), lod);
   a = mix(a, b, smoothstep(.36, .64, f - i));
-  return vec4(a.rgb, smoothstep(.18, .82, a.a)); // legs swing over rather than fade over
+  return vec4(rich(a.rgb, 1.7), smoothstep(.18, .82, a.a)); // legs swing over rather than fade over
 }
 
 vec3 stand(vec3 c, vec4 g, float haze, vec3 dust) {
@@ -379,9 +380,9 @@ vec3 citadel(vec2 p, vec3 c) {
   float show = smoothstep(.02, .10, uInca);
   c = banks(p, c, 0, 1);
   vec4 t = uv.y > 0. ? texture(uInti, vec2(uv.x, min(uv.y, .998))) : vec4(0);
-  vec3 k = photo(t.rgb), dust = air(vec2(p.x, .04), 0);
+  vec3 k = photo(rich(t.rgb, 1.4)), dust = air(vec2(p.x, .04), 0);
   float near = smoothstep(.55, .95, t.a), land = smoothstep(.04, .46, t.a);
-  k = max(mix(vec3(dot(k, vec3(.3, .55, .15))), k, 1.22), 0.) * mix(vec3(.45, .52, .60), vec3(1.72, 1.66, 1.34), smoothstep(.2, .7, uDay));
+  k = max(mix(vec3(dot(k, vec3(.3, .55, .15))), k, 1.22), 0.) * mix(vec3(.45, .52, .60), vec3(1.62, 1.76, 1.08), smoothstep(.2, .7, uDay));
   vec3 far = mix(k, mix(dust, P(18., 70., 112.) * (.35 + uDay * .95), .86), .62 + .2 * smoothstep(.40, .05, p.y));
   c = mix(c, far, land * show);
   c = banks(p, c, 1, 2);
@@ -413,7 +414,7 @@ vec3 orbit(vec2 p, vec3 sky) {
     // The photograph, still rolling past as we slow down.
     float fit = max(1., uRes.x / uRes.y / 1.85), deep = max(k * (LENS - sqrt(LENS * LENS + p.x * p.x)) - p.y, 0.);
     vec2 uv = vec2(.5 + (p.x + .03 * sin(uTime * .03)) / (1.95 * fit), deep / (.78 * fit) + .06 + (1. - uSpace) * .5);
-    vec3 far = photo(texture(uEarth, clamp(uv, .002, .998)).rgb) * 1.15;
+    vec3 far = photo(rich(texture(uEarth, clamp(uv, .002, .998)).rgb, 1.5)) * 1.15;
     if (high < 1.) { // close to, cloud lies heaped under the peaks
       float f = 15. * pow(.12 / h, .65), foot = f * t / (LENS * uRes.y) / max(face, .02), keep = 1. / (1. + foot * 2.5);
       vec2 g = vec2(N.x, dot(N, A)) * f + vec2(uTime * .006, 4.), bend = vec2(noise(g * .7 + 3.), noise(g * .7 + 19.)) * 1.2;
@@ -577,7 +578,7 @@ void main() {
   c *= .82;
   c = (c * (2.51 * c + .03)) / (c * (2.43 * c + .59) + .14);
   c = pow(clamp(c, 0., 1.), vec3(1. / 2.2));
-  c = max(mix(vec3(dot(c, vec3(.2126, .7152, .0722))), c, 1.25), 0.); // 25% more saturation in every scene, as Arun asked
+  c = rich(c, 1.25); // 25% more saturation in every scene, as Arun asked
   // The only thing laid over the picture is some shade behind the white words, at the foot and along the top.
   c *= 1. - .50 * smoothstep(.06, -.28, p.y) * (1. - .4 * uSpace) - .16 * smoothstep(uHorizon - .20, uHorizon, p.y);
   c += (hash(gl_FragCoord.xy + fract(uTime) * 91.) - .5) * .022;
