@@ -165,9 +165,9 @@ export function artist(canvas: HTMLCanvasElement, photo: HTMLImageElement, groun
       if (front) ball(...sun);
     } else {
       const { x, w, top, high } = door, open = soft(part(t, 192, 226)), gap = Math.min(x + w, leaf(1, high, angle)[0]), inside = new Path2D();
-      const deep = Math.min((H - h) * (tall ? 0.34 : 0.63), high * 0.55), warm = low.createLinearGradient(0, h, 0, h + deep);
-      warm.addColorStop(0, `rgb(255 180 106 / ${0.75 * open})`); warm.addColorStop(1, 'rgb(255 180 106 / 0)');
-      low.fillStyle = warm;
+      const deep = Math.min((H - h) * (tall ? 0.34 : 0.63), high * 0.55), glow = low.createLinearGradient(0, h, 0, h + deep);
+      glow.addColorStop(0, `rgb(66 150 132 / ${0.8 * open})`); glow.addColorStop(1, 'rgb(66 150 132 / 0)'); // the color of the water in the photo
+      low.fillStyle = glow;
       low.beginPath(); low.moveTo(x, h); low.lineTo(gap, h); low.lineTo(gap + w * 0.22 * open, h + deep); low.lineTo(x - w * 0.18 * open, h + deep); low.fill();
       arch(inside);
       if (photo.naturalWidth) { // it grows less than the door does, so it stays far away until we are in
