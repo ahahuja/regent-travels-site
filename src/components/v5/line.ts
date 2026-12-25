@@ -97,7 +97,7 @@ export function artist(canvas: HTMLCanvasElement, photo: HTMLImageElement, groun
       const rides: XY = [mix(p[0], q[0], f), mix(p[1], q[1], f)], held = route[Math.round((APEX + 0.012) * 700)];
       const small = unit * (tall ? 0.028 : 0.045) * soft(part(t, 0, 10));
       if (t < 78) return [...rides, small];
-      const behind: XY = tall ? [X(0.5), h - A * 0.167] : [X(0.528), h - A * 0.293], big = unit * (tall ? 0.162 : 0.309); // going down behind the bridge
+      const behind: XY = tall ? [X(0.5), h - A * 0.2] : [X(0.528), h - A * 0.36], big = unit * (tall ? 0.162 : 0.309); // going down behind the bridge
       const up = soft(part(t, 78, 120));
       if (t < 148) return [mix(held[0], behind[0], up), mix(held[1], behind[1], up) - Math.sin(up * Math.PI) * A * 0.05, mix(small, big, up)];
       const knob = leaf(0.82, door.high * 0.58, angle), on = soft(part(t, 148, 186));
@@ -122,9 +122,7 @@ export function artist(canvas: HTMLCanvasElement, photo: HTMLImageElement, groun
       // beside the words on a sideways phone the road climbs from the ground after them, never through them
       const ramp = (x: number) => L ? soft(clamp((x - L + W * 0.075) / (W * 0.105))) : 1;
       const road = (x: number, k = 1) => h - deck * k * (1 - shut) * grown(x) * ramp(x), foot = [mix(a, door.x, shut), mix(b, door.x + door.w, shut)];
-      if (!front) { // it sinks behind the road
-        g.save(); g.beginPath(); g.rect(0, 0, W, road(sun[0])); g.clip(); ball(...sun); g.restore();
-      }
+      if (!front) ball(...sun); // whole, behind the bridge
       if (free > 0) {
         const tip = mix(top, leg, shut), gap = A * 0.037;
         // the cable between the towers hangs, and swings up into the arch of the door
@@ -142,7 +140,11 @@ export function artist(canvas: HTMLCanvasElement, photo: HTMLImageElement, groun
         for (const p of ropes) if (seen(p) && lift < 1 && road(p[0]) - p[1] > 3) stroke(line * 0.36, p, [p[0], mix(road(p[0]), p[1], lift)]);
         for (const p of [many.map(hang), many.map((u) => fall(0, u)), many.map((u) => fall(1, u))]) stroke(line, ...p.filter(seen));
         const way = many.map((u) => u * W).filter((x) => seen([x, 0]));
-        if (shut < 1) { stroke(line, ...way.map((x): XY => [x, road(x)])); stroke(line * 0.5, ...way.map((x): XY => [x, road(x, 0.885)])); }
+        if (shut < 1) {
+          const over = way.map((x): XY => [x, road(x)]), under = way.map((x): XY => [x, road(x, 0.885)]);
+          trace([...over, ...[...under].reverse()]); g.fillStyle = PAGE; g.fill(); // solid, so the sun stays behind it
+          stroke(line, ...over); stroke(line * 0.5, ...under);
+        }
         foot.forEach((x) => { // the towers grow thin and become the two sides of the door
           const w = half * (1 - shut), up = tip * grown(x) + 8 * (1 - shut) * grown(x), i = w * 0.52;
           if (up < 1) return;
