@@ -55,7 +55,7 @@ export function How() {
         show = folder(canvas, keys.querySelector<HTMLCanvasElement>('.v5-keys-plane')!, getComputedStyle(page).getPropertyValue('--v5-hand'), () => { ready = true; stale = true; el.classList.add('is-ready'); }, lie);
         size();
       } catch { lie(); }
-    }, { rootMargin: '250% 0px' });
+    }, { rootMargin: '400% 0px' });
     page.addEventListener('still', lie, { once: true });
     if (prefersReducedMotion() || page.classList.contains('is-still')) lie();
     else {

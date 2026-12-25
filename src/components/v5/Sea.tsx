@@ -34,8 +34,8 @@ export function Sea() {
       const w = stage.clientWidth, h = stage.clientHeight;
       if (show && (w !== W || h !== H)) {
         W = w; H = h;
-        const big = 0.9 * Math.min(w / h > 0.8 ? w * 0.206 : (w - 2 * parseFloat(getComputedStyle(ask).left)) / 3.25, (ask.offsetTop - Math.min(138, h * 0.24)) / 1.5);
-        show.size(w, h, { foot: (ask.offsetTop + h * 0.17) / 2 + big * 0.6, big }); // in the middle between the water and the button
+        const big = (w < 600 && w < h ? 1.08 : 0.9) * Math.min(w / h > 0.8 ? w * 0.206 : (w - 2 * parseFloat(getComputedStyle(ask).left)) / 3.25, (ask.offsetTop - Math.min(138, h * 0.24)) / 1.5);
+        show.size(w, h, { foot: (ask.offsetTop + h * 0.17) / 2 + big * 0.6, big }); // in the middle between the water and the button; larger on phones (Arun)
       }
       ask.style.transformOrigin = `50% ${h / 2 - ask.offsetTop}px`;
       follow();
@@ -56,7 +56,7 @@ export function Sea() {
         if (left || el.classList.contains('is-flat')) { made.stop(); return; }
         show = made; size(); el.classList.add('is-ready');
       } catch { lie(); }
-    }, { rootMargin: '250% 0px' });
+    }, { rootMargin: '400% 0px' });
     page.addEventListener('still', lie, { once: true });
     if (prefersReducedMotion() || page.classList.contains('is-still')) lie();
     else {

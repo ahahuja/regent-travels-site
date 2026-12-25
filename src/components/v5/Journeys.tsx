@@ -40,7 +40,7 @@ export function Journeys() {
     const mm = gsap.matchMedia();
     const lie = () => { // no motion, or no graphics card: the three photos, each on a screen of its own
       if (left || el.classList.contains('is-flat')) return;
-      mm.revert(); gsap.set(el.querySelectorAll('.v5-beat, .v5-cta'), { clearProps: 'all' }); tl = undefined; show?.stop(); show = undefined; near.disconnect();
+      mm.revert(); gsap.set(el.querySelectorAll('.v5-beat, .v5-cta'), { clearProps: 'all' }); tl = undefined; show?.stop(); show = undefined; near.disconnect(); early.disconnect();
       el.classList.add('is-flat');
       follow();
     };
@@ -55,7 +55,12 @@ export function Journeys() {
         show = theatre(canvas, (city) => { ready[city] = true; if (city === now.city) { paint(); follow(); } }, lie);
         size();
       } catch { lie(); }
-    }, { rootMargin: '250% 0px' });
+    }, { rootMargin: '400% 0px' });
+    const early = new IntersectionObserver(([e]) => { // the files come first, while the hero is still on the screen
+      if (!e.isIntersecting) return;
+      early.disconnect();
+      import('./journeys').then(({ gather }) => gather()).catch(() => {}); // near asks again, and lies flat if they do not come
+    }, { rootMargin: '1200% 0px' });
     page.addEventListener('still', lie, { once: true });
     if (prefersReducedMotion() || page.classList.contains('is-still')) lie();
     else {
@@ -82,9 +87,9 @@ export function Journeys() {
         follow();
       });
       ro.observe(stage);
-      near.observe(el);
+      near.observe(el); early.observe(el);
     }
-    return () => { left = true; quiet(); ro.disconnect(); near.disconnect(); page.removeEventListener('still', lie); show?.stop(); };
+    return () => { left = true; quiet(); ro.disconnect(); near.disconnect(); early.disconnect(); page.removeEventListener('still', lie); show?.stop(); };
   });
 
   const words = ({ id, hand, caps, text }: (typeof TRIPS)[number], white = '') => (

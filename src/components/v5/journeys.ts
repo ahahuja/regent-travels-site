@@ -116,20 +116,39 @@ const depthOnly = (trees: boolean, uniforms: Record<string, THREE.IUniform>) => 
 });
 
 /** Everything of one place that lives on the graphics card. */
-type Place = { scene: THREE.Scene; paint: THREE.Mesh[]; solid: THREE.Material[]; looks: THREE.Material[]; u: Record<string, THREE.IUniform>; tall?: boolean };
+type Place = { scene: THREE.Scene; paint: THREE.Mesh[]; solid: THREE.Material[]; looks: THREE.Material[]; u: Record<string, THREE.IUniform>; tall?: boolean; done?: boolean };
+
+const files = new Map<string, Promise<Blob>>(); // each file is fetched once, by whoever asks first
+const get = (src: string) => {
+  let file = files.get(src);
+  if (!file) {
+    file = fetch(src).then((res) => { if (!res.ok) throw new Error(src); return res.blob(); });
+    file.catch(() => files.delete(src));
+    files.set(src, file);
+  }
+  return file;
+};
+const small = () => Math.min(screen.width, screen.height) < 700;
+const sources = ({ id, air }: City, tall: boolean) => {
+  const kind = `${small() ? '-small' : ''}.webp`, at = `/v5/journeys/${id}`;
+  return { model: `${at}.bin`, light: `${at}-light${kind}`, air: air && `${at}-air${kind}`, photo: `${at}${tall ? '-tall' : ''}.webp` };
+};
+/** Fetches everything, place by place, well before the reader arrives; theatre() then finds it here. */
+export const gather = async () => {
+  for (const city of CITIES) {
+    const { photo, ...paper } = sources(city, innerWidth / innerHeight <= 0.8);
+    await Promise.all(Object.values(paper).map((src) => src && get(src))); await get(photo); // the paper is seen first
+  }
+};
 
 const picture = async (src: string, format: THREE.PixelFormat = THREE.RGBAFormat) => {
-  const res = await fetch(src);
-  if (!res.ok) throw new Error(src);
-  const map = new THREE.Texture(await createImageBitmap(await res.blob()) as unknown as HTMLImageElement, undefined, THREE.ClampToEdgeWrapping, THREE.ClampToEdgeWrapping, THREE.LinearFilter, THREE.LinearMipmapLinearFilter, format);
+  const map = new THREE.Texture(await createImageBitmap(await get(src)) as unknown as HTMLImageElement, undefined, THREE.ClampToEdgeWrapping, THREE.ClampToEdgeWrapping, THREE.LinearFilter, THREE.LinearMipmapLinearFilter, format);
   map.flipY = false; map.anisotropy = 4; map.needsUpdate = true;
   return map;
 };
 
 const model = async (src: string) => {
-  const res = await fetch(src);
-  if (!res.ok) throw new Error(src);
-  const file = await res.arrayBuffer(), [verts, count, a, b, c, trees] = new Uint32Array(file, 0, 6), pad = (x: number) => (x + 3) & ~3;
+  const file = await (await get(src)).arrayBuffer(), [verts, count, a, b, c, trees] = new Uint32Array(file, 0, 6), pad = (x: number) => (x + 3) & ~3;
   await MeshoptDecoder.ready;
   let at = 24 + trees * 16;
   const part = (length: number) => { const bytes = new Uint8Array(file, at, length); at += pad(length); return bytes; };
@@ -154,7 +173,7 @@ export function theatre(canvas: HTMLCanvasElement, ready: (city: number) => void
   const gl = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); // throws where there is no graphics card
   gl.outputColorSpace = THREE.LinearSRGBColorSpace; // the photos go through untouched
   gl.autoClear = false;
-  const small = Math.min(screen.width, screen.height) < 700, MAP = small ? 2048 : 4096, SHOT = small ? 1024 : 2048;
+  const MAP = small() ? 2048 : 4096, SHOT = small() ? 1024 : 2048;
   const flat = new THREE.PerspectiveCamera(), eye = new THREE.PerspectiveCamera(), sun = new THREE.OrthographicCamera();
   const target = (w: number, h: number, soft: boolean) => {
     const t = new THREE.WebGLRenderTarget(w, h), d = new THREE.DepthTexture(w, h, THREE.UnsignedIntType);
@@ -190,24 +209,24 @@ export function theatre(canvas: HTMLCanvasElement, ready: (city: number) => void
   back.frustumCulled = false;
   const sky = new THREE.Scene().add(back);
 
-  let W = 1, H = 1, gone = false, last: Now | undefined;
+  let W = 1, H = 1, gone = false;
   const upright = () => W / H <= 0.8;
   const photoOf = async (i: number) => { // upright screens get their own, sharper cut of the photo
-    const place = places[i]!, tall = upright(), { id, size: [w, h], mark, below = 0 } = CITIES[i];
+    const place = places[i]!, tall = upright(), { size: [w, h], mark, below = 0 } = CITIES[i];
     if (place.tall === tall) return;
     place.tall = tall;
-    const map = await picture(`/v5/journeys/${id}${tall ? '-tall' : ''}.webp`), wide = Math.min(w, (h + below) * 0.8);
+    const map = await picture(sources(CITIES[i], tall).photo), wide = Math.min(w, (h + below) * 0.8);
     if (gone || place.tall !== tall) { map.dispose(); return; }
     gl.initTexture(map);
     place.u.uPhoto.value?.dispose();
     place.u.uPhoto.value = map;
     place.u.uRect.value.set(tall ? Math.min(Math.max(mark[0] - wide / 2, 0), w - wide) / w : 0, 0, tall ? wide / w : 1, tall ? 1 + below / h : 1);
-    if (last) draw(last);
+    if (place.done) ready(i); // paints it again
   };
 
   const load = async (i: number) => {
-    const { id, size: [w, h], heart, reach, base, cam, haze, air } = CITIES[i], kind = `${small ? '-small' : ''}.webp`;
-    const [parts, light, high] = await Promise.all([model(`/v5/journeys/${id}.bin`), picture(`/v5/journeys/${id}-light${kind}`, THREE.RedFormat), air && picture(`/v5/journeys/${id}-air${kind}`, THREE.RedFormat)]);
+    const { size: [w, h], heart, reach, base, cam, haze, air } = CITIES[i], from = sources(CITIES[i], upright());
+    const [parts, light, high] = await Promise.all([model(from.model), picture(from.light, THREE.RedFormat), from.air && picture(from.air, THREE.RedFormat)]);
     if (gone) return;
     const depth = target(SHOT, Math.round(SHOT * h / w), false), depthAir = air && target(SHOT, Math.round(SHOT * h / w), false);
     const u: Record<string, THREE.IUniform> = {
@@ -219,8 +238,7 @@ export function theatre(canvas: HTMLCanvasElement, ready: (city: number) => void
     const paint = parts.map((g, k) => { const m = new THREE.Mesh(g, looks[k]); m.frustumCulled = false; return m; });
     const scene = new THREE.Scene().add(...paint), place: Place = { scene, paint, solid, looks, u };
     places[i] = place;
-    await photoOf(i);
-    if (gone) return;
+    void photoOf(i).catch(lost); // the paper does not wait for it; the light does (draw)
     gl.initTexture(light); if (high) gl.initTexture(high);
     await gl.compileAsync(scene, eye);
     if (gone) return;
@@ -231,7 +249,7 @@ export function theatre(canvas: HTMLCanvasElement, ready: (city: number) => void
       flat.position.copy(shot.at); flat.quaternion.copy(shot.turn); flat.updateMatrixWorld();
       cast(place, flat, to);
     }
-    ready(i);
+    place.done = true; ready(i);
   };
   const cast = (place: Place, from: THREE.Camera, to: THREE.WebGLRenderTarget) => {
     place.paint.forEach((m, k) => { m.material = place.solid[k]; });
@@ -241,7 +259,6 @@ export function theatre(canvas: HTMLCanvasElement, ready: (city: number) => void
 
   /** Paints one moment and returns the outline of the light, for the words to be clipped with. */
   const draw = (now: Now) => {
-    last = now;
     const city = CITIES[now.city], place = places[now.city], { size: [w, h], rect, mark, cam } = city, tall = upright();
     // the part of the photo that fills the screen, with the landmark where the layout wants it
     const [l, t, r, b] = tall ? [0, 0, w, h + (city.below ?? 0)] : rect, k = Math.min((r - l) * H / W, b - t), share = tall ? city.tall : city.wide;
@@ -249,9 +266,9 @@ export function theatre(canvas: HTMLCanvasElement, ready: (city: number) => void
     const hold = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi), full = k * W / H;
     const x0 = hold(mark[0] - share[0] * full, l, r - full), y0 = hold(mark[1] - share[1] * k, t, b - k);
     let x = x0 + (mark[0] - x0) * (1 - ch / k), y = y0 + (mark[1] - y0) * (1 - ch / k); // coming closer, the landmark stays put
-    const mx = (mark[0] - x) / cw * W, my = (mark[1] - y) / ch * H, R = now.bloom * 1.12 * Math.hypot(Math.max(mx, W - mx), Math.max(my, H - my));
+    const mx = (mark[0] - x) / cw * W, my = (mark[1] - y) / ch * H, bloom = place?.u.uPhoto.value ? now.bloom : 0, R = bloom * 1.12 * Math.hypot(Math.max(mx, W - mx), Math.max(my, H - my));
     shared.uMark.value.set(mx, my); shared.uBloom.value = R; shared.uTall.value = tall ? 1 : 0; shared.uWords.value = now.words; shared.uFly.value = now.cam; shared.uDone.value = hold((now.sun - 0.8) / 0.2, 0, 1);
-    if (place?.u.uPhoto.value) {
+    if (place) {
       const shot = shots[now.city], away = now.cam;
       eye.fov = 2 * Math.atan(h / 2 / cam[6]) * 180 / Math.PI; eye.aspect = w / h; eye.near = 3; eye.far = 30000;
       if (city.air && away > 0) { // the high view has a frame of its own, which slides into the photo's on the way down
@@ -270,7 +287,7 @@ export function theatre(canvas: HTMLCanvasElement, ready: (city: number) => void
       const m = back.material as THREE.ShaderMaterial, spin = new THREE.Matrix4().makeRotationFromQuaternion(eye.quaternion);
       m.uniforms.uPhoto.value = place.u.uPhoto.value; m.uniforms.uRect.value = place.u.uRect.value;
       m.uniforms.uLook.value.copy(shot.see).setPosition(0, 0, 0).multiply(spin).multiply(eye.projectionMatrixInverse);
-      const whole = now.bloom >= 1 && !away; // nothing but the photo is left to see
+      const whole = bloom >= 1 && !away; // nothing but the photo is left to see
       if (!whole && now.rise > 0) {
         const s = 1 - (1 - now.sun) ** 1.6, az = (city.sun[0] - city.turn * (1 - s)) * Math.PI / 180, el = (12 + (city.sun[1] - 12) * Math.sin(Math.min(s * 1.05, 1) * Math.PI / 2)) * Math.PI / 180, [zx, zy, zz, zr] = city.zone;
         const to = shared.uSun.value.set(Math.sin(az) * Math.cos(el), Math.cos(az) * Math.cos(el), Math.sin(el));
