@@ -11,6 +11,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { prefersReducedMotion } from '@/engine';
 import { usePage } from '@/engine/next';
+import { setGlide } from '@/engine/scroll';
 import { Btn } from './Btn';
 import { frag } from './horizon.glsl';
 
@@ -229,6 +230,7 @@ export function Horizon() {
       tl.fromTo(`${sel} .v5-hand`, { clipPath: 'inset(-50% 105% -50% -10%)' }, { clipPath: 'inset(-50% -10% -50% -10%)', duration: 0.6, ease: 'power1.inOut', immediateRender: true }, from + 0.1);
       if (to) tl.to(`${sel} > *`, { autoAlpha: 0, y: 34, duration: 0.5, ease: 'power2.in' }, to);
     };
+    setGlide(0.065); // a longer, softer glide than the other pages
     const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: el, start: 'top top', end: 'bottom bottom', scrub: true } });
     tl.to('.v5-hero', { autoAlpha: 0, y: 34, duration: 0.8, ease: 'power1.in' }, 0.9)
       .to(scene, { y: 0.21, day: 0.62, duration: 2.2, ease: 'sine.inOut' }, 0)
@@ -323,6 +325,7 @@ export function Horizon() {
 
     return () => {
       left = true;
+      setGlide();
       gsap.ticker.remove(draw); ro.disconnect(); io.disconnect();
       grip.removeEventListener('pointerdown', down); grip.removeEventListener('pointerup', up); grip.removeEventListener('pointercancel', up);
       grip.removeEventListener('keydown', key); grip.removeEventListener('blur', back); stage.removeEventListener('pointermove', move);
