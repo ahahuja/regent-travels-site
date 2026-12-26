@@ -14,7 +14,7 @@ import { usePage } from '@/engine/next';
 import { setGlide } from '@/engine/scroll';
 import { Btn } from './Btn';
 import { LIST } from './places';
-import { HALTS, DUSK_RESTS, KEY_RESTS, POST_RESTS, SEA_RESTS, STEP_RESTS } from './steps';
+import { HALTS, LEAD, DUSK_RESTS, KEY_RESTS, POST_RESTS, SEA_RESTS, STEP_RESTS } from './steps';
 import { TRIP_RESTS } from './trips';
 import type { Look, Said, Scene } from './painter';
 import { Hand, speak } from './Words';
@@ -108,7 +108,8 @@ export function Horizon() {
     const settle = () => {
       const step = STEP * look.H, t = scrollY / step;
       const top = (sel: string) => (page.querySelector(sel)!.getBoundingClientRect().top + scrollY) / step, tale = top('.v5-tale'), trips = top('.v5-trips'), how = top('.v5-how'), keys = top('.v5-keys'), post = top('.v5-post'), sea = top('.v5-sea'), dusk = top('.v5-dusk');
-      const rests = [...(matchMedia(LIST).matches ? [...RESTS.slice(0, -2), [END + 0.88 / STEP, tale]] : RESTS), ...HALTS.map((halt) => halt.map((v) => tale + v / 100 / STEP)), ...TRIP_RESTS.map((rest) => rest.map((v) => trips + v / 100 / STEP)), ...STEP_RESTS.map((rest) => rest.map((v) => how + v / 100 / STEP)), ...KEY_RESTS.map((rest) => rest.map((v) => keys + v / 100 / STEP)), ...POST_RESTS.map((rest) => rest.map((v) => post + v / 100 / STEP)), ...SEA_RESTS.map((rest) => rest.map((v) => sea + v / 100 / STEP)), ...DUSK_RESTS.map((rest) => rest.map((v) => dusk + v / 100 / STEP))]; // the list of continents scrolls freely
+      const list = matchMedia(LIST).matches;
+      const rests = [...(list ? [...RESTS.slice(0, -2), [END + 0.88 / STEP, tale]] : RESTS), ...HALTS.map((halt) => halt.map((v) => tale + (v - (list ? LEAD : 0)) / 100 / STEP)), ...TRIP_RESTS.map((rest) => rest.map((v) => trips + v / 100 / STEP)), ...STEP_RESTS.map((rest) => rest.map((v) => how + v / 100 / STEP)), ...KEY_RESTS.map((rest) => rest.map((v) => keys + v / 100 / STEP)), ...POST_RESTS.map((rest) => rest.map((v) => post + v / 100 / STEP)), ...SEA_RESTS.map((rest) => rest.map((v) => sea + v / 100 / STEP)), ...DUSK_RESTS.map((rest) => rest.map((v) => dusk + v / 100 / STEP))]; // the list of continents scrolls freely
       if (finger || rests.some(([a, b]) => t >= a - 0.05 && t <= b + 0.05)) return;
       const i = rests.findIndex(([a]) => a > t), back = rests[i - 1][1], on = rests[i][0];
       const share = (t - back) / (on - back), to = share > (way > 0 ? 0.35 : 0.65) ? on : back;

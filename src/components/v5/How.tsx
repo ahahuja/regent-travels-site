@@ -47,19 +47,19 @@ export function How() {
     const size = () => { show?.size(stage.clientWidth, stage.clientHeight); stale = true; follow(); };
     const ro = new ResizeObserver(size);
     const seen = new IntersectionObserver((all) => { here = all.at(-1)!.isIntersecting; stale = true; });
-    const near = new IntersectionObserver(async ([e]) => { // fetched while the section before is on the screen
+    const near = new IntersectionObserver(async ([e]) => { // fetched well before, so that the letter is there when the visitor is
       if (!e.isIntersecting) return;
       near.disconnect();
       try {
         const { folder } = await import('./how');
         if (left || el.classList.contains('is-flat')) return;
         show = folder(canvas, keys.querySelector<HTMLCanvasElement>('.v5-keys-plane')!, getComputedStyle(page).getPropertyValue('--v5-hand'), async () => {
-          await calm(); if (left || !show) return;
+          if (!here) await calm(); if (left || !show) return;
           show.draw(now, 0); ready = true; stale = true; el.classList.add('is-ready'); // drawn once unseen: a first drawing is slow
         }, lie);
         size();
       } catch { lie(); }
-    }, { rootMargin: '400% 0px' });
+    }, { rootMargin: '900% 0px' });
     page.addEventListener('still', lie, { once: true });
     if (prefersReducedMotion() || page.classList.contains('is-still')) lie();
     else {

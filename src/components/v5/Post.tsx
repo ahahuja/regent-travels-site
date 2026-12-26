@@ -99,6 +99,18 @@ export function Post() {
       mm.revert(); tl = undefined; ro.disconnect(); page.classList.remove('is-morning'); stage.removeAttribute('style'); [...cards, ...shades].forEach((c) => c.removeAttribute('style'));
       el.classList.add('is-flat'); follow();
     };
+    // Left to the browser, lazy photos in a stage it does not lay out yet are only fetched once the white cards are on the table.
+    const near = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      near.disconnect();
+      ['table', 'light', 'leaves'].forEach((name) => { new Image().src = `/v5/post/${name}.webp`; });
+      el.querySelectorAll('img').forEach((img) => {
+        let tries = 3;
+        img.addEventListener('error', () => { if (tries--) setTimeout(() => { img.src = img.getAttribute('src')!; }, 1000); }); // a lost connection must not leave a card white
+        img.loading = 'eager';
+      });
+    }, { rootMargin: '900% 0px' });
+    near.observe(el);
     page.addEventListener('still', lie, { once: true });
     if (prefersReducedMotion() || page.classList.contains('is-still')) lie();
     else {
@@ -132,9 +144,9 @@ export function Post() {
           return () => { tl = undefined; };
         });
       });
-      return () => { left = true; quiet(); ro.disconnect(); page.removeEventListener('still', lie); page.classList.remove('is-morning'); };
+      return () => { left = true; quiet(); near.disconnect(); ro.disconnect(); page.removeEventListener('still', lie); page.classList.remove('is-morning'); };
     }
-    return () => { quiet(); page.removeEventListener('still', lie); };
+    return () => { quiet(); near.disconnect(); page.removeEventListener('still', lie); };
   }, true);
 
   const photo = (id: string, kind: string, alt: string) => (

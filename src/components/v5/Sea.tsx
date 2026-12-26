@@ -56,7 +56,7 @@ export function Sea() {
         if (left || el.classList.contains('is-flat')) { made.stop(); return; }
         show = made; await size(); show?.draw(now, 0); el.classList.add('is-ready'); // drawn once unseen: a first drawing is slow
       } catch { lie(); }
-    }, { rootMargin: '400% 0px' });
+    }, { rootMargin: '700% 0px' });
     page.addEventListener('still', lie, { once: true });
     if (prefersReducedMotion() || page.classList.contains('is-still')) lie();
     else {

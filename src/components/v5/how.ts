@@ -218,7 +218,7 @@ export function folder(canvas: HTMLCanvasElement, air: HTMLCanvasElement, hand: 
   const free = air.getContext('2d')!; // the plane alone, in front of the keyhole
   const draw = (now: Now, time = 0, out = false) => {
     last = now;
-    if (!sheet || !papers || !u.uPhoto.value) return;
+    if (!sheet || !papers) return;
     const tall = w / h <= 0.8, wide = w / h, k = now.view, [a, b] = tall ? VIEWS.tall : VIEWS.wide, fly = ease(now.fly);
     eye.position.lerpVectors(a[0], b[0], k); eye.position.z += Math.sin(k * Math.PI) * 0.8; eye.position.x += (tall ? 0.8 : 2.6) * ease(now.smooth); if (tall) { eye.position.y -= 4.4 * ease(now.smooth); eye.position.z += 3.4 * ease(now.smooth); }
     eye.quaternion.copy(towards(a[0], a[1])).slerp(towards(b[0], b[1]), k);
@@ -265,7 +265,6 @@ export function folder(canvas: HTMLCanvasElement, air: HTMLCanvasElement, hand: 
     const ratio = tall ? 0.75 : 1.5, near = 1.13 - 0.1 * ease(clamp(now.land * 0.4 + now.away * 0.6, 0, 1)) + 0.006 * Math.sin(time * 0.17), fw = Math.min(wide / ratio, 1) / near, fh = Math.min(ratio / wide, 1) / near;
     const cx = tall ? 0.36 : 0.5, cy = 0.42;
     u.uFrame.value.set(fw, fh, clamp(cx - fw / 2 + 0.01 * now.away, 0, 1 - fw), clamp(cy - fh / 2, 0, 1 - fh));
-    u.uWater.value!.repeat.set(1, 1);
     const p = mid.clone().project(eye), size = zone * 2 / (2 * Math.tan(eye.fov * rad / 2) * Math.max(mid.clone().applyMatrix4(eye.matrixWorldInverse).z * -1, 1));
     u.uDrop.value.set(p.x / 2 + 0.5 + (tall ? 0.1 : 0.035), p.y / 2 + 0.5 - (tall ? 0.1 : 0.19), 1 / size * 1.25, fly * (1 - now.away));
     u.uCloud.value = now.cloud; u.uLand.value = now.land; u.uTravel.value = now.fly * 1.15; u.uTime.value = time; u.uWide.value = wide; u.uTall.value = tall ? 1 : 0; u.uVeil.value = Math.sin(clamp(now.fly * 1.5 - 0.5, 0, 1) * Math.PI) * 0.75;
@@ -277,7 +276,7 @@ export function folder(canvas: HTMLCanvasElement, air: HTMLCanvasElement, hand: 
       gl.render(papers, eye); free.drawImage(canvas, x, y, 2 * r, 2 * r, x, y, 2 * r, 2 * r); gl.clear();
     }
     if (now.land < 1) { gl.render(ground, eye); if (pen.visible) gl.render(things, eye); }
-    if (now.cloud > 0 || now.land > 0) { gl.render(above, eye); gl.clearDepth(); }
+    if (u.uPhoto.value && (now.cloud > 0 || now.land > 0)) { gl.render(above, eye); gl.clearDepth(); }
     if (!out) gl.render(papers, eye);
     if (u.uVeil.value > 0 && now.cloud > 0) gl.render(front, eye);
   };
@@ -302,7 +301,7 @@ export function folder(canvas: HTMLCanvasElement, air: HTMLCanvasElement, hand: 
     w = nw; h = nh;
     const dpr = Math.min(devicePixelRatio, 2, Math.sqrt(5e6 / (w * h)));
     gl.setPixelRatio(dpr); gl.setSize(w, h, false);
-    void coast().catch(lost);
+    if (upright !== undefined) void coast().catch(lost); // turned over; the first one is fetched below
   };
   const bad = (e: Event) => { e.preventDefault(); lost(); };
   canvas.addEventListener('webglcontextlost', bad);
@@ -314,9 +313,10 @@ export function folder(canvas: HTMLCanvasElement, air: HTMLCanvasElement, hand: 
     body.setAttribute('about', new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(new Uint8Array(file, 8, corners * 12), 12), 4, 8));
     body.setIndex(new THREE.BufferAttribute(new Uint16Array(file, 8 + corners * 12, count), 1));
     sheet = new THREE.Mesh(body, look); sheet.frustumCulled = false; papers = new THREE.Scene().add(sheet);
-    await coast();
-    await Promise.all([ground, above, front, things, papers].map((s) => gl.compileAsync(s, eye)));
-    if (!gone) ready();
+    await Promise.all([ground, things, papers].map((s) => gl.compileAsync(s, eye)));
+    if (gone) return;
+    ready(); // the letter does not wait for the coast, a large photo that comes much later
+    await Promise.all([coast(), ...[above, front].map((s) => gl.compileAsync(s, eye))]);
   })().catch(() => { if (!gone) lost(); });
   const stop = () => {
     gone = true; canvas.removeEventListener('webglcontextlost', bad);

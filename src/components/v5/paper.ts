@@ -206,7 +206,7 @@ export function paper(canvas: HTMLCanvasElement, lost: () => void) {
     const q = t < 134 ? cubic(views[0], views[1], soft(part(t, 78, 122))) : cubic(views[1], views[2], soft(part(t, 150, 192)));
     const half = W / 2 / q.unit, mid = (X[0] + X[1]) / 2, reach = half * 1.2;
     u.uHalf.value = Math.max(half, 6);
-    u.uPage.value.lerpColors(floor, warm, soft(part(t, 4, 40))); shown.copy(u.uPage.value).convertLinearToSRGB();
+    u.uPage.value.lerpColors(floor, warm, soft(tall || low ? part(t, 78, 98) : part(t, 4, 40))); shown.copy(u.uPage.value).convertLinearToSRGB();
 
     // the bridge stands up, and folds away again
     const stand = part(t, 84, 124) * (1 - part(t, 148, 170)), pops = darkPop.uniforms.uPop; pops.value = stand;

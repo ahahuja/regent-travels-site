@@ -89,7 +89,7 @@ export function Keys() {
         if (left || el.classList.contains('is-flat')) return;
         size(); hang();
       } catch { lie(); }
-    }, { rootMargin: '400% 0px' });
+    }, { rootMargin: '700% 0px' });
     page.addEventListener('still', lie, { once: true });
     if (prefersReducedMotion() || page.classList.contains('is-still')) lie();
     else {

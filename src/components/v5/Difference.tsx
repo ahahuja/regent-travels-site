@@ -7,7 +7,7 @@ import { onScroll, prefersReducedMotion } from '@/engine';
 import { usePage } from '@/engine/next';
 import type { paper } from './paper';
 import { LIST, RISE } from './places';
-import { bar, calm, LAST, rest } from './steps';
+import { bar, calm, LAST, LEAD, rest } from './steps';
 import { Hand, speak } from './Words';
 
 const TELLS = [
@@ -22,12 +22,12 @@ export function Difference() {
   usePage(() => {
     const el = root.current!, page = el.closest<HTMLElement>('.v5-page')!, stage = el.querySelector<HTMLElement>('.v5-tale-stage')!, canvas = el.querySelector('canvas')!;
     const over = el.querySelector<HTMLElement>('.v5-over')!, beyond = el.querySelector<HTMLElement>('.v5-tell-beyond')!, disc = page.querySelector<HTMLCanvasElement>('.v5-disc')!;
-    const now = { t: 0 }, upright = matchMedia('(max-aspect-ratio: 4/5)');
+    const now = { t: 0 }, upright = matchMedia('(max-aspect-ratio: 4/5)'), list = matchMedia(LIST);
     let show: ReturnType<typeof paper> | undefined, tl: gsap.core.Timeline | undefined, left = false, ready = false, stale = true, risen = -1;
 
     const size = () => {
       if (el.classList.contains('is-flat')) return;
-      const W = stage.clientWidth, H = stage.clientHeight, tall = upright.matches, low = !tall && matchMedia(LIST).matches;
+      const W = stage.clientWidth, H = stage.clientHeight, tall = upright.matches, low = !tall && list.matches;
       const words = Math.min(...[...stage.querySelectorAll<HTMLElement>(':scope > .v5-tell > .v5-beat')].map((b) => b.offsetTop));
       // upright the paper makes room for the words, and in a low window its foot runs under them
       show?.size(W, H, low ? H - 52 : tall ? Math.min(H * 0.56, words - 24) : H * 0.61, low);
@@ -63,12 +63,13 @@ export function Difference() {
     // Read from the page itself every time, because opening a continent on a phone moves this section.
     const follow = () => {
       const top = el.getBoundingClientRect().top;
-      tl?.time(gsap.utils.clamp(0, LAST, -top / stage.clientHeight * 100));
+      const t = -top / stage.clientHeight * 100;
+      tl?.time(gsap.utils.clamp(0, LAST, list.matches ? LEAD + (t < 0 ? t * LEAD / 85 : t) : t)); // in a list the ribbon starts as soon as it shows
       el.classList.toggle('is-here', top <= 0);
       // over the white page the bar is ink; over the photo it is white again
       if (top < 46 && el.nextElementSibling!.getBoundingClientRect().top >= 46 && !page.classList.contains('is-morning')) { // until the next section reaches the bar
         bar(page, 'is-light', now.t < (upright.matches ? 273 : 270));
-        bar(page, 'is-page', false);
+        bar(page, 'is-page', list.matches && el.previousElementSibling!.getBoundingClientRect().bottom > 46); // the end of the list still passes under it
       }
     };
     const quiet = onScroll(follow);
