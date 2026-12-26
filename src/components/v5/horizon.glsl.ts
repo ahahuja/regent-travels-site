@@ -265,9 +265,8 @@ vec4 elephant(vec2 p, float at, float tall, float walked, int who) {
 vec4 elephant(vec2 p, float at, float tall, float walked, int who) {
   p.y += .021 + tall * .10; // soles on the ground, a little this side of the line
   vec2 q = vec2((p.x - at) / (tall * 1.5) + .5, 1. - p.y / tall);
-  if (who == 0) q.y -= .03 + .07 * (q.x - .4); // filmed from a little above, so its hind feet stood higher
   if (q.x < .005 || q.x > .995 || q.y < .005 || q.y > .995) return vec4(0);
-  float n = who == 0 ? 32. : 24., f = fract(walked / (tall * (who == 0 ? .711 : who == 1 ? .751 : .870))) * n, i = floor(f), j = mod(i + 1., n), row = who == 0 ? 0. : who == 1 ? 4. : 7., lod = log2(272. / (tall * uRes.y));
+  float n = who == 0 ? 32. : 24., f = fract(walked / (tall * (who == 0 ? .48 : who == 1 ? .751 : .870))) * n, i = floor(f), j = mod(i + 1., n), row = who == 0 ? 0. : who == 1 ? 4. : 7., lod = log2(272. / (tall * uRes.y));
   const vec2 SHEET = vec2(8., 10.);
   vec2 A = vec2(mod(i, 8.), row + floor(i / 8.)), B = vec2(mod(j, 8.), row + floor(j / 8.)); f -= i;
   vec2 go = (textureLod(uStep, (A + clamp(q, .01, .99)) / SHEET, 0.).rg * 255. - 128.) / 127. * 16. / vec2(408., 272.);
@@ -346,7 +345,7 @@ vec3 grass(vec2 p, vec3 c, int from) {
         tip = mix(tip, w * (.55 + .45 * hash(vec2(id, k + 77.))), a / max(a + cover * (1. - a), .001)); cover += a * (1. - cover);
       }
       vec3 blade = mix(root, gold * (.95 + .45 * sun), pow(tip, 1.1)) * mix(1., .62, near) * (.6 + .7 * gust);
-      front += mix(blade, dust * .8, .45 * smoothstep(.08, .0, base)) * cover * left;
+      front += mix(blade, dust * .8, .45 * smoothstep(.030, .0, base)) * cover * left;
       left *= 1. - cover;
     }
     base /= 1.207;
@@ -355,7 +354,7 @@ vec3 grass(vec2 p, vec3 c, int from) {
     float d = .16 / max(y, .003);
     float n = fbm(vec2(p.x * d * 3., d * 6.), 3);
     vec3 field = mix(root * 1.5, gold * .9, smoothstep(.25, .75, n)) * (.85 + .3 * sun) * mix(1., .55, smoothstep(.0, .22, y));
-    field = mix(field, dust * .85, smoothstep(.05, .0, y) * .55);
+    field = mix(field, dust * .85, smoothstep(.022, .0, y) * .55);
     c = mix(c, field, smoothstep(0., .4, grown));
   }
   return front + c * left;
