@@ -25,19 +25,21 @@ export function Dusk() {
 
   usePage(() => {
     const el = root.current!, page = el.closest<HTMLElement>('.v5-page')!, stage = el.querySelector<HTMLElement>('.v5-dusk-stage')!, foot = el.querySelector<HTMLElement>('.v5-foot')!;
-    const cabin = el.querySelector<HTMLElement>('.v5-cabin')!, shade = cabin.querySelector('.v5-shade'), view = el.querySelector('canvas')!, words = el.querySelector<HTMLElement>('.v5-dusk-name')!;
+    const cabin = el.querySelector<HTMLElement>('.v5-cabin')!, shade = cabin.querySelector('.v5-shade'), view = el.querySelector('canvas')!, words = el.querySelector<HTMLElement>('.v5-dusk-name')!, pair = [...words.children] as HTMLElement[];
     const now: Evening = { cloud: 0, travel: 0 }, way = { back: 0 }; // way: how far we are back in the cabin
     let show: Awaited<ReturnType<typeof evening>> | undefined, tl: gsap.core.Timeline | undefined, left = false, here = false, W = 1, H = 1;
     const { interpolate: mix, clamp } = gsap.utils;
     /** Puts the window and the name on the wall; top is where the links begin. Gives back where the picture ends. */
     const place = (top: number) => {
-      const upright = W / H <= 0.8, bar = Math.min(Math.max(108, H * 0.13), H * 0.24), room = upright ? words.offsetHeight + 28 : 0;
-      const rest = upright ? Math.min(H - bar - room - 40, W * 1.3) : Math.min(H - bar - 40, W * 0.49), tall = upright ? rest : clamp(Math.min(rest, H * 0.46), rest, top - bar - 20), foot = bar + tall + room; // on a wide screen it shrinks to make room, then all of it goes up
+      const upright = W / H <= 0.8, wide = pair.map((it) => it.offsetWidth), edge = words.offsetLeft, bar = Math.min(Math.max(108, H * 0.13), H * 0.24), room = upright ? words.offsetHeight + 28 : 0;
+      const rest = upright ? Math.min(H - bar - room - 40, W * 1.3) : Math.min(H - bar - 40, W * 0.4), tall = upright ? rest : clamp(Math.min(rest, H * 0.46), rest, top - bar - 20), foot = bar + tall + room; // on a wide screen it shrinks to make room, then all of it goes up
       const lift = Math.min(0, top - foot - (upright ? 24 : 12)), unit = rest / FRAME[1], full = 1.7 * Math.max(W / PANE[0], H / PANE[1]) / unit, scale = full ** (1 - way.back) * (tall / rest) ** way.back, u = unit * scale;
       const mid = bar + tall / 2 + lift, x = W / 2 - OFF[0] * u * way.back, y = mix(H / 2, mid - OFF[1] * u, way.back);
       cabin.style.fontSize = `${unit * 10}px`; cabin.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
       const k = Math.min(1, Math.max(PANE[1] * u * 1.3 / H, PANE[0] * u * 1.1 / W)); view.style.transform = `translate(${x - k * W / 2}px, ${y - k * H / 2}px) scale(${k})`;
       words.style.transform = `translateY(${upright ? bar + tall + 28 + lift : mid}px)`;
+      const side = W / 2 - FRAME[0] / 2 * unit * (tall / rest), gap = Math.min(W * 0.045, (side - Math.max(...wide)) * 0.4); // beside the window, and always nearer to it than to the edges
+      pair.forEach((it, i) => { it.style.transform = upright ? '' : `translateX(${(side - gap - wide[i] - edge) * (i ? -1 : 1)}px)`; });
       page.classList.toggle('is-end', way.back === 1 && bar + lift < bar * 0.8); // no room left for the bar above the window
       return foot;
     };

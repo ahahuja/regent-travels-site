@@ -1,20 +1,24 @@
 'use client';
-// PRD section 08, credentials (Arun approved the mockups, 25 Dec). The plane flies into a keyhole and lands on the desk of a grand hotel;
-// every key on the rack is a hotel partner, its logo engraved in the tag. The partners are Arun's list, the same twelve as on Regent's
+// PRD section 08, credentials (Arun approved the mockups, 25 Dec; keycards in house colors, 26 Dec). The plane flies into a keyhole and lands on the desk of a grand hotel;
+// every keycard on the rack is a hotel partner. The card colors are ours, not from the hotels' brand guidelines. The partners are Arun's list, the same twelve as on Regent's
 // current site; the logos were traced from the pictures there. Regent has to confirm it may show them before launch.
 import { useRef } from 'react';
 import { gsap } from 'gsap';
 import { onScroll, prefersReducedMotion } from '@/engine';
 import { usePage } from '@/engine/next';
-import type { rack, Room } from './keys';
+import type { Card, rack, Room } from './keys';
 import { HOLE, KEYS_END, THROUGH } from './steps';
 import { Hand, speak } from './Words';
 
-// File of the logo and its name; the fifth is the key we end at
-const PARTNERS = [
-  ['raffles', 'Raffles Hotels & Resorts'], ['mandarin-oriental', 'Mandarin Oriental'], ['oetker-collection', 'Oetker Collection'], ['aman', 'Aman'],
-  ['four-seasons', 'Four Seasons'], ['dorchester-collection', 'Dorchester Collection'], ['belmond', 'Belmond'], ['six-senses', 'Six Senses'],
-  ['shangri-la', 'Shangri-La'], ['st-regis', 'St. Regis'], ['rosewood', 'Rosewood'], ['sujan', 'Suján'],
+// Name and card; the fifth is the one we end at
+const GOLD = '#f2c063', SILVER = '#e8ebee', WHITE = '#fffaf2';
+const PARTNERS: [string, Card][] = [
+  ['Raffles Hotels & Resorts', ['raffles', '#1b5a3b', GOLD, true]], ['Mandarin Oriental', ['mandarin-oriental', '#0e0c0d', GOLD, true]],
+  ['Oetker Collection', ['oetker-collection', '#e9e2d3', '#1f2a3a']], ['Aman', ['aman', '#cdbda2', '#3a2f24']],
+  ['Four Seasons', ['four-seasons', '#f7f4ee', '#17181a']], ['Dorchester Collection', ['dorchester-collection', '#4e1530', GOLD, true]],
+  ['Belmond', ['belmond', '#123a68', WHITE]], ['Six Senses', ['six-senses', '#5f6b45', WHITE]],
+  ['Shangri-La', ['shangri-la', '#c29138', '#2b1a08']], ['St. Regis', ['st-regis', '#2f2250', SILVER, true]],
+  ['Rosewood', ['rosewood', '#7b2a22', WHITE]], ['Suján', ['sujan', '#c05a2a', WHITE]],
 ];
 
 /** A keyhole around a point, as a CSS shape, with an edge of e all around it. */
@@ -48,7 +52,7 @@ export function Keys() {
       cut();
     };
     const quiet = onScroll(follow);
-    const tick = (time: number, delta: number) => { // the lamp flickers and the keys never quite hang still
+    const tick = (time: number, delta: number) => { // the lamp flickers and the cards never quite hang still
       const pace = Math.abs(scrollY - from) / H / Math.max(delta, 8) * 1000; from = scrollY;
       if (!show || !ready || !here || now.open === 0 || page.classList.contains('is-morning')) return;
       if (tapped >= 0 && Math.abs(scrollY - tappedAt) > 60) tapped = -1;
@@ -71,7 +75,7 @@ export function Keys() {
     let make: typeof rack | undefined, upright = false;
     const hang = () => { // a turned phone gets the rack of its new shape
       show?.stop(); ready = false; upright = W / H <= 0.8;
-      show = make!(canvas, PARTNERS.map(([file]) => file), upright, () => { ready = true; el.classList.add('is-ready'); }, lie);
+      show = make!(canvas, PARTNERS.map(([, card]) => card), upright, () => { ready = true; el.classList.add('is-ready'); }, lie);
       show.size(W, H);
     };
     const size = () => { W = stage.clientWidth; H = stage.clientHeight; if (show && upright !== W / H <= 0.8) hang(); else show?.size(W, H); follow(); };
@@ -121,10 +125,10 @@ export function Keys() {
         <div className="v5-keys-room">
           <canvas aria-hidden="true" />
           <div className="v5-beat">
-            <h2 id="v5-keys" className="v5-big" aria-label="We hold the keys"><Hand>We hold the</Hand> <b>keys</b></h2>
+            <h2 id="v5-keys" className="v5-big" aria-label="Your room is ready"><Hand>Your room is</Hand> <b>ready</b></h2>
             <p className="v5-text">Hotels that open a little wider for our travellers.</p>
           </div>
-          <ul className="v5-unseen">{PARTNERS.map(([file, name]) => <li key={file}>{name}</li>)}</ul>
+          <ul className="v5-unseen">{PARTNERS.map(([name]) => <li key={name}>{name}</li>)}</ul>
         </div>
         <canvas className="v5-keys-plane" aria-hidden="true" />
       </div>
