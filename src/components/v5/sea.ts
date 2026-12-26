@@ -7,7 +7,7 @@ const vert = '#version 300 es\nin vec2 a; void main() { gl_Position = vec4(a, 0,
 const frag = `#version 300 es
 precision highp float;
 uniform vec2 uRes; uniform float uTime, uTide, uSlide, uNames, uHead, uWet, uSand, uHigh, uEm, uTexel;
-uniform sampler2D uWater, uGrain, uPlaces, uNext;
+uniform sampler2D uWater, uGrain, uPlaces, uNext, uWhere;
 out vec4 o;
 const float FOOT = 0.92, TALL = 0.99375; // where the lowest foam ends in the photo, and the photo's height for its width
 
@@ -25,6 +25,8 @@ vec4 water(vec2 p, float wide, float stir) {
 }
 // The words as a relief: r where the finger went, g when it came past, b and a the same mark, softer and softer.
 vec2 press(sampler2D m, vec2 at, float when) { vec4 c = texture(m, at); float come = smoothstep(c.g - 0.015, c.g + 0.03, when * 1.06 - 0.03); return vec2(-c.b + 0.4 * max(c.a - c.r * 0.5, 0.0), c.r) * come; }
+// Where to NEXT: the two lines are pressed in apart, or the finger writing the first would show the tops of the capitals under it.
+vec2 ask(vec2 at) { return press(uNext, at, uHead) + press(uWhere, at, uHead); }
 
 void main() {
   vec2 seen = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) / uRes.xy, uv = (seen - 0.5) * uHigh + 0.5, p = vec2(uv.x * uRes.x / uRes.y, uv.y); // p counts in screen heights
@@ -45,10 +47,10 @@ void main() {
   vec2 mark = vec2(0); vec2 slope = vec2(0);
   float under = 1.0 - smoothstep(0.02, 0.3, uTide - 0.12 - p.y); // the water takes the marks a little behind its edge
   if (uNames > 0.0) { mark = press(uPlaces, at, uNames) * under; slope = (vec2(press(uPlaces, at + vec2(e.x, 0), uNames).x - press(uPlaces, at - vec2(e.x, 0), uNames).x, press(uPlaces, at + vec2(0, e.y), uNames).x - press(uPlaces, at - vec2(0, e.y), uNames).x)) * under; }
-  if (uHead > 0.0) { mark = press(uNext, at, uHead) * under; slope = vec2(press(uNext, at + vec2(e.x, 0), uHead).x - press(uNext, at - vec2(e.x, 0), uHead).x, press(uNext, at + vec2(0, e.y), uHead).x - press(uNext, at - vec2(0, e.y), uHead).x) * under; }
+  if (uHead > 0.0) { mark = ask(at) * under; slope = vec2(ask(at + vec2(e.x, 0)).x - ask(at - vec2(e.x, 0)).x, ask(at + vec2(0, e.y)).x - ask(at - vec2(0, e.y)).x) * under; }
   float side = slope.x + slope.y * 1.1; // the light comes from the upper left: the near wall lies in shadow, the far one catches it
   sand *= pow(vec3(1.0 + clamp(side * 1.1, -0.5, 0.2)), vec3(0.8, 1.0, 1.15)); // shadows in sand stay warm
-  vec2 back = at - e * 3.2; float shade = uHead > 0.0 ? texture(uNext, back).b : uNames > 0.0 ? texture(uPlaces, back).b : 1.0;
+  vec2 back = at - e * 3.2; float shade = uHead > 0.0 ? texture(uNext, back).b + texture(uWhere, back).b : uNames > 0.0 ? texture(uPlaces, back).b : 1.0;
   sand *= mix(vec3(1), vec3(0.76, 0.70, 0.66) + (fine.r + fine2.r) * 0.2, mark.y * 0.8) * (1.0 - 0.36 * mark.y * (1.0 - smoothstep(0.1, 0.95, shade)));
 
   // the shadow under the lip of the foam
@@ -60,7 +62,7 @@ void main() {
   o = c;
 }`;
 
-const NAMES = ['uRes', 'uTime', 'uTide', 'uSlide', 'uNames', 'uHead', 'uWet', 'uSand', 'uHigh', 'uEm', 'uTexel', 'uWater', 'uGrain', 'uPlaces', 'uNext'] as const;
+const NAMES = ['uRes', 'uTime', 'uTide', 'uSlide', 'uNames', 'uHead', 'uWet', 'uSand', 'uHigh', 'uEm', 'uTexel', 'uWater', 'uGrain', 'uPlaces', 'uNext', 'uWhere'] as const;
 export type Shore = { tide: number; slide: number; names: number; head: number; wet: number; sand: number; high: number };
 export type Fonts = { hand: string; caps: string };
 /** foot: the headline's baseline, in CSS pixels; big: the size of its capitals. */
@@ -109,9 +111,9 @@ export async function shore(canvas: HTMLCanvasElement, fonts: Fonts, lost: () =>
   const [sea, grain] = await fetched;
   texture(0, gl.MIRRORED_REPEAT, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sea); await rest(); gl.generateMipmap(gl.TEXTURE_2D); await rest();
   texture(1, gl.REPEAT, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, grain); gl.generateMipmap(gl.TEXTURE_2D);
-  texture(2, gl.CLAMP_TO_EDGE, false); texture(3, gl.CLAMP_TO_EDGE, false);
+  texture(2, gl.CLAMP_TO_EDGE, false); texture(3, gl.CLAMP_TO_EDGE, false); texture(4, gl.CLAMP_TO_EDGE, false);
   sea.close(); grain.close();
-  gl.uniform1i(u.uWater, 0); gl.uniform1i(u.uGrain, 1); gl.uniform1i(u.uPlaces, 2); gl.uniform1i(u.uNext, 3);
+  gl.uniform1i(u.uWater, 0); gl.uniform1i(u.uGrain, 1); gl.uniform1i(u.uPlaces, 2); gl.uniform1i(u.uNext, 3); gl.uniform1i(u.uWhere, 4);
 
   let w = 1, h = 1, em = 1, texel = 1, turn = 0;
   /** Writes the words for a screen of this size: once where they are, once with the moment the finger passes. In small pieces: in one go it held up the scroll. */
@@ -155,8 +157,12 @@ export async function shore(canvas: HTMLCanvasElement, fonts: Fonts, lost: () =>
       const wide = mark2.measureText(c).width; mark2.fillText(c, x, foot); const v = Math.round(255 * (0.56 + i * 0.12)); when2.fillStyle = `rgb(${v},${v},${v})`; when2.fillRect(x - (i ? big * 0.018 : big), foot - big * 0.78, i === 3 ? w : i ? wide : wide + big, big);
       x += wide - big * 0.035;
     });
-    mark2.font = `400 ${size}px ${fonts.hand}`; hand(mark2, when2, 'Where to', (w - mark2.measureText('Where to').width) / 2, foot - big * 0.74, size, 5, 0, 0.55);
     await rest(); await send(3, mark2, when2);
+    if (mine !== turn) return;
+
+    const mark3 = sheet(), when3 = sheet(); when3.fillStyle = '#fff'; when3.fillRect(0, 0, w, h);
+    mark3.font = `400 ${size}px ${fonts.hand}`; hand(mark3, when3, 'Where to', (w - mark3.measureText('Where to').width) / 2, foot - big * 0.74, size, 5, 0, 0.55);
+    await rest(); await send(4, mark3, when3);
   };
   const size = (nw: number, nh: number, lines: Lines) => {
     w = nw; h = nh; const dpr = Math.min(devicePixelRatio, 2, Math.sqrt(3.4e6 / (w * h))); canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); gl.viewport(0, 0, canvas.width, canvas.height);
