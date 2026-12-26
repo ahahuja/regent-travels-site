@@ -150,7 +150,7 @@ export function Post() {
         <div className="v5-post-table">
           <div className="v5-beat v5-post-home">
             <h2 id="v5-post" className="v5-big" aria-label="They wrote home"><Hand>They wrote</Hand> <b>home</b></h2>
-            <p className="v5-text">Postcards from travelers who came back with stories.</p>
+            <p className="v5-text">Postcards from travellers who came back with stories.</p>
           </div>
           {POST.map(({ id, caps, hand, from, date, text, alt }) => [
             <div key={`${id}-shade`} className="v5-card-shade" />,

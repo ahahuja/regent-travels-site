@@ -13,8 +13,8 @@ import { Hand, speak } from './Words';
 
 const TRIPS = [
   { id: 'santorini', hand: 'Six days on', caps: 'Santorini', text: 'A white house on the cliff, long lunches by the water, and every evening saved for the sunset.' },
-  { id: 'sydney', hand: 'Nine days around', caps: 'Sydney', text: 'Opening night at the Opera House, ferries across the harbor, and mornings on the beach.' },
-  { id: 'dubai', hand: 'Four days in', caps: 'Dubai', text: 'Old spice markets by the creek, a night in the desert, and dinner above the city lights.' },
+  { id: 'sydney', hand: 'Nine days around', caps: 'Sydney', text: 'Begin with a night at the Opera House, then take the ferry out to the beaches.' },
+  { id: 'dubai', hand: 'Four days in', caps: 'Dubai', text: 'Start in the spice markets by the creek and end with dinner high above the city lights.' },
 ];
 
 export function Journeys() {
@@ -107,7 +107,7 @@ export function Journeys() {
         <canvas aria-hidden="true" />
         <div className="v5-beat v5-trips-intro">
           <h2 id="v5-journeys" className="v5-big" aria-label="Featured journeys"><Hand>Featured</Hand> <b>journeys</b></h2>
-          <p className="v5-text">Every journey is planned around you. These three are good places to start.</p>
+          <p className="v5-text">Three good places to start. Each one can be changed to suit you.</p>
         </div>
         {TRIPS.map((trip, i) => <div key={trip.id} className={`v5-trip v5-trip-${trip.id}`}>{words(trip)}<Btn className="v5-cta" at={TRIP_RESTS[2 + 2 * i][0] + 8}>View Journey</Btn></div>)}
         <div className="v5-over" aria-hidden="true">{TRIPS.map((trip) => words(trip, '-white'))}</div>

@@ -13,7 +13,7 @@ import { Hand, speak } from './Words';
 const STEPS = [
   { id: 'wish', hand: 'It starts with a', caps: 'wish', text: 'Tell us how you want to feel, who is coming, and what you have always wanted to see.' },
   { id: 'plan', hand: 'Then we shape the', caps: 'plan', text: 'The same page opens into your route, with every stay and every day placed around you.' },
-  { id: 'live', hand: 'And then you', caps: 'live it', text: 'Everything is arranged. All that is left is the moment itself.' },
+  { id: 'live', hand: 'And then you', caps: 'live it', text: 'Everything is arranged before you leave, so your days are your own.' },
 ];
 
 export function How() {

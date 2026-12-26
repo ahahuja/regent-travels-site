@@ -11,9 +11,9 @@ import { LIST } from './places';
 import { Hand, speak } from './Words';
 
 const TELLS = [
-  { id: 'pace', hand: 'Always at', caps: 'your pace', text: 'Every journey starts with what interests you, how fast you like to travel and what matters most to you.', from: 30, to: 76 },
-  { id: 'skill', hand: 'Shaped by', caps: 'expertise', text: 'We bring real knowledge of each destination, and established travel relationships, to every plan.', from: 102, to: 148 },
-  { id: 'beyond', hand: 'Beyond the', caps: 'guidebook', text: 'We help you find distinctive, immersive experiences, well beyond conventional tourism.', from: 176 },
+  { id: 'pace', hand: 'Always at', caps: 'your pace', text: 'Three cities in a week, or one island for ten days. We plan to the speed you like.', from: 30, to: 76 },
+  { id: 'skill', hand: 'Shaped by', caps: 'expertise', text: 'We know the places, and we know the people who open their doors. Both go into every plan.', from: 102, to: 148 },
+  { id: 'beyond', hand: 'Beyond the', caps: 'guidebook', text: 'We look for what most visitors miss, like a sea cave before the first boats arrive.', from: 176 },
 ];
 
 export function Difference() {

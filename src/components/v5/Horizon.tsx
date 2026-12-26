@@ -25,12 +25,12 @@ gsap.registerPlugin(ScrollTrigger);
 // One text to a place, always the same three: a handwritten line, a headline and a sentence. The passages between places stay silent.
 // The PRD names the experiences; the rest is draft copy.
 const BEATS = [
-  { id: 'valley', hand: 'Among stories', caps: 'and traditions', text: 'Drift over the stone valleys of Cappadocia while the villages below are still waking up.' },
+  { id: 'valley', hand: 'Among stories', caps: 'and traditions', text: 'Drift over the stone valleys of Cappadocia, then come down to meet the people who live among them.' },
   { id: 'north', hand: 'Chasing the', caps: 'Northern Lights', text: 'A quiet Arctic shore, a warm coat, and a sky that never moves the same way twice.' },
-  { id: 'alps', hand: 'Journey through', caps: 'Swiss Alps', text: 'A window seat on the slow red train, with a lake on one side and the peaks on the other.' },
+  { id: 'alps', hand: 'Journey through the', caps: 'Swiss Alps', text: 'A window seat on the slow red train, with a lake on one side and the peaks on the other.' },
   { id: 'wild', hand: 'Roam in the', caps: 'wilderness', text: 'Late afternoon on the African plains, when the heat lets go and the herds start to move.' },
   { id: 'inca', caps: 'The Inca Trail', hand: 'reimagined', handLast: true, text: 'Reach Machu Picchu as the sun does, while cloud still clings to the stones.' },
-  { id: 'space', hand: 'At the', caps: 'edge of space', text: 'A black sky, the curve of the Earth, and a sunrise seen from above.' },
+  { id: 'space', hand: 'At the', caps: 'edge of space', text: 'Watch the sun come up over the curve of the Earth.' },
 ];
 
 // Where the page comes to rest, in steps of the timeline: each scene from the moment it is whole until it starts to change.
@@ -243,7 +243,7 @@ export function Horizon() {
 
         <div className="v5-beat v5-hero">
           <h1 className="v5-big" aria-label="Extraordinary journeys"><Hand>Extraordinary</Hand> <b>journeys</b></h1>
-          <p className="v5-text">Thoughtfully curated around you.</p>
+          <p className="v5-text">Bespoke holidays, thoughtfully curated around you.</p>
         </div>
         {BEATS.map(({ id, hand, caps, text, handLast }) => (
           <div key={id} className={`v5-beat v5-${id}`}>

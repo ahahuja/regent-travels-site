@@ -99,7 +99,7 @@ export function Dusk() {
       </div>
       <div className="v5-foot">
         <div className="v5-foot-lists">
-          <div className="v5-foot-say"><h3>Until the next horizon</h3><p>Tell us where, and leave<br />the rest to us.</p></div>
+          <div className="v5-foot-say"><h3>Until the next horizon</h3><p>We will keep the<br />window seat for you.</p></div>
           {LISTS.map(({ title, links }) => (
             <div key={title}><h3>{title}</h3><ul>{links.map(([label, href]) => <li key={label}><a href={href}><RollLabel text={label} /></a></li>)}</ul></div>
           ))}

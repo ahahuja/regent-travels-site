@@ -118,7 +118,7 @@ export function Places() {
           <i className="v5-rule" aria-hidden="true" />
           <div className="v5-intro">
             <h2 className="v5-big" aria-label="Bespoke travel, planned around you"><Hand>Bespoke travel</Hand> <b>Planned around you</b></h2>
-            <p className="v5-text">Tell us how you like to travel. We design the route, the stays and the pace to match, and every journey begins with a conversation.</p>
+            <p className="v5-text">Every journey begins with a conversation. Tell us how you like to travel, and we design the route, the stays and the pace to match.</p>
           </div>
           <Btn className="v5-cta is-dark" at={100}>Plan Your Journey</Btn>
         </div>

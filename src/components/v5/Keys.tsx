@@ -122,7 +122,7 @@ export function Keys() {
           <canvas aria-hidden="true" />
           <div className="v5-beat">
             <h2 id="v5-keys" className="v5-big" aria-label="We hold the keys"><Hand>We hold the</Hand> <b>keys</b></h2>
-            <p className="v5-text">Hotels that open a little wider for our travelers.</p>
+            <p className="v5-text">Hotels that open a little wider for our travellers.</p>
           </div>
           <ul className="v5-unseen">{PARTNERS.map(([file, name]) => <li key={file}>{name}</li>)}</ul>
         </div>

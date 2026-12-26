@@ -73,7 +73,7 @@
 .is-still .v5-hand svg { display: none; }
 .is-still .v5-hand span { visibility: visible; }
 b + .v5-hand { margin: 0.08em 0 0 0.02em; }
-.v5-page .v5-text { margin-top: 1.1rem; font-size: 1.1875rem; text-wrap: pretty; }
+.v5-page .v5-text { margin-top: 1.1rem; font-size: 1.1875rem; text-wrap: balance; }
 .v5-cta { position: absolute; z-index: 6; right: var(--v5-edge); bottom: var(--v5-foot); }
 
 :is(.v5-keys-stage, .v5-post-stage, .v5-sea-stage, .v5-dusk-stage).is-up { opacity: 1; pointer-events: auto; }
