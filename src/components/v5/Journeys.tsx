@@ -92,7 +92,7 @@ export function Journeys() {
       near.observe(el); early.observe(el);
     }
     return () => { left = true; quiet(); ro.disconnect(); near.disconnect(); early.disconnect(); page.removeEventListener('still', lie); show?.stop(); };
-  });
+  }, true);
 
   const words = ({ id, hand, caps, text }: (typeof TRIPS)[number], white = '') => (
     <div key={id} className={`v5-beat v5-${id}${white}`}>

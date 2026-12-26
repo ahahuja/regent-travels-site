@@ -83,7 +83,7 @@ export function How() {
       gsap.ticker.add(tick);
     }
     return () => { left = true; quiet(); gsap.ticker.remove(tick); ro.disconnect(); near.disconnect(); seen.disconnect(); page.removeEventListener('still', lie); show?.stop(); };
-  });
+  }, true);
 
   return (
     <section ref={root} className="v5-how" aria-labelledby="v5-how">

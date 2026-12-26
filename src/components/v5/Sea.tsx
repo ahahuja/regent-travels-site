@@ -77,7 +77,7 @@ export function Sea() {
       gsap.ticker.add(tick);
     }
     return () => { left = true; quiet(); gsap.ticker.remove(tick); ro.disconnect(); near.disconnect(); seen.disconnect(); page.removeEventListener('still', lie); tl?.revert(); show?.stop(); };
-  });
+  }, true);
 
   return (
     <section ref={root} className="v5-sea" aria-labelledby="v5-sea">

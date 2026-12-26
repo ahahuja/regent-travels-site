@@ -111,7 +111,7 @@ export function Keys() {
       left = true; quiet(); gsap.ticker.remove(tick); ro.disconnect(); near.disconnect(); seen.disconnect(); page.removeEventListener('still', lie); page.classList.remove('is-in');
       room.removeEventListener('pointermove', move); room.removeEventListener('pointerleave', leave); room.removeEventListener('click', tap); show?.stop();
     };
-  });
+  }, true);
 
   return (
     <section ref={root} className="v5-keys" aria-labelledby="v5-keys">

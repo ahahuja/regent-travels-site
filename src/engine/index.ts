@@ -21,6 +21,7 @@ export { ease, isTouch, isMobile, prefersReducedMotion } from './env';
 
 export type PageFn = (page: { intro: gsap.core.Timeline; path: string }) => void | (() => void);
 const pageFns = new Set<PageFn>();
+const later = new Set<PageFn>(); // of these, the ones that wait until the top of the page runs
 const cleanups: (() => void)[] = [];
 let ctx: gsap.Context | null = null;
 let intro: gsap.core.Timeline | null = null;
@@ -28,10 +29,11 @@ let ready = false;
 let booted = false;
 
 /** Run fn on every page load (and now, if a page is ready). Returns an unsubscribe. */
-export function onPage(fn: PageFn) {
+export function onPage(fn: PageFn, wait = false) {
   pageFns.add(fn);
+  if (wait) later.add(fn);
   if (ready) runPageFn(fn);
-  return () => { pageFns.delete(fn); };
+  return () => { pageFns.delete(fn); later.delete(fn); };
 }
 
 function runPageFn(fn: PageFn) {
@@ -57,8 +59,17 @@ function initPage() {
     initMagnetic(document);
   });
   ready = true;
-  pageFns.forEach(runPageFn);
-  requestAnimationFrame(() => ScrollTrigger.refresh());
+  pageFns.forEach((fn) => { if (!later.has(fn)) runPageFn(fn); });
+  // The rest one at a time, so that the page answers a tap in between.
+  const page = ctx, rest = [...later];
+  const next = () => {
+    const fn = rest.shift();
+    if (!fn || ctx !== page) return; // the visitor has moved on
+    if (later.has(fn)) runPageFn(fn);
+    setTimeout(next);
+  };
+  if (rest.length) setTimeout(next);
+  if (!rest.length) requestAnimationFrame(() => ScrollTrigger.refresh()); // a page that starts bit by bit has no pins, and each trigger there measures itself
 }
 
 /** First load. `setup` runs once on the client after scroll/GL init and before the first page:

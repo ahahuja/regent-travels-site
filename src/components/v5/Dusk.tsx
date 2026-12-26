@@ -88,7 +88,7 @@ export function Dusk() {
       gsap.ticker.add(tick);
     }
     return () => { left = true; quiet(); gsap.ticker.remove(tick); ro.disconnect(); near.disconnect(); seen.disconnect(); page.removeEventListener('still', lie); page.classList.remove('is-end', 'is-cabin'); tl?.revert(); show?.stop(); };
-  });
+  }, true);
 
   return (
     <footer ref={root} className="v5-dusk">

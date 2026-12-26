@@ -135,7 +135,7 @@ export function Post() {
       return () => { left = true; quiet(); ro.disconnect(); page.removeEventListener('still', lie); page.classList.remove('is-morning'); };
     }
     return () => { quiet(); page.removeEventListener('still', lie); };
-  });
+  }, true);
 
   const photo = (id: string, kind: string, alt: string) => (
     <picture>

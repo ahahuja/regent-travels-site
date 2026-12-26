@@ -68,8 +68,9 @@ export function Engine({ setup }: { setup?: () => void }) {
   return null;
 }
 
-/** Component-level page code: runs when the page is ready (after the loader), reverted on leave. */
-export function usePage(fn: PageFn) {
+/** Component-level page code: runs when the page is ready (after the loader), reverted on leave.
+ *  wait: for a section below the first screen, which starts after the others. */
+export function usePage(fn: PageFn, wait = false) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => { pageMounted = true; onPageMounted?.(); return onPage(fn); }, []);
+  useEffect(() => { pageMounted = true; onPageMounted?.(); return onPage(fn, wait); }, []);
 }

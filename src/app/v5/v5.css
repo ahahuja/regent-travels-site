@@ -501,3 +501,5 @@ b + .v5-hand { margin: 0.08em 0 0 0.02em; }
 .v5-lost { position: relative; height: 100vh; height: 100svh; min-height: 480px; overflow: clip; background: linear-gradient(transparent 55%, rgb(8 34 56 / 0.62) 78%), url(/v5/still-south.webp) 62% 61% / cover; }
 /* The words on a photo that leaves over the top are gone before they would run into the logo and the menu. */
 :is(.v5-page:has(.v5-trips.is-near) .v5-tale-stage, .v5-page:has(.v5-how.is-near) .v5-trips-stage) :is(.v5-beat, .v5-cta) { opacity: 0 !important; transition: opacity 0.3s; }
+/* A section far below the screen is not laid out until we come near it, which keeps a phone free while the page opens. */
+.v5-page:not(.is-still) :is(.v5-tale, .v5-trips, .v5-how, .v5-keys, .v5-post, .v5-sea, .v5-dusk):not(.is-flat) > [class$='-stage'] { content-visibility: auto; }

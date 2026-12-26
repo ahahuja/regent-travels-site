@@ -58,7 +58,7 @@ export function Places() {
       see();
       return onScroll(see);
     };
-    if (prefersReducedMotion()) return flat();
+    if (prefersReducedMotion() || page.classList.contains('is-still')) return flat();
 
     const mm = gsap.matchMedia();
     mm.add({ list: LIST, wide: '(min-aspect-ratio: 4001/5000) and (min-height: 560.02px)' }, (ctx) => {
@@ -107,7 +107,7 @@ export function Places() {
     const still = () => { mm.revert(); off = flat(); }; // no graphics card: everything simply stands there
     page.addEventListener('still', still, { once: true });
     return () => { off(); page.removeEventListener('still', still); };
-  });
+  }, true);
 
   return (
     <section ref={root} className="v5-ground">

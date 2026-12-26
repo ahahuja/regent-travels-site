@@ -139,9 +139,10 @@ export function Horizon() {
     Promise.all([first, document.fonts.ready, least]).then(() => { if (!left) intro.play(); });
 
     // The journey.
+    const lines: [string, number][] = []; // the words of the later scenes are taken apart one block at a time, so that a phone can answer a tap in between
     const beat = (sel: string, from: number, to?: number) => {
       gsap.set(sel, { opacity: 0 });
-      tl.set(sel, { opacity: 1 }, from).add(speak(sel, 1.4), from);
+      tl.set(sel, { opacity: 1 }, from); lines.push([sel, from]);
       if (to) tl.to(sel, { opacity: 0, y: 34, duration: 0.6, ease: 'power2.in' }, to);
     };
     setGlide(0.065); // a longer, softer glide than the other pages
@@ -204,6 +205,14 @@ export function Horizon() {
       .to(scene, { y: 0.045, duration: 1.47, ease: 'sine.out' }, 45.03);
     beat('.v5-space', 44.73);
     tl.fromTo('.v5-line', { '--p': 0 }, { '--p': 1, duration: END }, 0);
+    const prepare = () => {
+      if (left || page.classList.contains('is-still')) return;
+      const line = lines.shift();
+      if (!line) { tl.render(tl.time(), true, true); return; } // opened in the middle of the hero, its words come up now
+      tl.add(speak(line[0], 1.4), line[1]);
+      setTimeout(prepare);
+    };
+    setTimeout(prepare);
 
     // Tabbed to while its picture is not on the screen, a link or button brings the page to it. data-at is its place in hundredths of a screen from the top of its section.
     const reach = ({ target }: FocusEvent) => requestAnimationFrame(() => {

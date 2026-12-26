@@ -41,7 +41,13 @@ export function Difference() {
     };
     const ro = new ResizeObserver(size);
     ro.observe(stage);
-    photo.decode().then(size, () => {});
+    const near = new IntersectionObserver(([e]) => { // the photo behind the door is large: it waits until the hero is under way
+      if (!e.isIntersecting) return;
+      near.disconnect();
+      photo.loading = 'eager';
+      photo.decode().then(size, () => {});
+    }, { rootMargin: '600% 0px' });
+    near.observe(el);
     document.fonts.ready.then(size);
 
     // Read from the page itself every time, because opening a continent on a phone moves this section.
@@ -55,7 +61,8 @@ export function Difference() {
     };
     const quiet = onScroll(follow);
     const mm = gsap.matchMedia();
-    if (!prefersReducedMotion()) mm.add('all', () => {
+    const calm = prefersReducedMotion() || page.classList.contains('is-still');
+    if (!calm) mm.add('all', () => {
       tl = gsap.timeline({ paused: true, defaults: { ease: 'none' }, onUpdate: paint });
       tl.fromTo(now, { t: 0 }, { t: LAST, duration: LAST }, 0);
       for (const { id, from, to } of TELLS) {
@@ -68,10 +75,10 @@ export function Difference() {
       follow();
     });
     const still = () => { mm.revert(); tl = undefined; size(); };
-    if (prefersReducedMotion()) size();
+    if (calm) size();
     page.addEventListener('still', still, { once: true });
-    return () => { quiet(); ro.disconnect(); page.removeEventListener('still', still); };
-  });
+    return () => { quiet(); near.disconnect(); ro.disconnect(); page.removeEventListener('still', still); };
+  }, true);
 
   const words = ({ id, hand, caps, text }: (typeof TELLS)[number], white = '') => (
     <div className={`v5-beat v5-${id}${white}`}>
@@ -84,7 +91,7 @@ export function Difference() {
     <section ref={root} className="v5-tale" aria-labelledby="v5-difference">
       <div className="v5-tale-stage">
         <h2 id="v5-difference" className="v5-unseen">The Regent difference</h2>
-        <img className="v5-unseen" src="/v5/seacave.webp" alt="" />
+        <img className="v5-unseen" src="/v5/seacave.webp" alt="" loading="lazy" />
         <canvas className="v5-floor" aria-hidden="true" />
         <canvas aria-hidden="true" />
         {TELLS.map((tell) => <div key={tell.id} className="v5-tell"><canvas aria-hidden="true" />{words(tell)}</div>)}
