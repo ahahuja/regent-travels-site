@@ -1,3 +1,6 @@
+// "The Regent difference", in hundredths of a screen: its length, and where the page settles in it.
+export const LAST = 290;
+export const HALTS = [[56, 74], [128, 146], [226, 238], [LAST, LAST]];
 // The timing of "How it works" and of the keys, postcards and beach after it, in hundredths of a screen from the moment each section fills it. v5.css sets their heights to match.
 export const EARLY = 45; // the pen starts this much earlier, on the way in
 export const STEPS_END = 396; // the plane is gone; in the last 24 of these the next section comes over it, and it flies on into its keyhole

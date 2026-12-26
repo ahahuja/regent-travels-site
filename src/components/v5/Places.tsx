@@ -1,6 +1,6 @@
 'use client';
-// After the edge of space: the sunrise floods the screen until it is a warm white page with one line across it (Arun, 25 Dec,
-// "One line, six horizons"). The introduction stands on that line. Then the photo of a continent comes up out of the line, its
+// After the edge of space: the sunrise floods the screen until it is a warm white page (Arun, 25 Dec), where a pleated
+// paper sun opens beside the introduction. Then the photo of a continent comes up out of the page, its
 // name behind the land and its countries below. Scrolling goes through the six; pointing or clicking jumps to one.
 // On phones the six are a list that opens in place. The words are drafts until Regent approves them.
 /* eslint-disable @next/next/no-img-element */
@@ -11,13 +11,13 @@ import { onScroll, prefersReducedMotion, scrollToTarget } from '@/engine';
 import { usePage } from '@/engine/next';
 import { RollLabel } from '../RollLabel';
 import { Btn } from './Btn';
-import { LIST, PLACES } from './places';
+import { LIST, PLACES, RISE } from './places';
 import { Hand, speak } from './Words';
 
 gsap.registerPlugin(ScrollTrigger);
 
 // The section in hundredths of a screen, as in v5.css: the glow and the introduction, the photo opening, then the same for each continent.
-const FIRST = 115, OPEN = 150, EACH = 32, SHUT = OPEN + EACH * PLACES.length, SHUTS = 30; // the photo sinking back into the line at the end
+const FIRST = 115, OPEN = 150, EACH = 32, SHUT = OPEN + EACH * PLACES.length, SHUTS = 30; // the photo sinking back into the page at the end
 
 const pic = (id: string) => ({ src: `/v5/places/${id}-2400.webp`, srcSet: `/v5/places/${id}-1300.webp 1300w, /v5/places/${id}-2400.webp 2400w`, sizes: `${LIST} max(100vw, 640px), 100vw`, decoding: 'async' as const, loading: 'lazy' as const });
 
@@ -73,8 +73,8 @@ export function Places() {
       tl.fromTo(page, { '--gone': 1 }, { '--gone': 0, duration: 16 }, 0) // the words over the Earth
         .fromTo('.v5-glow', { '--g': '0vmax' }, { '--g': '1000vmax', duration: 74, ease: 'expo.in' }, 0)
         .fromTo('.v5-glow', { opacity: 0 }, { opacity: 1, duration: 22 }, 14) // before that it is smaller than the sun it comes out of
-        .fromTo('.v5-rule', { scaleX: 0 }, { scaleX: 1, duration: 22, ease: 'power2.inOut' }, 60)
-        .fromTo('.v5-disc', { yPercent: 60 }, { yPercent: 0, duration: 30, ease: 'power2.out' }, 62)
+        .fromTo('.v5-disc', { opacity: 0 }, { opacity: 1, duration: 8 }, 66)
+        .fromTo(RISE, { open: 0 }, { open: 1, duration: 32, ease: 'sine.inOut' }, 68)
         .fromTo('.v5-intro', { opacity: 0 }, { opacity: 1, duration: 0.1 }, 62)
         .add(speak('.v5-intro', 26), 62)
         .fromTo('.v5-first .v5-btn', { opacity: 0, pointerEvents: 'none' }, { opacity: 1, pointerEvents: 'auto', duration: 8 }, 74);
@@ -114,8 +114,7 @@ export function Places() {
       <div className="v5-dawn">
         <div className="v5-first">
           <i className="v5-glow" aria-hidden="true" />
-          <i className="v5-sky" aria-hidden="true"><i className="v5-disc" /></i>
-          <i className="v5-rule" aria-hidden="true" />
+          <i className="v5-sky" aria-hidden="true"><canvas className="v5-disc" /></i>
           <div className="v5-intro">
             <h2 className="v5-big" aria-label="Bespoke travel, planned around you"><Hand>Bespoke travel</Hand> <b>Planned around you</b></h2>
             <p className="v5-text">Every journey begins with a conversation. Tell us how you like to travel, and we design the route, the stays and the pace to match.</p>

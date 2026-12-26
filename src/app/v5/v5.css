@@ -150,19 +150,19 @@ b + .v5-hand { margin: 0.08em 0 0 0.02em; }
   .v5-cta { right: auto; left: var(--v5-edge); bottom: calc(100lvh - 100svh + var(--v5-foot)); }
 }
 /* The white page. .v5-dawn holds the sunrise and the introduction, .v5-places the six continents. On a wide screen both lie in the
-   same place, so the line never moves. Lengths in vh match FIRST, OPEN and EACH in Places.tsx. */
+   same place. Lengths in vh match FIRST, OPEN and EACH in Places.tsx. */
 .v5-ground { position: relative; display: grid; height: 492vh; margin-top: -190vh; color: var(--v5-ink); pointer-events: none; }
 .v5-dawn { display: contents; }
 .v5-first, .v5-places { grid-area: 1 / 1; position: sticky; top: 0; height: 100vh; overflow: clip; }
 .is-page .v5-first { pointer-events: auto; }
 .v5-glow { position: absolute; inset: 0; background: radial-gradient(circle at 80% calc(var(--v5-horizon) + var(--sun-up, 0.5%)), var(--v5-white) calc(var(--g) * 0.11), rgb(255 243 222 / 0.99) calc(var(--g) * 0.15), rgb(255 226 176 / 0.93) calc(var(--g) * 0.22), rgb(255 178 96 / 0.62) calc(var(--g) * 0.384), rgb(240 130 70 / 0.22) calc(var(--g) * 0.533), transparent var(--g)); }
 .v5-sky { position: absolute; inset: 0 0 auto; height: var(--v5-horizon); overflow: clip; }
-.v5-disc { position: absolute; left: 80%; bottom: -18.5vh; width: 37vh; aspect-ratio: 1; margin-left: -18.5vh; border-radius: 50%; background: linear-gradient(#ffb04d, var(--v5-sun)); }
-.v5-rule, .v5-places::after { position: absolute; z-index: 1; top: var(--v5-horizon); left: 0; right: 0; height: 2px; background: var(--v5-ink); transform-origin: 80% 50%; }
-.v5-intro .v5-big { position: absolute; left: var(--v5-edge); bottom: calc(100% - var(--v5-horizon) + 30px); width: min-content; }
+.v5-disc { position: absolute; inset: 0; width: 100%; height: 100%; }
+.v5-places::after { position: absolute; z-index: 1; top: var(--v5-horizon); left: 0; right: 0; height: 2px; background: var(--v5-ink); transform-origin: 80% 50%; }
+.v5-intro { position: absolute; left: var(--v5-edge); bottom: calc(var(--v5-foot) - 0.45rem); width: min-content; }
+.v5-intro .v5-big { width: min-content; }
 .v5-intro .v5-big b { white-space: normal; width: 7.6em; }
 .v5-ground .v5-hand { color: var(--v5-sun); }
-.v5-page .v5-intro .v5-text { position: absolute; left: var(--v5-edge); top: calc(var(--v5-horizon) + 32px); width: min(640px, 100vw - 2 * var(--v5-edge) - 250px); margin: 0; font-size: clamp(1.1875rem, 1.53vw, 1.75rem); }
 @media (min-width: 1201px) { .v5-first .v5-cta { display: none; } /* the bar has it */ }
 
 .v5-page :is(.v5-six, .v5-lands ul) { margin: 0; padding: 0; list-style: none; }
@@ -223,17 +223,15 @@ b + .v5-hand { margin: 0.08em 0 0 0.02em; }
   .v5-page .v5-lands li:first-child { margin-top: 0; }
   .v5-all { margin: 40px var(--v5-edge) 0; }
 }
-@media (min-aspect-ratio: 4001/5000) and (max-height: 560px) { .v5-intro .v5-big { font-size: 11vh; } } /* clear of the logo */
+@media (min-aspect-ratio: 4001/5000) and (max-height: 560px) { .v5-intro { width: 46vw; } .v5-intro .v5-big { font-size: 11vh; } } /* clear of the logo */
 /* Upright, the introduction hangs under the line and over its button, like the words of the opening. */
 @media (max-aspect-ratio: 4/5) {
   .v5-first { --sun-up: -4.2%; box-sizing: border-box; display: flex; flex-direction: column; align-items: flex-start; padding: 0 var(--v5-edge) calc(100lvh - 100svh + var(--v5-foot)); }
   .v5-sky { position: relative; flex: 0 1 var(--v5-horizon); width: 100vw; margin: 0 calc(-1 * var(--v5-edge)); min-height: 0; }
-  .v5-disc { width: 17.8vh; bottom: -8.9vh; margin-left: -8.9vh; }
-  .v5-rule { position: relative; top: 0; flex: none; margin: 0 calc(-1 * var(--v5-edge)); width: 100vw; }
-  .v5-intro { margin-top: auto; padding-top: 40px; }
+  .v5-intro { position: static; width: auto; margin-top: auto; padding-top: 40px; }
   .v5-page .v5-intro .v5-big { font-size: min((100vw - 2 * var(--v5-edge)) * 0.135, 10.5vh); }
   .v5-intro .v5-big b { width: auto; }
-  .v5-page .v5-intro :is(.v5-big, .v5-text) { position: static; width: calc(100vw - 2 * var(--v5-edge)); }
+  .v5-page .v5-intro :is(.v5-big, .v5-text) { width: calc(100vw - 2 * var(--v5-edge)); }
   .v5-page .v5-intro .v5-text { margin-top: 1.1rem; font-size: 1.0625rem; }
   .v5-first .v5-cta { position: relative; left: 0; bottom: 0; margin-top: 22px; }
 }
@@ -244,15 +242,14 @@ b + .v5-hand { margin: 0.08em 0 0 0.02em; }
 .is-still .v5-glow { display: none; }
 .is-still.is-past .v5-day .v5-cta { visibility: hidden; }
 
-/* The Regent difference (Difference.tsx, line.ts): one screen that stays while the line draws. On a wide screen it slides over the
-   continents unseen and shows itself once it is in place, so the line never moves. 390vh is LAST in line.ts and the last screen. */
+/* The Regent difference (Difference.tsx, paper.ts): one screen that stays while the paper folds. On a wide screen it slides over the
+   continents unseen and shows itself once it is in place, so the page never moves. 390vh is LAST in steps.ts and the last screen. */
 .v5-tale { position: relative; height: 390vh; color: var(--v5-ink); }
 .v5-tale-stage { position: sticky; top: 0; height: 100vh; overflow: clip; background: var(--v5-white); }
-.v5-tale canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.v5-tale-stage > canvas { z-index: 1; pointer-events: none; }
-.v5-tale-stage > .v5-floor { z-index: 0; }
+.v5-tale canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.6s; }
+.v5-tale.is-ready canvas { opacity: 1; }
 .v5-unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.v5-tell > canvas { display: none; }
+.v5-tell { position: absolute; inset: 0; }
 .v5-tale .v5-beat { filter: none; }
 .v5-tale .v5-hand { color: var(--v5-sun); }
 .v5-over { position: absolute; z-index: 2; inset: 0; color: var(--v5-white); clip-path: inset(50%); pointer-events: none; }
@@ -260,19 +257,29 @@ b + .v5-hand { margin: 0.08em 0 0 0.02em; }
 .v5-over .v5-hand { color: inherit; }
 @media (min-aspect-ratio: 4001/5000) {
   .v5-tale .v5-beat { width: max-content; max-width: min(38rem, 100vw - 2 * var(--v5-edge)); }
+  .v5-intro .v5-text { max-width: 38rem; }
 }
 @media (min-aspect-ratio: 4001/5000) and (min-height: 560.02px) {
-  .v5-tale { margin-top: -120vh; }
-  .v5-tale:not(.is-here) { opacity: 0; pointer-events: none; }
-  .v5-tale .v5-big { font-size: min(8vw, 13.4vh, (39vh - 164px) / 1.5); } /* always clear of the line */
+  .v5-tale:not(.is-flat) { margin-top: -120vh; }
+  .v5-tale:not(.is-here, .is-flat) { opacity: 0; pointer-events: none; }
+  :is(.v5-tale, .v5-intro) .v5-big { font-size: min(8vw, 13.4vh, (39vh - 164px) / 1.5); } /* always clear of the paper */
 }
 @media (min-aspect-ratio: 4001/5000) and (max-height: 560px) { .v5-tale .v5-beat { max-width: 44vw; } }
 @media (max-aspect-ratio: 4/5) { .v5-tale .v5-beat { bottom: calc(100lvh - 100svh + var(--v5-foot) - 0.45rem); } }
-.is-still .v5-tale { height: auto; margin: 0; visibility: visible; }
-.is-still .v5-tale-stage { position: relative; height: auto; }
-.is-still .v5-tell { position: relative; height: 100vh; overflow: clip; }
-.is-still .v5-tell > canvas { display: block; }
-.is-still :is(.v5-tale-stage > canvas, .v5-over) { display: none; }
+.v5-tale.is-flat { height: auto; }
+.is-flat > .v5-tale-stage { position: relative; height: auto; }
+.is-flat .v5-tell { position: relative; height: 100vh; background: 50% 61% / cover; }
+.is-flat > .v5-tale-stage > :is(canvas, .v5-over) { display: none; }
+.is-flat .v5-tell-pace { background-image: url(/v5/paper/still-pace.webp); }
+.is-flat .v5-tell-skill { background-image: url(/v5/paper/still-skill.webp); }
+.is-flat .v5-tell-beyond { background-image: url(/v5/paper/still-beyond.webp); }
+.v5-disc.is-flat { background: url(/v5/paper/still-sun.webp) 80% 100% / auto min(17vw, 60%) no-repeat; }
+@media (max-aspect-ratio: 4/5) {
+  .is-flat .v5-tell-pace { background-image: url(/v5/paper/still-pace-tall.webp); }
+  .is-flat .v5-tell-skill { background-image: url(/v5/paper/still-skill-tall.webp); }
+  .is-flat .v5-tell-beyond { background-image: url(/v5/paper/still-beyond-tall.webp); }
+  .v5-disc.is-flat { background-size: 66vw auto; }
+}
 
 /* Featured journeys (Journeys.tsx, journeys.ts): one screen where the page rises into a place and turns into its photo.
    502vh is TRIPS_END x TRIP_PACE in trips.ts and the last screen. */
@@ -502,6 +509,6 @@ b + .v5-hand { margin: 0.08em 0 0 0.02em; }
 /* The 404 page (not-found.tsx). */
 .v5-lost { position: relative; height: 100vh; height: 100svh; min-height: 480px; overflow: clip; background: linear-gradient(transparent 55%, rgb(8 34 56 / 0.62) 78%), url(/v5/still-south.webp) 62% 61% / cover; }
 /* The words on a photo that leaves over the top are gone before they would run into the logo and the menu. */
-:is(.v5-page:has(.v5-trips.is-near) .v5-tale-stage, .v5-page:has(.v5-how.is-near) .v5-trips-stage) :is(.v5-beat, .v5-cta) { opacity: 0 !important; transition: opacity 0.3s; }
+:is(.v5-page:has(.v5-trips.is-near) .v5-tale:not(.is-flat) > .v5-tale-stage, .v5-page:has(.v5-how.is-near) .v5-trips:not(.is-flat) > .v5-trips-stage) :is(.v5-beat, .v5-cta) { opacity: 0 !important; transition: opacity 0.3s; }
 /* A section far below the screen is not laid out until we come near it, which keeps a phone free while the page opens. */
 .v5-page:not(.is-still) :is(.v5-tale, .v5-trips, .v5-how, .v5-keys, .v5-post, .v5-sea, .v5-dusk):not(.is-flat) > [class$='-stage'] { content-visibility: auto; }

@@ -13,3 +13,6 @@ export const PLACES = [
   { id: 'oceania', name: 'Oceania', r: 1.75, b: 0.4786, x: 0.06, up: 6, countries: ['Australia', 'Cook Islands', 'Fiji', 'French Polynesia', 'New Zealand', 'Samoa'] },
   { id: 'south-america', name: 'South America', r: 2.2154, b: 0.3692, x: 0.3, up: 11, countries: ['Argentina', 'Bolivia', 'Brazil', 'Chile', 'Colombia', 'Ecuador', 'Peru', 'Uruguay'] },
 ];
+
+/** How far the paper sun of the introduction is open, from 0 to 1. Places.tsx moves it with the scroll, Difference.tsx has the paper and draws it. */
+export const RISE = { open: 0 };
