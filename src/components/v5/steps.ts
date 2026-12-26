@@ -17,3 +17,8 @@ export const HOLE = { x: 0.5, y: 0.42 }; // where the plane goes in, as shares o
 export const THROUGH = 46; // of the keys: the plane is inside the hole, and from here on it is the one in the room
 // how it flies at that moment, the same in both drawings: nose and roof as the camera sees them, and its length as a share of the screen's height
 export const PASS = { nose: [-0.5, 0.1, -0.86], roof: [-0.25, 0.75, 0.6], long: { wide: 0.26, tall: 0.17 } };
+
+/** A new frame: heavy preparation stops here between its pieces, so that the page keeps moving. */
+export const rest = () => new Promise<void>((go) => { requestAnimationFrame(() => setTimeout(go)); });
+/** Waits until nobody has scrolled for a fifth of a second, though not longer than three. For work that cannot be cut into pieces. */
+export const calm = async () => { for (let y = scrollY, since = performance.now(), end = since + 3000; performance.now() < Math.min(since + 200, end); ) { await rest(); if (scrollY !== y) { y = scrollY; since = performance.now(); } } };

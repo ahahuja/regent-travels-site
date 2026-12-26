@@ -77,6 +77,8 @@ b + .v5-hand { margin: 0.08em 0 0 0.02em; }
 .v5-cta { position: absolute; z-index: 6; right: var(--v5-edge); bottom: var(--v5-foot); }
 
 :is(.v5-keys-stage, .v5-post-stage, .v5-sea-stage, .v5-dusk-stage).is-up { opacity: 1; pointer-events: auto; }
+/* the browser can leave the last frame of a canvas standing when only its stage is transparent: clouds stayed over the beach on the way back up */
+:is(.v5-keys, .v5-post, .v5-sea, .v5-dusk):not(.is-flat) > [class$='-stage']:not(.is-up) canvas { visibility: hidden; }
 .v5-line { position: absolute; z-index: 6; inset: auto 0 calc(100lvh - 100dvh); /* above a phone browser's own bar */ height: 3px; background: rgb(255 250 244 / 0.28); pointer-events: none; }
 .v5-day :is(.v5-cta, .v5-line) { filter: opacity(var(--gone, 1)); }
 .is-light .v5-day { pointer-events: none; }

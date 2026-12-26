@@ -7,7 +7,7 @@ import { gsap } from 'gsap';
 import { onScroll, prefersReducedMotion } from '@/engine';
 import { usePage } from '@/engine/next';
 import type { folder, Now } from './how';
-import { EARLY, STEPS_END, THROUGH } from './steps';
+import { EARLY, STEPS_END, THROUGH, calm } from './steps';
 import { Hand, speak } from './Words';
 
 const STEPS = [
@@ -53,7 +53,10 @@ export function How() {
       try {
         const { folder } = await import('./how');
         if (left || el.classList.contains('is-flat')) return;
-        show = folder(canvas, keys.querySelector<HTMLCanvasElement>('.v5-keys-plane')!, getComputedStyle(page).getPropertyValue('--v5-hand'), () => { ready = true; stale = true; el.classList.add('is-ready'); }, lie);
+        show = folder(canvas, keys.querySelector<HTMLCanvasElement>('.v5-keys-plane')!, getComputedStyle(page).getPropertyValue('--v5-hand'), async () => {
+          await calm(); if (left || !show) return;
+          show.draw(now, 0); ready = true; stale = true; el.classList.add('is-ready'); // drawn once unseen: a first drawing is slow
+        }, lie);
         size();
       } catch { lie(); }
     }, { rootMargin: '400% 0px' });

@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { PLANE } from './plane';
-import { HOLE, PASS } from './steps';
+import { calm, HOLE, PASS, rest } from './steps';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 /** Everything that moves with the scroll, from 0 to 1. */
@@ -100,14 +100,15 @@ export function rack(canvas: HTMLCanvasElement, logos: string[], upright: boolea
   const CELL = 640, sheet = Object.assign(document.createElement('canvas'), { width: CELL * COLS, height: CELL * ROWS }), pen = sheet.getContext('2d')!;
   const engraved = keep(new THREE.CanvasTexture(sheet)); engraved.colorSpace = THREE.SRGBColorSpace; engraved.anisotropy = 8;
   const plate = keep(new THREE.MeshStandardMaterial({ map: engraved, bumpMap: engraved, bumpScale: 1.1, color: paint(0.93, 0.62, 0.25), metalness: 1, roughness: 0.34 }));
-  const engrave = (marks: HTMLImageElement[]) => {
+  const engrave = async (marks: HTMLImageElement[]) => {
     pen.fillStyle = '#fff'; pen.fillRect(0, 0, sheet.width, sheet.height);
-    marks.forEach((mark, i) => {
+    for (const [i, mark] of marks.entries()) {
       const cx = (i % COLS + 0.5) * CELL, cy = (Math.floor(i / COLS) + 0.5) * CELL, k = CELL * 0.72 / Math.hypot(mark.width, mark.height * 0.8), mw = mark.width * k, mh = mark.height * k; // room all around the logo
       for (let r = 8; r < CELL / 2; r += 2) { pen.strokeStyle = `rgb(90 60 20 / ${0.035 * Math.abs(Math.sin(r * 12.9898 + i))})`; pen.beginPath(); pen.arc(cx, cy, r, 0, 7); pen.stroke(); } // turned on a lathe
       pen.strokeStyle = '#1d1005'; pen.lineWidth = 8; pen.beginPath(); pen.arc(cx, cy, CELL * 0.43, 0, 7); pen.stroke();
       pen.drawImage(mark, cx - mw / 2, cy - mh / 2, mw, mh);
-    });
+      await rest();
+    }
     engraved.needsUpdate = true;
   };
   const face = (i: number) => {
@@ -211,9 +212,12 @@ export function rack(canvas: HTMLCanvasElement, logos: string[], upright: boolea
     const marks = logos.map((name) => Object.assign(new Image(), { src: `/v5/keys/logos/${name}.svg` })), [res] = await Promise.all([fetch('/v5/keys/wood.webp'), ...marks.map((m) => m.decode())]);
     if (!res.ok) throw new Error('wood');
     grain.image = await createImageBitmap(await res.blob()); grain.needsUpdate = true;
-    engrave(marks);
+    await engrave(marks);
     await gl.compileAsync(scene, eye);
-    if (!gone) ready();
+    for (const map of [grain, engraved]) { await rest(); if (gone) return; gl.initTexture(map); }
+    await calm(); if (gone) return;
+    draw({ fly: 1, wall: 1, near: 0, lamp: 1, turn: 0 }, 0, 0); // once unseen, with the whole rack in view: the first drawing is slow, and it used to come as the keyhole opened
+    ready();
   })().catch(() => { if (!gone) lost(); });
   const stop = () => { gone = true; canvas.removeEventListener('webglcontextlost', bad); bin.forEach((it) => it.dispose()); lamp.dispose(); gl.dispose(); };
   return { draw, size, stop, under, hold };

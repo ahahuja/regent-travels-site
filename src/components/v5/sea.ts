@@ -1,6 +1,7 @@
 // The beach of "Where to next" (Sea.tsx), seen from above: sand with words pressed into it, and a wave from a photo (Pexels 6115935) whose
 // foam keeps moving. Everything is one WebGL picture; what the canvas leaves clear shows the section before.
 import { NIB, PEN } from './pen';
+import { rest } from './steps';
 
 const vert = '#version 300 es\nin vec2 a; void main() { gl_Position = vec4(a, 0, 1); }';
 const frag = `#version 300 es
@@ -71,7 +72,7 @@ const PLACES = {
   tall: [['Santorini', 0.13, 0.4, 10], ['Kyoto', 0.47, 0.49, -9], ['Venice', 0.15, 0.63, -7], ['Agra', 0.46, 0.81, 13]],
 } as const;
 
-const blur = (src: Float32Array, w: number, h: number, r: number) => { // three box blurs are as good as a soft one
+const blur = async (src: Float32Array, w: number, h: number, r: number) => { // three box blurs are as good as a soft one
   const n = Math.max(1, Math.round(r)), out = new Float32Array(src.length);
   for (let pass = 0; pass < 3; pass++) for (const [len, step, rows, next] of [[w, 1, h, w], [h, w, w, 1]]) {
     out.set(src);
@@ -79,7 +80,9 @@ const blur = (src: Float32Array, w: number, h: number, r: number) => { // three 
       const o = k * next, get = (i: number) => out[o + Math.min(len - 1, Math.max(0, i)) * step]; let sum = 0;
       for (let i = -n; i <= n; i++) sum += get(i);
       for (let i = 0; i < len; i++) { src[o + i * step] = sum / (2 * n + 1); sum += get(i + n + 1) - get(i - n); }
+      if (k % 400 === 399) await rest();
     }
+    await rest();
   }
   return src;
 };
@@ -104,15 +107,16 @@ export async function shore(canvas: HTMLCanvasElement, fonts: Fonts, lost: () =>
     for (const [k, v] of [[gl.TEXTURE_WRAP_S, wrap], [gl.TEXTURE_WRAP_T, wrap === gl.MIRRORED_REPEAT ? gl.CLAMP_TO_EDGE : wrap], [gl.TEXTURE_MIN_FILTER, mips ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
   };
   const [sea, grain] = await fetched;
-  texture(0, gl.MIRRORED_REPEAT, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sea); gl.generateMipmap(gl.TEXTURE_2D);
+  texture(0, gl.MIRRORED_REPEAT, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sea); await rest(); gl.generateMipmap(gl.TEXTURE_2D); await rest();
   texture(1, gl.REPEAT, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, grain); gl.generateMipmap(gl.TEXTURE_2D);
   texture(2, gl.CLAMP_TO_EDGE, false); texture(3, gl.CLAMP_TO_EDGE, false);
   sea.close(); grain.close();
   gl.uniform1i(u.uWater, 0); gl.uniform1i(u.uGrain, 1); gl.uniform1i(u.uPlaces, 2); gl.uniform1i(u.uNext, 3);
 
-  let w = 1, h = 1, em = 1, texel = 1;
-  /** Writes the words for a screen of this size: once where they are, once with the moment the finger passes. */
-  const write = (lines: Lines) => {
+  let w = 1, h = 1, em = 1, texel = 1, turn = 0;
+  /** Writes the words for a screen of this size: once where they are, once with the moment the finger passes. In small pieces: in one go it held up the scroll. */
+  const write = async (lines: Lines) => {
+    const mine = ++turn; // a new size starts over
     const k = Math.min(devicePixelRatio, 1.5, 1600 / Math.max(w, h)), W = Math.round(w * k), H = Math.round(h * k), upright = w / h <= 0.8;
     const sheet = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d', { willReadFrequently: true })!; x.scale(k, k); return x; };
     const hand = (mark: CanvasRenderingContext2D, when: CanvasRenderingContext2D, word: string, x: number, y: number, size: number, lean: number, from: number, to: number) => {
@@ -129,18 +133,20 @@ export async function shore(canvas: HTMLCanvasElement, fonts: Fonts, lost: () =>
       }
       mark.restore(); when.restore();
     };
-    const send = (unit: number, mark: CanvasRenderingContext2D, when: CanvasRenderingContext2D) => {
+    const send = async (unit: number, mark: CanvasRenderingContext2D, when: CanvasRenderingContext2D) => {
       const m = mark.getImageData(0, 0, W, H).data, t = when.getImageData(0, 0, W, H).data, soft = new Float32Array(W * H), px = new Uint8Array(W * H * 4), r = em * k * 0.011;
       for (let i = 0; i < soft.length; i++) soft[i] = m[i * 4 + 3];
-      const near = blur(soft, W, H, r), wide = blur(near.slice(), W, H, r * 2.2);
+      await rest(); const near = await blur(soft, W, H, r), wide = await blur(near.slice(), W, H, r * 2.2);
+      if (mine !== turn) return;
       for (let i = 0; i < soft.length; i++) { px[i * 4] = m[i * 4 + 3]; px[i * 4 + 1] = t[i * 4]; px[i * 4 + 2] = near[i]; px[i * 4 + 3] = wide[i]; }
       gl.activeTexture(gl.TEXTURE0 + unit); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, px);
     };
     em = upright ? Math.min(w * 0.28, h * 0.132) : Math.min(w * 0.139, h * 0.248); texel = em * 0.012 / h;
 
     const mark = sheet(), when = sheet(); when.fillStyle = '#fff'; when.fillRect(0, 0, w, h); // what lies beside a stroke waits for the end
-    PLACES[upright ? 'tall' : 'wide'].forEach(([word, x, y, lean], i) => hand(mark, when, word, (x + (upright ? 0.4 - em / w * 1.43 : 0)) * w, y * h, em, lean, i / 4, (i + 0.94) / 4));
-    send(2, mark, when);
+    for (const [i, [word, x, y, lean]] of PLACES[upright ? 'tall' : 'wide'].entries()) { hand(mark, when, word, (x + (upright ? 0.4 - em / w * 1.43 : 0)) * w, y * h, em, lean, i / 4, (i + 0.94) / 4); await rest(); }
+    await send(2, mark, when);
+    if (mine !== turn) return;
 
     const mark2 = sheet(), when2 = sheet(); when2.fillStyle = '#fff'; when2.fillRect(0, 0, w, h);
     const { foot, big } = lines, size = big * 0.65;
@@ -150,11 +156,11 @@ export async function shore(canvas: HTMLCanvasElement, fonts: Fonts, lost: () =>
       x += wide - big * 0.035;
     });
     mark2.font = `400 ${size}px ${fonts.hand}`; hand(mark2, when2, 'Where to', (w - mark2.measureText('Where to').width) / 2, foot - big * 0.74, size, 5, 0, 0.55);
-    send(3, mark2, when2);
+    await rest(); await send(3, mark2, when2);
   };
   const size = (nw: number, nh: number, lines: Lines) => {
     w = nw; h = nh; const dpr = Math.min(devicePixelRatio, 2, Math.sqrt(3.4e6 / (w * h))); canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); gl.viewport(0, 0, canvas.width, canvas.height);
-    write(lines);
+    return write(lines);
   };
   const draw = (now: Shore, time: number) => {
     gl.uniform2f(u.uRes, canvas.width, canvas.height); gl.uniform1f(u.uTime, time); gl.uniform1f(u.uEm, em / h); gl.uniform1f(u.uTexel, texel);

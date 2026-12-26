@@ -30,15 +30,15 @@ export function Sea() {
     };
     const quiet = onScroll(follow);
     const tick = (time: number) => { if (show && here && stage.classList.contains('is-up')) show.draw({ ...now, tide: now.tide + 0.013 * Math.sin(time * 0.8) }, time); }; // the water is never quite still
-    const size = () => {
-      const w = stage.clientWidth, h = stage.clientHeight;
+    const size = async () => {
+      let done: Promise<void> | undefined; const w = stage.clientWidth, h = stage.clientHeight;
       if (show && (w !== W || h !== H)) {
         W = w; H = h;
         const big = (w < 600 && w < h ? 1.08 : 0.9) * Math.min(w / h > 0.8 ? w * 0.206 : (w - 2 * parseFloat(getComputedStyle(ask).left)) / 3.25, (ask.offsetTop - Math.min(138, h * 0.24)) / 1.5);
-        show.size(w, h, { foot: (ask.offsetTop + h * 0.17) / 2 + big * 0.6, big }); // in the middle between the water and the button; larger on phones (Arun)
+        done = show.size(w, h, { foot: (ask.offsetTop + h * 0.17) / 2 + big * 0.6, big }); // in the middle between the water and the button; larger on phones (Arun)
       }
       ask.style.transformOrigin = `50% ${h / 2 - ask.offsetTop}px`;
-      follow();
+      follow(); await done;
     };
     const ro = new ResizeObserver(size), seen = new IntersectionObserver((all) => { here = all.at(-1)!.isIntersecting; });
     const lie = () => { // no motion, or no graphics card: a picture of the beach with the words on it
@@ -54,7 +54,7 @@ export function Sea() {
         const font = (sel: string) => getComputedStyle(el.querySelector(sel)!).fontFamily;
         const made = await shore(el.querySelector('canvas')!, { hand: font('.v5-hand'), caps: font('.v5-big b') }, lie);
         if (left || el.classList.contains('is-flat')) { made.stop(); return; }
-        show = made; size(); el.classList.add('is-ready');
+        show = made; await size(); show?.draw(now, 0); el.classList.add('is-ready'); // drawn once unseen: a first drawing is slow
       } catch { lie(); }
     }, { rootMargin: '400% 0px' });
     page.addEventListener('still', lie, { once: true });

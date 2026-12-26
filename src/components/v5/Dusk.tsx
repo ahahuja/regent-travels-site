@@ -69,7 +69,7 @@ export function Dusk() {
       try {
         const made = await evening(view, lie);
         if (left || el.classList.contains('is-flat')) { made.stop(); return; }
-        show = made; made.size(W, H); follow(); el.classList.add('is-ready');
+        show = made; made.size(W, H); made.draw(now, 0); follow(); el.classList.add('is-ready');
       } catch { lie(); }
     }, { rootMargin: '400% 0px' });
     page.addEventListener('still', lie, { once: true });
