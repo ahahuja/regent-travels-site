@@ -2,7 +2,7 @@
 import { frag } from './horizon.glsl';
 
 const vert = '#version 300 es\nin vec2 a; void main() { gl_Position = vec4(a, 0, 1); }';
-const names = ['uRes', 'uTime', 'uHorizon', 'uDay', 'uHeat', 'uSky', 'uLand', 'uZoom', 'uSun', 'uNoon', 'uAir', 'uTide', 'uGlide', 'uNorth', 'uGlow', 'uStir', 'uPolar', 'uDrift', 'uDeep', 'uAlps', 'uTrain', 'uWild', 'uHerd', 'uCalf', 'uFog', 'uInca', 'uSpace', 'uValley', 'uBalloon', 'uIsland', 'uMountains', 'uIce', 'uPeaks', 'uTree', 'uWalk', 'uInti', 'uEarth', 'uClouds', 'uNoise'] as const;
+const names = ['uRes', 'uTime', 'uHorizon', 'uDay', 'uHeat', 'uSky', 'uLand', 'uZoom', 'uSun', 'uNoon', 'uAir', 'uTide', 'uGlide', 'uNorth', 'uGlow', 'uStir', 'uPolar', 'uDrift', 'uDeep', 'uAlps', 'uTrain', 'uWild', 'uHerd', 'uFog', 'uInca', 'uSpace', 'uValley', 'uBalloon', 'uIsland', 'uMountains', 'uIce', 'uPeaks', 'uTree', 'uWalk', 'uStep', 'uInti', 'uEarth', 'uClouds', 'uNoise'] as const;
 
 // The journey in parts. Each fixes what stands still while it plays, which leaves a small, quick shader.
 // The first one that fits the scene is drawn; the values must be exactly those the timeline rests on.
@@ -38,7 +38,7 @@ const noisePixels = () => {
 const clamp = (min: number, max: number, v: number) => Math.min(max, Math.max(min, v));
 
 /** Draws on its own clock, always from the latest look it was given, so a slow picture never holds up the page. */
-export function painter(canvas: HTMLCanvasElement | OffscreenCanvas, base: string, say: (word: Said) => void) {
+export function painter(canvas: HTMLCanvasElement | OffscreenCanvas, base: string, say: (word: Said) => void, old = false) {
   // What was drawn is kept, because at speed each picture is laid thinly over the last.
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' }) as WebGL2RenderingContext | null;
   if (!gl) { say('failed'); return null; }
@@ -54,7 +54,7 @@ export function painter(canvas: HTMLCanvasElement | OffscreenCanvas, base: strin
   const start = (part: Part) => {
     const defines = [...part.fixed, ...Object.entries(NEVER)].map(([k, v]) => `#define u${k[0].toUpperCase()}${k.slice(1)} ${v.toFixed(3)}`).join('\n');
     const prog = part.prog = gl.createProgram()!;
-    for (const [type, src] of [[gl.VERTEX_SHADER, vert], [gl.FRAGMENT_SHADER, frag.replace('//PART', defines)]] as const) {
+    for (const [type, src] of [[gl.VERTEX_SHADER, vert], [gl.FRAGMENT_SHADER, frag.replace('//PART', old ? `#define OLD_HERD\n${defines}` : defines)]] as const) {
       const sh = gl.createShader(type)!;
       gl.shaderSource(sh, src); gl.compileShader(sh); gl.attachShader(prog, sh);
     }
@@ -75,7 +75,7 @@ export function painter(canvas: HTMLCanvasElement | OffscreenCanvas, base: strin
     }
     if (want.u) { const rest = parts.filter((part) => !part.prog); (later ? rest : rest.slice(0, 1)).forEach(start); } // the others side by side, once the page is up
   };
-  const maps = [['uValley', '/v5/valley.webp'], ['uBalloon', '/v5/balloon.webp'], ['uMountains', '/v5/mountains.webp'], ['uPeaks', '/v5/alps.webp'], ['uTree', '/v5/acacia.webp'], ['uWalk', '/v5/elephant.webp'], ['uInti', '/v5/inca.webp'], ['uEarth', '/v5/earth.webp'], ['uClouds', '/v5/clouds.webp']] as const;
+  const maps = [['uValley', '/v5/valley.webp'], ['uBalloon', '/v5/balloon.webp'], ['uMountains', '/v5/mountains.webp'], ['uPeaks', '/v5/alps.webp'], ['uTree', '/v5/acacia.webp'], ['uWalk', old ? '/v5/elephant.webp' : '/v5/herd.webp'], ...(old ? [] : [['uStep', '/v5/herd-step.webp'] as const]), ['uInti', '/v5/inca.webp'], ['uEarth', '/v5/earth.webp'], ['uClouds', '/v5/clouds.webp']] as const;
   gl.activeTexture(gl.TEXTURE0 + maps.length);
   gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, 256, 0, gl.RGBA, gl.UNSIGNED_BYTE, noisePixels());
@@ -99,8 +99,7 @@ export function painter(canvas: HTMLCanvasElement | OffscreenCanvas, base: strin
 
   const stir = { x: 0, y: 0.3, s: 0 }; // the lights follow the pointer, slowly
   let train = -9; // where its front is
-  const calf = { roam: 0, x: 0, walked: 0 }; // the herd walks on by itself; the calf keeps up with it, or with the pointer
-  let near = false, was: Look['at'] = null;
+  let roam = 0; // how far the herd has walked on by itself
   let look: Look | null = null, W = 0, H = 0, scale = 1, sharp = 1, fresh = true, shown = false;
   let time = 0, last = 0, rush = 0, slow = 0, frames = 0, next = 0;
 
@@ -135,7 +134,7 @@ export function painter(canvas: HTMLCanvasElement | OffscreenCanvas, base: strin
     const bob = 1 - scene.heat;
     const r = scene.r * Math.min(1, 0.35 + W / H * 0.9); // a narrow screen gets a smaller sun and balloon
     const x = scene.x * W / H + Math.sin(time * 0.31) * 0.006 * bob;
-    const bend = scene.round * 0.504 * (Math.hypot(1.4, x) - 1.4); // in orbit the line falls away to the sides, and the sun with it
+    const bend = scene.round * 0.808 * (Math.hypot(1.4, x) - 1.4); // in orbit the line falls away to the sides, and the sun with it
     const y = scene.y - bend + Math.sin(time * 0.47) * 0.007 * bob;
     const day = clamp(0, 1, scene.day);
     if (pointer) {
@@ -143,11 +142,9 @@ export function painter(canvas: HTMLCanvasElement | OffscreenCanvas, base: strin
       stir.x += (pointer.x - stir.x) * ease;
       stir.y += ((cloud ? pointer.y : Math.max(pointer.y, 0.16)) - stir.y) * ease;
       stir.s += ((cloud || pointer.y >= 0 ? 1 : 0) - stir.s) * ease;
-      if (scene.herd < 0.02 && pointer !== was) near = pointer.x < calf.x;
-      was = pointer;
     }
     gl.uniform2f(u.uRes, canvas.width, canvas.height);
-    gl.uniform1f(u.uHorizon, horizon);
+    gl.uniform1f(u.uHorizon, horizon - scene.round * clamp(0, 0.09, (W / H - 1.85) * 0.28)); // on a wide, low screen the curve falls further, so the Earth stands higher
     gl.uniform1f(u.uTime, time % 2000);
     gl.uniform1f(u.uDay, day);
     gl.uniform1f(u.uHeat, scene.heat);
@@ -170,25 +167,13 @@ export function painter(canvas: HTMLCanvasElement | OffscreenCanvas, base: strin
     gl.uniform1f(u.uAlps, scene.alps);
     gl.uniform1f(u.uTrain, train);
     // The herd: scrolling walks it in from the right, then it carries on alone.
-    if (scene.herd > 1.6) { calf.roam = 0; near = false; }
-    const pace = delta * 0.000042;
-    calf.roam += pace * (1.7 - scene.herd) / 1.7;
-    const at = scene.herd - calf.roam;
-    let home = 0.17 + at; // a step behind the second elephant
-    home += 2.9 * Math.max(0, Math.ceil((-1.3 - home) / 2.9));
-    if (scene.herd > 0.02 || calf.x - home > 0.5 || home - calf.x > 2) { calf.walked += Math.max(0, calf.x - home); calf.x = home; }
-    else {
-      if (calf.x - home > 0.3) near = false; // never left behind
-      // it can hurry or wait, but it never walks backwards
-      const go = clamp(0, pace * 2.4, calf.x - (near && pointer ? pointer.x : home));
-      calf.x -= go; calf.walked += go;
-    }
+    if (scene.herd > 1.6) roam = 0;
+    roam += delta * 0.000055 * (1.7 - scene.herd) / 1.7;
     gl.uniform1f(u.uWild, scene.wild);
-    gl.uniform1f(u.uHerd, at);
+    gl.uniform1f(u.uHerd, scene.herd - roam);
     gl.uniform1f(u.uFog, scene.fog);
     gl.uniform1f(u.uInca, scene.inca);
     gl.uniform1f(u.uSpace, scene.space);
-    gl.uniform2f(u.uCalf, calf.x, calf.walked);
     gl.uniform3f(u.uStir, stir.x, stir.y, stir.s);
     gl.uniform3f(u.uSun, x, y, r);
     gl.drawArrays(gl.TRIANGLES, 0, 3);

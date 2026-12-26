@@ -16,12 +16,11 @@ uniform float uNorth, uGlow; // the north: mountains rising out of the dark, the
 uniform float uPolar, uDrift, uDeep; // the south: its long dawn, the iceberg arriving, and the water clearing under it
 uniform float uAlps, uTrain; // the Alps coming out of the mist, and where the front of the train is
 uniform float uWild, uHerd; // the grass coming up, and how far along the line the herd has walked
-uniform vec2 uCalf;  // the calf keeps its own pace: where it is, and how far it has walked
 uniform float uFog, uInca; // cloud climbing over the grass, then sinking until the citadel stands clear of it
 uniform float uSpace; // the climb: the peaks sink, the line bends, the sky goes black
 uniform vec3 uStir;  // where the visitor pulls the lights, or shines one under water: x, y, strength
 uniform vec3 uSun;   // x, y, radius
-uniform sampler2D uValley, uBalloon, uIsland, uMountains, uIce, uPeaks, uWalk, uTree, uInti, uEarth, uClouds, uNoise;
+uniform sampler2D uValley, uBalloon, uIsland, uMountains, uIce, uPeaks, uWalk, uStep, uTree, uInti, uEarth, uClouds, uNoise;
 //PART
 
 float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -246,8 +245,9 @@ vec3 aurora(vec2 p, int n) {
   return c * uGlow;
 }
 
-// One elephant, filmed walking and cut out frame by frame. walked is in screen heights, so no foot ever slides.
-vec4 elephant(vec2 p, float at, float tall, float walked) {
+// Elephants, filmed walking and cut out picture by picture. walked is in screen heights, so no foot ever slides.
+#ifdef OLD_HERD // /v5?elephants=old
+vec4 elephant(vec2 p, float at, float tall, float walked, int who) {
   p.y += .021 + tall * .088; // soles on the ground, a little this side of the line
   vec2 q = vec2((p.x - at) / (tall * 1.5) + .5, 1. - p.y / tall);
   if (q.x < 0. || q.x > 1. || q.y < 0. || q.y > 1.) return vec4(0);
@@ -259,10 +259,35 @@ vec4 elephant(vec2 p, float at, float tall, float walked) {
   a = mix(a, b, smoothstep(.36, .64, f - i));
   return vec4(rich(a.rgb, 1.7), smoothstep(.18, .82, a.a)); // legs swing over rather than fade over
 }
+#else
+// who: the grown one, the half-grown one, the calf, one stride each, of 32, 24 and 24 pictures. uStep says how far each point of a picture
+// travels before the next one, so in between the picture itself moves and nothing jumps.
+vec4 elephant(vec2 p, float at, float tall, float walked, int who) {
+  p.y += .021 + tall * .10; // soles on the ground, a little this side of the line
+  vec2 q = vec2((p.x - at) / (tall * 1.5) + .5, 1. - p.y / tall);
+  if (who == 0) q.y -= .03 + .07 * (q.x - .4); // filmed from a little above, so its hind feet stood higher
+  if (q.x < .005 || q.x > .995 || q.y < .005 || q.y > .995) return vec4(0);
+  float n = who == 0 ? 32. : 24., f = fract(walked / (tall * (who == 0 ? .711 : who == 1 ? .751 : .870))) * n, i = floor(f), j = mod(i + 1., n), row = who == 0 ? 0. : who == 1 ? 4. : 7., lod = log2(272. / (tall * uRes.y));
+  const vec2 SHEET = vec2(8., 10.);
+  vec2 A = vec2(mod(i, 8.), row + floor(i / 8.)), B = vec2(mod(j, 8.), row + floor(j / 8.)); f -= i;
+  vec2 go = (textureLod(uStep, (A + clamp(q, .01, .99)) / SHEET, 0.).rg * 255. - 128.) / 127. * 16. / vec2(408., 272.);
+  vec4 a = textureLod(uWalk, (A + clamp(q - go * f, .005, .995)) / SHEET, lod), b = textureLod(uWalk, (B + clamp(q + go * (1. - f), .005, .995)) / SHEET, lod);
+  a = mix(a, b, smoothstep(.2, .8, f));
+  return vec4(a.rgb, smoothstep(.18, .82, a.a));
+}
+#endif
 
 vec3 stand(vec3 c, vec4 g, float haze, vec3 dust) {
   vec3 k = photo(g.rgb); k *= mix(vec3(.5, .4, .36), vec3(1.60, 1.46, 1.36) * (.40 + 9. * dot(k, vec3(.33))), smoothstep(.2, .6, uDay)); // daylight on the skin
   return mix(c, mix(k, dust, haze), g.a);
+}
+
+vec3 beast(vec3 c, vec4 g, float haze, vec3 dust) {
+#ifdef OLD_HERD
+  return stand(c, g, haze, dust);
+#endif
+  vec3 k = photo(rich(g.rgb, .74)); k *= mix(vec3(.30, .25, .23), vec3(.90, .85, .82), smoothstep(.2, .6, uDay)) * (.62 + 1.7 * dot(k, vec3(.33)));
+  return mix(c, mix(k, dust, haze), g.a); // filmed in the sun, so it only needs the hour
 }
 
 vec3 shade(vec3 c, vec2 p, float at, float tall) { return c * (1. - .5 * smoothstep(1., .2, length((p - vec2(at, -.022)) / vec2(tall * .62, .011)))); }
@@ -284,11 +309,12 @@ vec3 herd(vec2 p, vec3 c) {
   for (int i = 4; i >= 0; i--) {
     float at = who[i].x + uHerd; at += 2.9 * max(0., ceil((-1.3 - at) / 2.9)); // those who leave on the left come round again
     c = shade(c, p, at, who[i].y);
-    vec4 e = elephant(p, at, who[i].y, who[i].z * .2 - uHerd);
-    c = stand(c, e, .04 + (.235 - who[i].y) * 1.1, dust);
+    vec4 e = elephant(p, at, who[i].y, who[i].z * .2 - uHerd, i == 1 || i == 3 ? 1 : 0);
+    c = beast(c, e, .04 + (.235 - who[i].y) * 1.1, dust);
   }
-  c = shade(c, p, uCalf.x, .115);
-  return stand(c, elephant(p, uCalf.x, .115, uCalf.y), .05, dust);
+  float at = .17 + uHerd; at += 2.9 * max(0., ceil((-1.3 - at) / 2.9)); // the calf, a step behind the second one
+  c = shade(c, p, at, .115);
+  return beast(c, elephant(p, at, .115, -uHerd, 2), .05, dust);
 }
 
 // Grass in rows, far to near, moved by the wind and lit from behind.
@@ -393,10 +419,10 @@ vec3 citadel(vec2 p, vec3 c) {
 }
 
 // The climb. The Earth is a real sphere of radius 1, and its edge is held on our horizon while we rise.
-// uEarth is a photograph from orbit (NASA), laid out along the edge and by depth under it, in screen heights: 1.95 wide, .78 deep.
+// uEarth is a picture of the blue hour (Unsplash 1663427929868), laid out along the edge and by depth under it, in screen heights: 1.95 wide, .78 deep.
 const float LENS = 1.4;
 vec3 orbit(vec2 p, vec3 sky) {
-  float rise = smoothstep(.0, 1., uSpace), h = .0006 * pow(200., rise), k = sqrt(h * (2. + h)), high = smoothstep(.35, .85, uSpace);
+  float rise = smoothstep(.0, 1., uSpace), h = .0006 * pow(476., rise), k = sqrt(h * (2. + h)), high = smoothstep(.35, .85, uSpace);
   vec3 rd = normalize(vec3(p, LENS)), C = vec3(0., -1., k);
   float b = dot(rd, C), hit = b * b - k * k;
   float edge = k * (LENS - sqrt(LENS * LENS + uSun.x * uSun.x)); // where the line is under the sun
@@ -416,7 +442,7 @@ vec3 orbit(vec2 p, vec3 sky) {
     vec3 N = rd * t - C, A = vec3(0., k, 1.) / (1. + h);
     // Where this piece of ground will lie once we have stopped, seen from there: the photograph sits on the sphere, so the globe
     // turns under us and shrinks as we climb. K and H are k and h at the top of the climb.
-    const float H = .12, K = .5044;
+    const float H = .2856, K = .8078;
     float away = 1. - k / K, turnX = .012 * sin(uTime * .05) - .10 * away, turnY = -.10 * away; // any further and the photograph runs out
     vec3 g0 = vec3(N.x, dot(N, vec3(0., 1., -k)) / (1. + h), dot(N, A)); // across, up, ahead
     g0.xy = mat2(cos(turnX), -sin(turnX), sin(turnX), cos(turnX)) * g0.xy;
@@ -425,7 +451,7 @@ vec3 orbit(vec2 p, vec3 sky) {
     vec2 p0 = P0.xy / max(P0.z, .02) * LENS;
     float fit = max(1., uRes.x / uRes.y / 1.85), deep = max(K * (LENS - sqrt(LENS * LENS + p0.x * p0.x)) - p0.y, 0.);
     vec2 uv = vec2(.5 + p0.x / (1.95 * fit), deep / (.78 * fit) + .06);
-    vec3 far = photo(rich(texture(uEarth, clamp(uv, .002, .998)).rgb, 1.5)) * 1.15;
+    vec3 far = photo(rich(texture(uEarth, clamp(uv, .002, .998)).rgb, 1.05)) * 1.6;
     if (high < 1.) { // close to, cloud lies heaped under the peaks
       float f = 15. * pow(.12 / h, .65), foot = f * t / (LENS * uRes.y) / max(face, .02), keep = 1. / (1. + foot * 2.5);
       vec2 g = vec2(N.x, dot(N, A)) * f + vec2(uTime * .006, 4.), bend = vec2(noise(g * .7 + 3.), noise(g * .7 + 19.)) * 1.2;

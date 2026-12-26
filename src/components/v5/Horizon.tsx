@@ -63,10 +63,10 @@ export function Horizon() {
     const here = async (canvas: HTMLCanvasElement) => {
       const { painter } = await import('./painter');
       if (left) return;
-      const paint = painter(canvas, '', (word) => (word === 'first' ? shown() : still()));
+      const paint = painter(canvas, '', (word) => (word === 'first' ? shown() : still()), old);
       if (paint) { see = paint.see; stop = paint.stop; }
     };
-    const canvas = $('canvas') as HTMLCanvasElement;
+    const canvas = $('canvas') as HTMLCanvasElement, old = new URLSearchParams(location.search).get('elephants') === 'old'; // the herd before 26 Dec, kept so Arun can go back
     if ('transferControlToOffscreen' in canvas) {
       const worker = new Worker(new URL('./painter.worker.ts', import.meta.url), { type: 'module' });
       const own = () => { // this browser cannot paint in a worker, and a canvas that was given away does not come back
@@ -79,7 +79,7 @@ export function Horizon() {
       worker.onmessage = ({ data }: MessageEvent<Said>) => (data === 'first' ? shown() : own());
       worker.onerror = own;
       const off = canvas.transferControlToOffscreen();
-      worker.postMessage({ canvas: off, base: location.origin }, [off]);
+      worker.postMessage({ canvas: off, base: location.origin, old }, [off]);
       see = (now) => worker.postMessage(now);
       stop = () => worker.terminate();
     } else here(canvas);
@@ -221,7 +221,7 @@ export function Horizon() {
     });
     page.addEventListener('focusin', reach);
 
-    // The lights, the clouds and the calf notice the pointer.
+    // The lights and the clouds notice the pointer.
     const move = (e: PointerEvent) => { look.at = { x: (e.clientX - look.W / 2) / look.H, y: look.horizon - e.clientY / look.H }; };
     stage.addEventListener('pointermove', move);
 
