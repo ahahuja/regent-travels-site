@@ -244,13 +244,13 @@ export function paper(canvas: HTMLCanvasElement, lost: () => void) {
     // the sun: the ball on the ribbon, the pleated sun behind the bridge, the knob of the door
     const rest = mix(0.01, crest - 0.012, 1 - (1 - part(t, 2, 62)) ** 1.6) + part(t, 62, 80) * 0.012, p = along(rest), way = along(rest + 0.004).sub(along(rest - 0.004)).setY(0).normalize();
     const ride = v(p.x - way.z * (BALL + 0.03), p.y, p.z + way.x * (BALL + 0.03)), behind = v(mid, 2.3, 1.95), big = tall ? 1.3 : low ? 1.35 : 1.55;
-    const over = soft(part(t, 80, 108)), knob = hinge.localToWorld(KNOB.clone()), off = soft(part(t, 154, 188)), open = soft(part(t, 98, 126)) * (1 - soft(part(t, 144, 160)));
+    const over = soft(part(t, 80, 108)), knob = hinge.localToWorld(KNOB.clone()), off = soft(part(t, 154, 188)), open = soft(part(t, 98, 126)) * (1 - soft(part(t, 144, 155)));
     ball.position.copy(ride).lerp(behind, over); ball.position.z += Math.sin(over * Math.PI) * 1.1;
     ball.position.lerp(knob, off); ball.position.z += Math.sin(off * Math.PI) * 0.8; ball.position.y -= Math.sin(off * Math.PI) * 1.2;
-    const r = mix(BALL, 0.1, off) * (1 - soft(part(open, 0.25, 0.7))); ball.visible = r > 0.004 && t > 0; ball.scale.setScalar(Math.max(r, 0.001));
+    const r = mix(BALL, 0.1, off) * (1 - soft(part(open, 0.5, 0.65))); ball.visible = r > 0.004 && t > 0; ball.scale.setScalar(Math.max(r, 0.001));
     tone.set(ball.position.z - r, ball.position.z + r);
     fan.mesh.visible = open > 0;
-    if (open > 0) { const size = mix(BALL, big, soft(part(open, 0, 0.6))); pleat(behind.x, behind.y, behind.z, size, Math.PI * open, Math.PI, 0.07); u.uTone.value.set(behind.z - size, behind.z + size); }
+    if (open > 0) { const size = mix(BALL * 0.85, big, soft(part(open, 0.5, 1))); pleat(behind.x, behind.y, behind.z, size, Math.PI * Math.min(open * 2, 1), Math.PI, 0.07); /* it opens unseen behind the ball: half open it looked like a vase */ u.uTone.value.set(behind.z - size, behind.z + size); }
     else u.uTone.value.set(1.6, 1.9); // the inner knob
     u.uGlow.value.set(behind.x, behind.y - 0.4, 0.6, 0.3 * open);
 

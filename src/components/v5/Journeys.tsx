@@ -9,6 +9,7 @@ import { usePage } from '@/engine/next';
 import { Btn } from './Btn';
 import type { Now, theatre } from './journeys';
 import { AHEAD, EACH, FIRST, FLY, TRIP_PACE, TRIP_RESTS, TRIPS_END } from './trips';
+import { bar } from './steps';
 import { Hand, speak } from './Words';
 
 const TRIPS = [
@@ -36,7 +37,10 @@ export function Journeys() {
       tl?.time(gsap.utils.clamp(0, TRIPS_END + AHEAD, AHEAD - top / stage.clientHeight * 100 / TRIP_PACE));
       const clean = sheet.getBoundingClientRect().top; // the clean page that slides over a photo
       el.classList.toggle('is-near', (top > 0 && top < 330) || clean < 210); // the words above fade before they reach the bar, and its shade must not fall on the light page coming up
-      if (top < 46 && !page.classList.contains('is-morning')) { page.classList.toggle('is-light', tl ? clean < 46 || !(ready[now.city] && now.bloom > 0.8) : intro.getBoundingClientRect().bottom > 46); page.classList.remove('is-page'); } // the bar is white over the photos
+      if (top < 46 && el.nextElementSibling!.getBoundingClientRect().top >= 46 && !page.classList.contains('is-morning')) { // until the next section reaches the bar
+        bar(page, 'is-light', tl ? clean < 46 || !(ready[now.city] && now.bloom > 0.8) : intro.getBoundingClientRect().bottom > 46); // the bar is white over the photos
+        bar(page, 'is-page', false);
+      }
     };
     const quiet = onScroll(follow);
     const mm = gsap.matchMedia();

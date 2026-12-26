@@ -8,7 +8,7 @@ import { gsap } from 'gsap';
 import { SplitText } from 'gsap/SplitText';
 import { onScroll, prefersReducedMotion } from '@/engine';
 import { usePage } from '@/engine/next';
-import { POST_AT, POST_END, POST_PACE } from './steps';
+import { bar, POST_AT, POST_END, POST_PACE } from './steps';
 import { Hand, speak } from './Words';
 
 gsap.registerPlugin(SplitText);
@@ -75,14 +75,14 @@ export function Post() {
     };
     const follow = () => {
       if (!tl) { // lying flat, it only keeps the bar readable
-        if (el.classList.contains('is-flat') && el.getBoundingClientRect().top < 46) page.classList.add('is-light');
+        if (el.classList.contains('is-flat') && el.getBoundingClientRect().top < 46) bar(page, 'is-light', true);
         return;
       }
       const t = -el.getBoundingClientRect().top / H * 100 / POST_PACE;
       tl.time(gsap.utils.clamp(0, POST_END, t)); paint();
       stage.classList.toggle('is-up', t > 0);
-      if (t > 0) page.classList.toggle('is-light', day.w > 0.5 && !now.some(({ open }) => open > 0.86));
-      else if (page.classList.contains('is-morning')) page.classList.remove('is-light'); // jumped back to the dark wood
+      if (t > 0) bar(page, 'is-light', day.w > 0.5 && !now.some(({ open }) => open > 0.86));
+      else if (page.classList.contains('is-morning')) bar(page, 'is-light', false); // jumped back to the dark wood
       page.classList.toggle('is-morning', day.w === 1); // the earlier sections leave the bar alone
     };
     const quiet = onScroll(follow);

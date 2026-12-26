@@ -25,3 +25,10 @@ export const PASS = { nose: [-0.5, 0.1, -0.86], roof: [-0.25, 0.75, 0.6], long: 
 export const rest = () => new Promise<void>((go) => { requestAnimationFrame(() => setTimeout(go)); });
 /** Waits until nobody has scrolled for a fifth of a second, though not longer than three. For work that cannot be cut into pieces. */
 export const calm = async () => { for (let y = scrollY, since = performance.now(), end = since + 3000; performance.now() < Math.min(since + 200, end); ) { await rest(); if (scrollY !== y) { y = scrollY; since = performance.now(); } } };
+
+const wants = new Map<string, boolean>();
+/** The bar over the page: ink on light pages, white on dark ones. Several sections have a say in the same scroll and the last one counts. It is set once they are all done: a class that went back and forth would start the fade over in every frame. */
+export const bar = (page: HTMLElement, name: 'is-light' | 'is-page', on: boolean) => {
+  if (!wants.size) queueMicrotask(() => { wants.forEach((v, k) => page.classList.toggle(k, v)); wants.clear(); });
+  wants.set(name, on);
+};

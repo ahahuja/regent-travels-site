@@ -7,7 +7,7 @@ import { onScroll, prefersReducedMotion } from '@/engine';
 import { usePage } from '@/engine/next';
 import type { paper } from './paper';
 import { LIST, RISE } from './places';
-import { calm, LAST, rest } from './steps';
+import { bar, calm, LAST, rest } from './steps';
 import { Hand, speak } from './Words';
 
 const TELLS = [
@@ -66,7 +66,10 @@ export function Difference() {
       tl?.time(gsap.utils.clamp(0, LAST, -top / stage.clientHeight * 100));
       el.classList.toggle('is-here', top <= 0);
       // over the white page the bar is ink; over the photo it is white again
-      if (top < 46 && !page.classList.contains('is-morning')) { page.classList.toggle('is-light', now.t < (upright.matches ? 273 : 270)); page.classList.remove('is-page'); }
+      if (top < 46 && el.nextElementSibling!.getBoundingClientRect().top >= 46 && !page.classList.contains('is-morning')) { // until the next section reaches the bar
+        bar(page, 'is-light', now.t < (upright.matches ? 273 : 270));
+        bar(page, 'is-page', false);
+      }
     };
     const quiet = onScroll(follow);
     const mm = gsap.matchMedia();

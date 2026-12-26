@@ -7,7 +7,7 @@ import { gsap } from 'gsap';
 import { onScroll, prefersReducedMotion } from '@/engine';
 import { usePage } from '@/engine/next';
 import type { folder, Now } from './how';
-import { EARLY, STEPS_END, THROUGH, calm } from './steps';
+import { EARLY, STEPS_END, THROUGH, bar, calm } from './steps';
 import { Hand, speak } from './Words';
 
 const STEPS = [
@@ -28,7 +28,7 @@ export function How() {
       const top = el.getBoundingClientRect().top;
       tl?.time(Math.max(EARLY - top / stage.clientHeight * 100, 0));
       el.classList.toggle('is-near', top > 0 && top < 330); // the words above fade before they reach the bar, and its shade must not fall on the light page coming up
-      if (top < 46 && !page.classList.contains('is-morning')) { page.classList.toggle('is-light', tl ? now.land < 0.5 || now.cloud > 0.6 : el.querySelector('.v5-step-live')!.getBoundingClientRect().top > 46); page.classList.remove('is-page'); } // the bar is white over the photo
+      if (top < 46 && !page.classList.contains('is-morning')) { bar(page, 'is-light', tl ? now.land < 0.5 || now.cloud > 0.6 : el.querySelector('.v5-step-live')!.getBoundingClientRect().top > 46); bar(page, 'is-page', false); } // the bar is white over the photo
     };
     const quiet = onScroll(follow);
     // leaves, water and the plane never quite hold still, so while they are in the picture it is painted all the time

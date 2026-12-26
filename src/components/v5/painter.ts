@@ -81,8 +81,9 @@ export function painter(canvas: HTMLCanvasElement | OffscreenCanvas, base: strin
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, 256, 0, gl.RGBA, gl.UNSIGNED_BYTE, noisePixels());
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-  const loaded = new Set<string>();
-  maps.forEach(async ([name, src], unit) => {
+  const loaded = new Set<string>(), FIRST = new Set<string>(['uClouds', 'uValley', 'uBalloon', 'uMountains']); // the others wait until the visitor sets off, or has looked at the sunrise for a while
+  const load = (early: boolean) => maps.forEach(async ([name, src], unit) => {
+    if (FIRST.has(name) !== early) return;
     const file = await fetch(base + src);
     if (!file.ok) return;
     const img = await createImageBitmap(await file.blob(), { premultiplyAlpha: 'none' });
@@ -96,6 +97,8 @@ export function painter(canvas: HTMLCanvasElement | OffscreenCanvas, base: strin
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     loaded.add(name);
   });
+  load(true);
+  let rest = false; // the pictures of the later scenes are asked for
 
   const stir = { x: 0, y: 0.3, s: 0 }; // the lights follow the pointer, slowly
   let train = -9; // where its front is
@@ -109,6 +112,7 @@ export function painter(canvas: HTMLCanvasElement | OffscreenCanvas, base: strin
     last = now;
     if (!look) return;
     const { scene, seen, horizon, at: pointer } = look;
+    if (!rest && (scene.heat < 1 || scene.north > 0 || time > 6)) { rest = true; load(false); }
     const part = parts.find(({ fixed }) => fixed.every(([k, v]) => scene[k as keyof typeof scene] === v))!;
     prepare(part);
     const { prog, u } = part;

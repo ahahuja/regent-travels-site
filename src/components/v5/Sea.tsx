@@ -8,7 +8,7 @@ import { onScroll, prefersReducedMotion } from '@/engine';
 import { usePage } from '@/engine/next';
 import { Btn } from './Btn';
 import { shore, type Shore } from './sea';
-import { SEA_END, SEA_PACE, SEA_RESTS } from './steps';
+import { bar, SEA_END, SEA_PACE, SEA_RESTS } from './steps';
 import { Hand } from './Words';
 
 export function Sea() {
@@ -21,7 +21,7 @@ export function Sea() {
 
     const follow = () => {
       if (!tl) { // lying flat, it only turns the bar white again over the water
-        if (el.classList.contains('is-flat') && el.getBoundingClientRect().top < 46) page.classList.remove('is-light');
+        if (el.classList.contains('is-flat') && el.getBoundingClientRect().top < 46) bar(page, 'is-light', false);
         return;
       }
       const t = -el.getBoundingClientRect().top / stage.clientHeight * 100 / SEA_PACE;

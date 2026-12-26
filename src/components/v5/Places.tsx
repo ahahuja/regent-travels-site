@@ -12,6 +12,7 @@ import { usePage } from '@/engine/next';
 import { RollLabel } from '../RollLabel';
 import { Btn } from './Btn';
 import { LIST, PLACES, RISE } from './places';
+import { bar } from './steps';
 import { Hand, speak } from './Words';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -52,8 +53,8 @@ export function Places() {
         page.classList.toggle('is-past', el.getBoundingClientRect().top < innerHeight);
         if (el.getBoundingClientRect().bottom < 46) return;
         const y = el.getBoundingClientRect().top, photo = el.querySelector('.v5-places')!.getBoundingClientRect().top;
-        page.classList.toggle('is-light', y < 46 && (photo > 46 || matchMedia(LIST).matches));
-        page.classList.toggle('is-page', y < 46);
+        bar(page, 'is-light', y < 46 && (photo > 46 || matchMedia(LIST).matches));
+        bar(page, 'is-page', y < 46);
       };
       see();
       return onScroll(see);
@@ -91,8 +92,8 @@ export function Places() {
       const quiet = onScroll(() => {
         if (el.getBoundingClientRect().bottom < 46) return; // Difference.tsx has the bar now
         const g = -el.getBoundingClientRect().top / el.querySelector('.v5-first')!.clientHeight * 100;
-        page.classList.toggle('is-light', g > 57 && (list || g < 138 || g > SHUT + 9));
-        page.classList.toggle('is-page', g > 76);
+        bar(page, 'is-light', g > 57 && (list || g < 138 || g > SHUT + 9));
+        bar(page, 'is-page', g > 76);
         el.classList.toggle('is-open', g > OPEN - 12 && g < SHUT + 8);
         if (list) return;
         const i = gsap.utils.clamp(0, PLACES.length - 1, Math.floor((g - OPEN) / EACH));

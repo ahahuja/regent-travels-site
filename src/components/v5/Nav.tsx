@@ -27,7 +27,7 @@ export function Nav() {
     <header className="v5-top">
       <Mark />
       <button className="v5-burger" type="button" popoverTarget="v5-menu" aria-label="Open menu"><i /><i /></button>
-      <nav id="v5-menu" popover="auto" aria-label="Main" onKeyDown={(e) => { if (e.key === 'Escape') setOpen(''); }}>
+      <nav id="v5-menu" popover="auto" aria-label="Main" onKeyDown={(e) => { if (e.key !== 'Escape') return; (e.target as Element).closest('.is-open')?.querySelector('button')?.focus(); setOpen(''); }}>
         <Mark />
         <button className="v5-burger" type="button" popoverTarget="v5-menu" popoverTargetAction="hide" aria-label="Close menu"><i /><i /></button>
         <ul className="v5-links">

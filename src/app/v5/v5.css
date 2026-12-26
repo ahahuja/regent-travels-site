@@ -8,9 +8,9 @@
 .v5-page :focus-visible { outline: 2px solid currentColor; outline-offset: 6px; }
 .v5-page ::selection { background: var(--v5-sun); color: var(--v5-ink); }
 
-.v5-top { position: fixed; z-index: 50; inset: 0 0 auto; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 14px var(--v5-edge); transition: color 0.4s; }
+.v5-top { position: fixed; z-index: 50; inset: 0 0 auto; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 14px var(--v5-edge); }
 .v5-mark { grid-area: 1 / 2; display: grid; }
-.v5-mark img { grid-area: 1 / 1; transition: opacity 0.4s; }
+.v5-mark img { grid-area: 1 / 1; transition: opacity 0.25s; }
 .v5-mark img + img { opacity: 0; }
 .v5-top img { display: block; height: 80px; width: auto; filter: drop-shadow(0 0 8px rgb(20 34 48 / 0.4)); }
 .v5-top ul { margin: 0; padding: 0; list-style: none; }
@@ -32,12 +32,15 @@
 .v5-page .v5-btn:focus-visible { border-radius: 99px; }
 
 /* A soft shade behind the white bar, so that it reads on pale skies. */
-.v5-top::before { content: ''; position: absolute; z-index: -1; inset: 0 0 -110px; background: linear-gradient(rgb(6 54 100 / 0.66), rgb(6 54 100 / 0.56) 26%, rgb(6 54 100 / 0.4) 48%, rgb(6 54 100 / 0.14) 76%, transparent); pointer-events: none; transition: opacity 0.4s; }
+.v5-top::before { content: ''; position: absolute; z-index: -1; inset: 0 0 -110px; background: linear-gradient(rgb(6 54 100 / 0.66), rgb(6 54 100 / 0.56) 26%, rgb(6 54 100 / 0.4) 48%, rgb(6 54 100 / 0.14) 76%, transparent); pointer-events: none; transition: opacity 0.25s; }
 :is(.is-light, .is-cabin, .v5-page:has(.is-near), .v5-page:not(.is-morning):has(.v5-keys-stage.is-up)) .v5-top::before { opacity: 0; } /* the hotel and the cabin are dark enough */
 /* Over the white page the bar turns to ink. */
 .is-light .v5-top { color: var(--v5-ink); }
 .is-light .v5-top > .v5-mark img { opacity: 0; filter: none; }
 .is-light .v5-top > .v5-mark img + img { opacity: 1; }
+.is-still .v5-top { background: var(--v5-ink); } /* without motion the words scroll up under the bar */
+.is-still.is-light .v5-top { background: var(--v5-white); }
+.is-still .v5-top::before { opacity: 0; }
 
 .v5-day { position: relative; height: 990vh; /* 16.3vh for each step of the timeline, the 90vh the sunrise takes to cover it, and the last screen */ }
 .v5-stage { position: sticky; top: 0; height: 100vh; overflow: clip; background: var(--v5-night); }
@@ -466,7 +469,7 @@ b + .v5-hand { margin: 0.08em 0 0 0.02em; }
 .v5-dusk-name i { display: inline-block; font-style: normal; }
 @media (max-aspect-ratio: 4/5) { .v5-dusk-name { display: block; } .v5-dusk-name span { margin: 0 0 0.12em; font-size: calc((100vw - 2 * var(--v5-edge)) / 4.06); } .v5-dusk-name span + span { margin: 0; font-size: calc((100vw - 2 * var(--v5-edge)) / 4.58); } }
 .v5-dusk.is-ready canvas { opacity: 1; }
-.v5-top { transition: color 0.4s, translate 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+.v5-top { transition: color 0.25s, translate 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
 .is-end .v5-top { translate: 0 -110%; }
 .v5-foot { position: relative; margin-top: 132vh; padding: 20px var(--v5-edge) 28px; pointer-events: auto; }
 .v5-foot ul { margin: 0; padding: 0; list-style: none; }
