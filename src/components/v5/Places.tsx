@@ -75,11 +75,11 @@ export function Places() {
         .fromTo('.v5-glow', { opacity: 0 }, { opacity: 1, duration: 22 }, 14) // before that it is smaller than the sun it comes out of
         .fromTo('.v5-rule', { scaleX: 0 }, { scaleX: 1, duration: 22, ease: 'power2.inOut' }, 60)
         .fromTo('.v5-disc', { yPercent: 60 }, { yPercent: 0, duration: 30, ease: 'power2.out' }, 62)
-        .fromTo('.v5-intro', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.1 }, 62)
+        .fromTo('.v5-intro', { opacity: 0 }, { opacity: 1, duration: 0.1 }, 62)
         .add(speak('.v5-intro', 26), 62)
-        .fromTo('.v5-first .v5-btn', { autoAlpha: 0 }, { autoAlpha: 1, duration: 8 }, 74);
+        .fromTo('.v5-first .v5-btn', { opacity: 0, pointerEvents: 'none' }, { opacity: 1, pointerEvents: 'auto', duration: 8 }, 74);
       if (!list) {
-        tl.to('.v5-intro, .v5-first .v5-btn', { autoAlpha: 0, duration: 9 }, FIRST)
+        tl.to('.v5-intro, .v5-first .v5-btn', { opacity: 0, duration: 9 }, FIRST).set('.v5-first .v5-btn', { pointerEvents: 'none' }, FIRST)
           .fromTo('.v5-places', { '--o': 0 }, { '--o': 1, duration: OPEN - FIRST - 5, ease: 'sine.inOut' }, FIRST + 3) // the photo
           .fromTo('.v5-places', { '--u': 0 }, { '--u': 1, duration: 16, ease: 'power2.out' }, FIRST + 14) // what stands under the line
           .set('.v5-disc', { autoAlpha: 0 }, OPEN) // behind the photo
@@ -120,7 +120,7 @@ export function Places() {
             <h2 className="v5-big" aria-label="Bespoke travel, planned around you"><Hand>Bespoke travel</Hand> <b>Planned around you</b></h2>
             <p className="v5-text">Tell us how you like to travel. We design the route, the stays and the pace to match, and every journey begins with a conversation.</p>
           </div>
-          <Btn className="v5-cta is-dark">Plan Your Journey</Btn>
+          <Btn className="v5-cta is-dark" at={100}>Plan Your Journey</Btn>
         </div>
       </div>
 
@@ -128,7 +128,7 @@ export function Places() {
         <h2 className="v5-big v5-head" aria-label="Discover destinations"><Hand>Discover</Hand> <b>destinations</b></h2>
         <ul className="v5-six">
           {PLACES.map(({ id, name, r, b, x, up, countries }, i) => (
-            <li key={id} className={on === i ? 'is-on' : undefined} style={{ '--r': r, '--b': b, '--x': x, '--up': `${up}px` } as CSSProperties}>
+            <li key={id} data-at={OPEN + EACH * (i + 0.5)} className={on === i ? 'is-on' : undefined} style={{ '--r': r, '--b': b, '--x': x, '--up': `${up}px` } as CSSProperties}>
               <button className="v5-name" type="button" aria-expanded={on === i} aria-controls={`v5-${id}`} onClick={() => go(i)} onPointerEnter={(e) => { if (e.pointerType === 'mouse' && !matchMedia(LIST).matches && on !== i) show(i); }}><span>{name}</span></button>
               {/* the photo, the name, and the land of the same photo again in front of it */}
               <div className="v5-view" aria-hidden="true">
@@ -140,7 +140,7 @@ export function Places() {
             </li>
           ))}
         </ul>
-        <Btn className="v5-all is-dark">View All Destinations</Btn>
+        <Btn className="v5-all is-dark" at={SHUT - EACH / 2}>View All Destinations</Btn>
       </div>
     </section>
   );

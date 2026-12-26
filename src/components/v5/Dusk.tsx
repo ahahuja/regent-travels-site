@@ -46,11 +46,12 @@ export function Dusk() {
       const t = -el.getBoundingClientRect().top / stage.clientHeight * 100;
       tl.time(clamp(0, DUSK_END, t));
       cabin.classList.toggle('is-shut', t >= 118); // the light under the shade breathes, and there is nothing left to draw outside
-      stage.style.visibility = t > 0 ? 'visible' : 'hidden';
+      stage.classList.toggle('is-up', t > 0);
+      page.classList.toggle('is-cabin', way.back > 0.35);
       if (t > 0) place(foot.getBoundingClientRect().top); else page.classList.remove('is-end');
     };
     const quiet = onScroll(follow);
-    const tick = (time: number) => { if (show && here && stage.style.visibility === 'visible' && !cabin.classList.contains('is-shut')) show.draw(now, time); };
+    const tick = (time: number) => { if (show && here && stage.classList.contains('is-up') && !cabin.classList.contains('is-shut')) show.draw(now, time); };
     const size = () => {
       const w = stage.clientWidth, h = tl ? stage.clientHeight : innerHeight;
       if (w !== W || h !== H) { W = w; H = h; show?.size(w, h); }
@@ -86,7 +87,7 @@ export function Dusk() {
       size(); ro.observe(stage); ro.observe(foot); seen.observe(stage); near.observe(el);
       gsap.ticker.add(tick);
     }
-    return () => { left = true; quiet(); gsap.ticker.remove(tick); ro.disconnect(); near.disconnect(); seen.disconnect(); page.removeEventListener('still', lie); page.classList.remove('is-end'); tl?.revert(); show?.stop(); };
+    return () => { left = true; quiet(); gsap.ticker.remove(tick); ro.disconnect(); near.disconnect(); seen.disconnect(); page.removeEventListener('still', lie); page.classList.remove('is-end', 'is-cabin'); tl?.revert(); show?.stop(); };
   });
 
   return (
@@ -94,7 +95,7 @@ export function Dusk() {
       <div className="v5-dusk-stage">
         <canvas aria-hidden="true" />
         <div className="v5-cabin" aria-hidden="true"><i className="v5-wall" /><i className="v5-pane" /><i className="v5-frame" /><i className="v5-dim" /><div className="v5-recess"><i className="v5-shade" /></div><i className="v5-leak" /></div>
-        <p className="v5-dusk-name" aria-label="Regent Travels">{['REGENT', 'TRAVELS'].map((word) => <span key={word} aria-hidden="true">{[...word].map((letter, i) => <i key={i}>{letter}</i>)}</span>)}</p>
+        <p className="v5-dusk-name" role="img" aria-label="Regent Travels">{['REGENT', 'TRAVELS'].map((word) => <span key={word} aria-hidden="true">{[...word].map((letter, i) => <i key={i}>{letter}</i>)}</span>)}</p>
       </div>
       <div className="v5-foot">
         <div className="v5-foot-lists">
@@ -105,7 +106,7 @@ export function Dusk() {
         </div>
         <div className="v5-foot-end">
           <ul>{LEGAL.map(([label, href]) => <li key={label}><a href={href}><RollLabel text={label} /></a></li>)}<li>Map data © OpenStreetMap</li></ul>
-          <p>Website designed by <a href="https://www.thepixelcollective.in/" target="_blank" rel="noopener" aria-label="The Pixel Collective, opens in a new tab">
+          <p>Website designed by <a className="v5-go" href="https://www.thepixelcollective.in/" target="_blank" rel="noopener" aria-label="The Pixel Collective, opens in a new tab">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/credit/pixel-collective.svg" width="209" height="16" alt="" /></a></p>
         </div>

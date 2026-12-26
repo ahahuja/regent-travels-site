@@ -27,6 +27,7 @@ export function How() {
     const follow = () => {
       const top = el.getBoundingClientRect().top;
       tl?.time(Math.max(EARLY - top / stage.clientHeight * 100, 0));
+      el.classList.toggle('is-near', top > 0 && top < 330); // the words above fade before they reach the bar, and its shade must not fall on the light page coming up
       if (top < 46 && !page.classList.contains('is-morning')) { page.classList.toggle('is-light', tl ? now.land < 0.5 || now.cloud > 0.6 : el.querySelector('.v5-step-live')!.getBoundingClientRect().top > 46); page.classList.remove('is-page'); } // the bar is white over the photo
     };
     const quiet = onScroll(follow);
@@ -63,9 +64,9 @@ export function How() {
         tl = gsap.timeline({ paused: true, defaults: { ease: 'none' }, onUpdate: () => { stale = true; } });
         const at = (t: number) => t + EARLY;
         const say = (id: string, from: number, to?: number) => {
-          gsap.set(`.v5-step-${id} .v5-beat`, { autoAlpha: 0 });
-          tl!.set(`.v5-step-${id} .v5-beat`, { autoAlpha: 1 }, at(from)).add(speak(`.v5-step-${id}`, 24), at(from));
-          if (to) tl!.to(`.v5-step-${id} .v5-beat`, { autoAlpha: 0, y: 34, duration: 10, ease: 'power2.in' }, at(to));
+          gsap.set(`.v5-step-${id} .v5-beat`, { opacity: 0 });
+          tl!.set(`.v5-step-${id} .v5-beat`, { opacity: 1 }, at(from)).add(speak(`.v5-step-${id}`, 24), at(from));
+          if (to) tl!.to(`.v5-step-${id} .v5-beat`, { opacity: 0, y: 34, duration: 10, ease: 'power2.in' }, at(to));
         };
         say('wish', -20, 72); say('plan', 142, 198); say('live', 316, 350);
         tl.to(now, { ink: 0.985, duration: 68 }, at(-30)).to(now, { ink: 1, duration: 16 }, at(38)) // the wish, and the pen is put down

@@ -8,7 +8,7 @@ import { onScroll, prefersReducedMotion } from '@/engine';
 import { usePage } from '@/engine/next';
 import { Btn } from './Btn';
 import { shore, type Shore } from './sea';
-import { SEA_END, SEA_PACE } from './steps';
+import { SEA_END, SEA_PACE, SEA_RESTS } from './steps';
 import { Hand } from './Words';
 
 export function Sea() {
@@ -26,10 +26,10 @@ export function Sea() {
       }
       const t = -el.getBoundingClientRect().top / stage.clientHeight * 100 / SEA_PACE;
       tl.time(gsap.utils.clamp(0, SEA_END, t));
-      stage.style.visibility = t > 0 && t < SEA_END ? 'visible' : 'hidden';
+      stage.classList.toggle('is-up', t > 0 && t < SEA_END);
     };
     const quiet = onScroll(follow);
-    const tick = (time: number) => { if (show && here && stage.style.visibility === 'visible') show.draw({ ...now, tide: now.tide + 0.013 * Math.sin(time * 0.8) }, time); }; // the water is never quite still
+    const tick = (time: number) => { if (show && here && stage.classList.contains('is-up')) show.draw({ ...now, tide: now.tide + 0.013 * Math.sin(time * 0.8) }, time); }; // the water is never quite still
     const size = () => {
       const w = stage.clientWidth, h = stage.clientHeight;
       if (show && (w !== W || h !== H)) {
@@ -69,7 +69,7 @@ export function Sea() {
         .to(now, { tide: 1.36, duration: 60, ease: 'sine.inOut' }, 186).to(now, { slide: 0.06, duration: 120 }, 186)
         .set(now, { names: 0, wet: 1 }, 247).to(now, { tide: 0.15, duration: 62, ease: 'sine.inOut' }, 248)
         .to(now, { head: 1, duration: 50 }, 286).to(now, { wet: 0.8, duration: 40 }, 300)
-        .fromTo('.v5-ask > *', { autoAlpha: 0, y: 26 }, { autoAlpha: 1, y: 0, duration: 14, stagger: 5, ease: 'power2.out', immediateRender: true }, 322)
+        .fromTo('.v5-ask > *', { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 14, stagger: 5, ease: 'power2.out', immediateRender: true }, 322)
         // we rise, and everything on the sand grows small
         .to(now, { high: 2.4, duration: SEA_END - 372, ease: 'sine.in', onUpdate: () => { ask.style.scale = `${1 / now.high}`; } }, 372)
         .set({}, {}, SEA_END);
@@ -86,7 +86,7 @@ export function Sea() {
         <h2 id="v5-sea" className="v5-big" aria-label="Where to next"><Hand>Where to</Hand> <b>next</b></h2>
         <div className="v5-ask">
           <p className="v5-text">Tell us the place, or just the feeling.<br />We will plan the rest with you.</p>
-          <Btn className="is-sun">Plan Your Journey</Btn>
+          <Btn className="is-sun" at={SEA_RESTS[1][0]}>Plan Your Journey</Btn>
         </div>
       </div>
     </section>

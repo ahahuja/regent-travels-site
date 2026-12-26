@@ -48,7 +48,7 @@ export function Post() {
         const cx = mix(x * W, rx, go), cy = mix(y * H, ry, go) - off * H * 1.15 - Math.sin(Math.PI * go) * H * 0.03, s = mix(small, 1, go) * (1 + off * 0.5), r = mix(lean, -1.6 * back, go) + off * (i % 2 ? 26 : -22);
         const lift = Math.max(off, go * 0.55 + Math.abs(side) * 0.2), card = cards[i], shade = shades[i], shown = fall > 0 && open === 0;
         const place = (dx: number, dy: number, more: string) => `translate(${cx - cw / 2 + dx}px, ${cy - ch / 2 + dy}px) ${more} rotate(${r}deg) scale(${s})`;
-        card.style.visibility = shade.style.visibility = shown ? 'inherit' : 'hidden';
+        card.style.opacity = shown ? '' : '0'; shade.style.visibility = shown ? 'inherit' : 'hidden';
         card.style.zIndex = shade.style.zIndex = `${ORDER.indexOf(i) + (go > 0 ? 10 : 0)}`;
         card.style.transform = `${place(0, 0, 'perspective(1800px)')} rotateY(${180 * turn}deg)`;
         shade.style.transform = `${place(8 + lift * 46, 12 + lift * 66, '')} scaleX(${Math.max(Math.abs(Math.cos(Math.PI * turn)), 0.06)})`;
@@ -80,7 +80,7 @@ export function Post() {
       }
       const t = -el.getBoundingClientRect().top / H * 100 / POST_PACE;
       tl.time(gsap.utils.clamp(0, POST_END, t)); paint();
-      stage.style.visibility = t > 0 ? 'visible' : 'hidden';
+      stage.classList.toggle('is-up', t > 0);
       if (t > 0) page.classList.toggle('is-light', day.w > 0.5 && !now.some(({ open }) => open > 0.86));
       else if (page.classList.contains('is-morning')) page.classList.remove('is-light'); // jumped back to the dark wood
       page.classList.toggle('is-morning', day.w === 1); // the earlier sections leave the bar alone
@@ -108,23 +108,23 @@ export function Post() {
         if (left || el.classList.contains('is-flat')) return;
         mm.add({ tall: TALL, wide: '(min-aspect-ratio: 4001/5000)' }, () => {
           size();
-          gsap.set('.v5-post .v5-beat', { autoAlpha: 0 });
+          gsap.set('.v5-post .v5-beat', { opacity: 0 });
           const line = gsap.timeline({ paused: true, defaults: { ease: 'none' } }).to(day, { w: 1, duration: 56, ease: 'sine.inOut' }, 0.01);
           ORDER.forEach((i, k) => line.to(now[i], { fall: 1, duration: 30, ease: 'power3.out' }, 34 + k * 6));
-          line.set('.v5-post-home', { autoAlpha: 1 }, 64).add(speak('.v5-post-home', 24), 64);
+          line.set('.v5-post-home', { opacity: 1 }, 64).add(speak('.v5-post-home', 24), 64);
           POST_AT.forEach((t, i) => {
             const back = cards[i].querySelector<HTMLElement>('.v5-back')!;
             back.style.transform = 'none'; // seen from behind, lines cannot be told apart
-            const text = SplitText.create(back.querySelector('blockquote')!, { type: 'lines' });
+            const text = SplitText.create(back.querySelector('blockquote')!, { type: 'lines', aria: 'none' });
             back.style.transform = '';
             const lines = text.lines as HTMLElement[], all = lines.length, last = i === POST_AT.length - 1, there = `.v5-there-${POST[i].id}`;
             line.to(now[i], { go: 1, duration: 28, ease: 'sine.inOut' }, t).to(now[i], { turn: 1, duration: 24, ease: 'sine.inOut' }, t + 3)
               .fromTo(lines, { clipPath: 'inset(-20% 102% -30% -2%)' }, { clipPath: 'inset(-20% -4% -30% -2%)', duration: 24 / all, stagger: 24 / all, immediateRender: true }, t + 21) // written line by line
-              .to(now[i], { turn: 2, duration: 20, ease: 'sine.inOut' }, t + 58).to('.v5-post-home', { autoAlpha: 0, duration: 8 }, t + 70)
+              .to(now[i], { turn: 2, duration: 20, ease: 'sine.inOut' }, t + 58).to('.v5-post-home', { opacity: 0, duration: 8 }, t + 70)
               .to(now[i], { open: 1, duration: 24, ease: 'sine.inOut' }, t + 78.5).to(now[i], { into: 1, duration: last ? 38 : 36 }, t + 78.5)
-              .set(there, { autoAlpha: 1 }, t + 98).add(speak(there, 10), t + 98);
-            if (!last) line.to(there, { autoAlpha: 0, y: 34, duration: 7, ease: 'power2.in' }, t + 115).to(now[i], { open: 0, duration: 18, ease: 'sine.inOut' }, t + 117).to(now[i], { into: 0, duration: 18 }, t + 117)
-              .to(now[i], { go: 0, duration: 20, ease: 'sine.inOut' }, t + 135.5).to('.v5-post-home', { autoAlpha: 1, duration: 10 }, t + 132);
+              .set(there, { opacity: 1 }, t + 98).add(speak(there, 10), t + 98);
+            if (!last) line.to(there, { opacity: 0, y: 34, duration: 7, ease: 'power2.in' }, t + 115).to(now[i], { open: 0, duration: 18, ease: 'sine.inOut' }, t + 117).to(now[i], { into: 0, duration: 18 }, t + 117)
+              .to(now[i], { go: 0, duration: 20, ease: 'sine.inOut' }, t + 135.5).to('.v5-post-home', { opacity: 1, duration: 10 }, t + 132);
           });
           line.set({}, {}, POST_END);
           tl = line;
@@ -140,7 +140,7 @@ export function Post() {
   const photo = (id: string, kind: string, alt: string) => (
     <picture>
       <source media={TALL} srcSet={`/v5/post/${id}${kind}-tall.webp`} />
-      <img src={`/v5/post/${id}${kind}.webp`} alt={alt} loading="lazy" decoding="async" draggable={false} />
+      <img src={`/v5/post/${id}${kind}.webp`} alt={alt} width={960} height={600} loading="lazy" decoding="async" draggable={false} />
     </picture>
   );
   return (

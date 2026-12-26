@@ -6,6 +6,7 @@ import { SplitText } from 'gsap/SplitText';
 import { NIB, PEN } from './pen';
 
 gsap.registerPlugin(SplitText);
+gsap.config({ nullTargetWarn: false }); // not every block has all three kinds of words
 
 /** The handwritten line, written along the path of the pen. Without motion the plain text inside it shows. */
 export function Hand({ children }: { children: string }) {
@@ -22,9 +23,10 @@ export function Hand({ children }: { children: string }) {
   );
 }
 
+// What waits for its turn is transparent, never visibility: hidden, so that screen readers and the Tab key reach all of it.
 // Every scene speaks the same way: the pen writes, the capitals come up letter by letter from behind their own line, the sentence follows.
 export const speak = (sel: string, duration: number) => {
-  const words = SplitText.create(`${sel} b`, { type: 'words,chars' });
+  const words = SplitText.create(`${sel} b`, { type: 'words,chars', aria: 'none' });
   return gsap.timeline({ defaults: { immediateRender: true } })
     .fromTo(`${sel} .v5-hand`, { '--w': 0 }, { '--w': 1, duration: duration * 0.7, ease: 'sine.inOut' }, 0)
     .fromTo(words.words, { clipPath: 'inset(-20% -20% 0% -20%)' }, { clipPath: 'inset(-20% -20% 0% -20%)', duration: duration * 0.9 }, 0)

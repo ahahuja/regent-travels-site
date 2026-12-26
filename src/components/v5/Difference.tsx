@@ -60,11 +60,11 @@ export function Difference() {
       tl.fromTo(now, { t: 0 }, { t: LAST, duration: LAST }, 0);
       for (const { id, from, to } of TELLS) {
         const sel = `.v5-${id}`;
-        gsap.set(sel, { autoAlpha: 0 });
-        tl.set(sel, { autoAlpha: 1 }, from).add(speak(sel, 24), from);
-        if (to) tl.to(sel, { autoAlpha: 0, y: 34, duration: 10, ease: 'power2.in' }, to);
+        gsap.set(sel, { opacity: 0 });
+        tl.set(sel, { opacity: 1 }, from).add(speak(sel, 24), from);
+        if (to) tl.to(sel, { opacity: 0, y: 34, duration: 10, ease: 'power2.in' }, to);
       }
-      tl.set('.v5-beyond-white', { autoAlpha: 1 }, 176).add(speak('.v5-beyond-white', 24), 176);
+      tl.set('.v5-beyond-white', { opacity: 1 }, 176).add(speak('.v5-beyond-white', 24), 176);
       follow();
     });
     const still = () => { mm.revert(); tl = undefined; size(); };

@@ -125,7 +125,7 @@ export function Horizon() {
     const pane = page.querySelector('.v5-veil .v5-pane')!.getBoundingClientRect(), through = 1.7 * Math.max(look.W / pane.width, look.H / pane.height);
     const intro = gsap.timeline({ paused: true })
       .set('.v5-veil .v5-shade', { animation: 'none', yPercent: -13 }, 0).set('.v5-veil .v5-leak', { animation: 'none' }, 0)
-      .set('.v5-hero', { opacity: 0 }, 0).set('.v5-hero', { opacity: 1 }, 2)
+      .set('.v5-hero .v5-big', { opacity: 0 }, 0).set('.v5-hero .v5-big', { opacity: 1 }, 2)
       .to('.v5-veil .v5-pane', { autoAlpha: 0, duration: 0.5 }, 0)
       .to('.v5-veil .v5-shade', { yPercent: -103, duration: 1.1, ease: 'power2.inOut' }, 0.05)
       .to('.v5-veil .v5-dim, .v5-veil .v5-leak', { opacity: 0, duration: 1, ease: 'power1.inOut' }, 0.1)
@@ -134,19 +134,19 @@ export function Horizon() {
       .fromTo('.v5-stage canvas', { xPercent: -27 }, { xPercent: 0, duration: 1.35, ease: 'power2.inOut', clearProps: 'transform' }, 0.95)
       .set('.v5-veil', { autoAlpha: 0 }, 2.45)
       .add(speak('.v5-hero', 2.2), 2)
-      .from('.v5-top, .v5-cta, .v5-line', { opacity: 0, duration: 1.2 }, 2.2);
+      .from('.v5-top, .v5-day .v5-cta, .v5-line', { opacity: 0, duration: 1.2 }, 2.2);
     const least = new Promise((done) => setTimeout(done, Math.max(0, 1300 - performance.now()))); // long enough to see where we are
     Promise.all([first, document.fonts.ready, least]).then(() => { if (!left) intro.play(); });
 
     // The journey.
     const beat = (sel: string, from: number, to?: number) => {
-      gsap.set(sel, { autoAlpha: 0 });
-      tl.set(sel, { autoAlpha: 1 }, from).add(speak(sel, 1.4), from);
-      if (to) tl.to(sel, { autoAlpha: 0, y: 34, duration: 0.6, ease: 'power2.in' }, to);
+      gsap.set(sel, { opacity: 0 });
+      tl.set(sel, { opacity: 1 }, from).add(speak(sel, 1.4), from);
+      if (to) tl.to(sel, { opacity: 0, y: 34, duration: 0.6, ease: 'power2.in' }, to);
     };
     setGlide(0.065); // a longer, softer glide than the other pages
     const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: el, start: 'top top', end: () => `+=${END * STEP * stage.clientHeight}`, scrub: true } });
-    tl.to('.v5-hero', { autoAlpha: 0, y: 34, duration: 0.8, ease: 'power1.in' }, 0.9)
+    tl.to('.v5-hero', { opacity: 0, y: 34, duration: 0.8, ease: 'power1.in' }, 0.9)
       .to(scene, { y: 0.21, day: 0.62, duration: 2.2, ease: 'sine.inOut' }, 0)
       .to(scene, { x: 0, r: 0.1, duration: 2.2, ease: 'sine.inOut' }, 0.4)
       .to(scene, { r: 0.205, y: 0.27, day: 0.85, duration: 1.7, ease: 'power1.inOut' }, 2.7)
@@ -205,6 +205,14 @@ export function Horizon() {
     beat('.v5-space', 44.73);
     tl.fromTo('.v5-line', { '--p': 0 }, { '--p': 1, duration: END }, 0);
 
+    // Tabbed to while its picture is not on the screen, a link or button brings the page to it. data-at is its place in hundredths of a screen from the top of its section.
+    const reach = ({ target }: FocusEvent) => requestAnimationFrame(() => {
+      const it = target as HTMLElement, at = it.closest<HTMLElement>('[data-at]');
+      if (left || page.classList.contains('is-still') || !at || !it.matches(':focus-visible') || it.checkVisibility({ opacityProperty: true })) return;
+      scrollToTarget(at.closest('section')!.getBoundingClientRect().top + scrollY + Number(at.dataset.at) / 100 * look.H, 0.6);
+    });
+    page.addEventListener('focusin', reach);
+
     // The lights, the clouds and the calf notice the pointer.
     const move = (e: PointerEvent) => { look.at = { x: (e.clientX - look.W / 2) / look.H, y: look.horizon - e.clientY / look.H }; };
     stage.addEventListener('pointermove', move);
@@ -214,13 +222,13 @@ export function Horizon() {
       setGlide();
       clearTimeout(rest); offScroll(); stop();
       gsap.ticker.remove(tick); ro.disconnect(); io.disconnect();
-      stage.removeEventListener('pointermove', move);
+      stage.removeEventListener('pointermove', move); page.removeEventListener('focusin', reach);
       for (const type of ['touchstart', 'touchend', 'touchcancel'] as const) removeEventListener(type, touch);
     };
   });
 
   return (
-    <section ref={root} className="v5-day" aria-label="First light">
+    <section ref={root} className="v5-day" aria-label="Experiences">
       <div className="v5-stage">
         <canvas aria-hidden="true" />
 

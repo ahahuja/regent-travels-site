@@ -44,7 +44,7 @@ export function Keys() {
       const t = -el.getBoundingClientRect().top / stage.clientHeight * 100;
       if (!tl) return;
       tl.time(gsap.utils.clamp(0, KEYS_END, t));
-      stage.style.visibility = t > 0 ? 'visible' : 'hidden';
+      stage.classList.toggle('is-up', t > 0);
       cut();
     };
     const quiet = onScroll(follow);
@@ -66,7 +66,7 @@ export function Keys() {
     const lie = () => { // no motion, or no graphics card: a picture of the rack
       if (left || el.classList.contains('is-flat')) return;
       mm.revert(); gsap.set(el.querySelectorAll('.v5-beat, .v5-keys-dusk'), { clearProps: 'all' }); tl = undefined; show?.stop(); show = undefined; near.disconnect(); seen.disconnect();
-      room.style.clipPath = stage.style.visibility = ''; page.classList.remove('is-in'); el.classList.add('is-flat');
+      room.style.clipPath = ''; page.classList.remove('is-in'); el.classList.add('is-flat');
     };
     let make: typeof rack | undefined, upright = false;
     const hang = () => { // a turned phone gets the rack of its new shape
@@ -90,12 +90,12 @@ export function Keys() {
     if (prefersReducedMotion() || page.classList.contains('is-still')) lie();
     else {
       mm.add('all', () => {
-        gsap.set('.v5-keys .v5-beat', { autoAlpha: 0 });
+        gsap.set('.v5-keys .v5-beat', { opacity: 0 });
         tl = gsap.timeline({ paused: true, defaults: { ease: 'none' } })
           .to('.v5-keys-dusk', { opacity: 1, duration: 26 }, 0)
           .to(now, { open: 1, duration: 14, ease: 'power2.out' }, 0.01).to(now, { grow: 1, duration: 54, ease: 'sine.inOut' }, 26)
           .to(now, { fly: 1, duration: 106 - THROUGH }, THROUGH)
-          .set('.v5-keys .v5-beat', { autoAlpha: 1 }, 84).add(speak('.v5-keys', 24), 84)
+          .set('.v5-keys .v5-beat', { opacity: 1 }, 84).add(speak('.v5-keys', 24), 84)
           .to(now, { lamp: 1, duration: 116 }, 120)
           .to(now, { wall: 1, duration: 60, ease: 'sine.inOut' }, 123)
           .to(now, { near: 1, duration: 52, ease: 'sine.inOut' }, 204)

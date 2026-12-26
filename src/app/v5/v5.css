@@ -31,6 +31,9 @@
 .v5-btn.is-dark { --pill: var(--v5-ink); --says: var(--v5-white); }
 .v5-page .v5-btn:focus-visible { border-radius: 99px; }
 
+/* A soft shade behind the white bar, so that it reads on pale skies. */
+.v5-top::before { content: ''; position: absolute; z-index: -1; inset: 0 0 -110px; background: linear-gradient(rgb(6 54 100 / 0.66), rgb(6 54 100 / 0.56) 26%, rgb(6 54 100 / 0.4) 48%, rgb(6 54 100 / 0.14) 76%, transparent); pointer-events: none; transition: opacity 0.4s; }
+:is(.is-light, .is-cabin, .v5-page:has(.is-near), .v5-page:not(.is-morning):has(.v5-keys-stage.is-up)) .v5-top::before { opacity: 0; } /* the hotel and the cabin are dark enough */
 /* Over the white page the bar turns to ink. */
 .is-light .v5-top { color: var(--v5-ink); }
 .is-light .v5-top > .v5-mark img { opacity: 0; filter: none; }
@@ -47,6 +50,7 @@
 .v5-wall { box-shadow: 0 0 34em 22em #2b1a0e, 0 0 0 130vmax #160d07; }
 .v5-pane { background: linear-gradient(#e9a45c, #ffd9a0); }
 .v5-frame { left: -31.05em; top: -46.86em; width: 64em; height: 96em; background: url(/v5/window.webp) 0 0 / 100% 100%; }
+@media (max-width: 600px) { .v5-frame { background-image: url(/v5/window-small.webp); } }
 .v5-dim { left: -34em; top: -48em; width: 70em; height: 100em; background: radial-gradient(closest-side, rgb(26 11 4 / 0.6) 80%, transparent); }
 .v5-recess { left: -16.1em; top: -22.4em; width: 32.4em; height: 45.8em; border-radius: 14.6em; overflow: clip; }
 .v5-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgb(0 0 0 / 0.28), transparent 18% 82%, rgb(0 0 0 / 0.34)), linear-gradient(#24160d, #3a2415 84%, #6d3f1f); box-shadow: 0 0.3em 2em 0.6em #ffab5c; animation: v5-crack 2.6s cubic-bezier(0.3, 0, 0.3, 1) 0.2s both; }
@@ -72,6 +76,7 @@ b + .v5-hand { margin: 0.08em 0 0 0.02em; }
 .v5-page .v5-text { margin-top: 1.1rem; font-size: 1.1875rem; text-wrap: pretty; }
 .v5-cta { position: absolute; z-index: 6; right: var(--v5-edge); bottom: var(--v5-foot); }
 
+:is(.v5-keys-stage, .v5-post-stage, .v5-sea-stage, .v5-dusk-stage).is-up { opacity: 1; pointer-events: auto; }
 .v5-line { position: absolute; z-index: 6; inset: auto 0 calc(100lvh - 100dvh); /* above a phone browser's own bar */ height: 3px; background: rgb(255 250 244 / 0.28); pointer-events: none; }
 .v5-day :is(.v5-cta, .v5-line) { filter: opacity(var(--gone, 1)); }
 .is-light .v5-day { pointer-events: none; }
@@ -80,7 +85,7 @@ b + .v5-hand { margin: 0.08em 0 0 0.02em; }
 /* Reduced motion, or no graphics card: the places as still screens. */
 .is-still .v5-day { height: auto; }
 .is-still .v5-stage { position: relative; height: auto; }
-.is-still .v5-day .v5-beat { position: relative; inset: 0; box-sizing: border-box; display: grid; grid-template-columns: min-content; align-content: end; width: auto; height: 100vh; padding: 0 var(--v5-edge) calc(var(--v5-foot) - 0.45rem); background: 50% 61% / cover; }
+.is-still .v5-day .v5-beat { position: relative; inset: 0; box-sizing: border-box; display: grid; grid-template-columns: min-content; align-content: end; width: auto; height: 100vh; padding: 0 var(--v5-edge) calc(var(--v5-foot) - 0.45rem); background-position: 50% 61%; background-size: cover; }
 .is-still :is(.v5-day canvas, .v5-veil, .v5-line) { display: none; }
 .is-still .v5-day .v5-cta { position: fixed; }
 .is-still .v5-hero { background-image: url(/v5/still-sea.webp); }
@@ -256,7 +261,7 @@ b + .v5-hand { margin: 0.08em 0 0 0.02em; }
 }
 @media (min-aspect-ratio: 4001/5000) and (min-height: 560.02px) {
   .v5-tale { margin-top: -120vh; }
-  .v5-tale:not(.is-here) { visibility: hidden; }
+  .v5-tale:not(.is-here) { opacity: 0; pointer-events: none; }
   .v5-tale .v5-big { font-size: min(8vw, 13.4vh, (39vh - 164px) / 1.5); } /* always clear of the line */
 }
 @media (min-aspect-ratio: 4001/5000) and (max-height: 560px) { .v5-tale .v5-beat { max-width: 44vw; } }
@@ -273,7 +278,7 @@ b + .v5-hand { margin: 0.08em 0 0 0.02em; }
 .v5-trips-stage { position: sticky; top: 0; height: 100vh; overflow: clip; }
 .v5-trips canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.6s; }
 .is-ready canvas { opacity: 1; }
-.v5-trips:not(.is-ready, .is-flat) .v5-cta { display: none; }
+.v5-trips:not(.is-ready, .is-flat) .v5-cta { opacity: 0 !important; }
 .v5-trips .v5-beat { filter: none; }
 .v5-trips .v5-hand { color: var(--v5-sun); }
 .v5-trips .v5-over .v5-beat { filter: drop-shadow(0 0 1.2em rgb(0 0 0 / 0.45)); }
@@ -334,7 +339,7 @@ b + .v5-hand { margin: 0.08em 0 0 0.02em; }
 
 /* Credentials (Keys.tsx, keys.ts): the coast darkens, a keyhole opens over it and we follow the plane into a grand hotel. 444vh is KEYS_END in steps.ts, 60 under the morning light of the next section, and the last screen. */
 .v5-keys { position: relative; height: 444vh; margin-top: -180vh; color: var(--v5-white); pointer-events: none; }
-.v5-keys-stage { position: sticky; top: 0; height: 100vh; overflow: clip; visibility: hidden; }
+.v5-keys-stage { position: sticky; top: 0; height: 100vh; overflow: clip; opacity: 0; pointer-events: none; }
 .v5-keys-dusk { position: absolute; inset: 0; background: radial-gradient(circle at 50% 42%, rgb(40 20 12 / 0.55), rgb(9 14 30 / 0.86) 60%); opacity: 0; }
 .v5-keys-rim { position: absolute; inset: 0; background: linear-gradient(115deg, #7a4a16, #f3cf86 34%, #b8792c 50%, #ffe3a3 63%, #80501b); }
 .v5-keys-room { position: absolute; inset: 0; background: #1c0d07; }
@@ -354,13 +359,13 @@ b + .v5-hand { margin: 0.08em 0 0 0.02em; }
 .v5-how.is-flat + .v5-keys, .v5-keys.is-flat { margin-top: 0; }
 .v5-keys.is-flat { height: 100vh; }
 .is-flat .v5-keys-rim { display: none; }
-.is-flat .v5-keys-stage { position: relative; visibility: visible; }
+.is-flat .v5-keys-stage { position: relative; opacity: 1; pointer-events: auto; }
 .is-flat .v5-keys-room { background: url(/v5/keys/still.webp) 50% 50% / cover; }
 @media (max-aspect-ratio: 4/5) { .is-flat .v5-keys-room { background-image: url(/v5/keys/still-tall.webp); } }
 
 /* Testimonials (Post.tsx): morning light runs over the dark wood and leaves a sunlit table with postcards. 577vh is POST_END x POST_PACE in steps.ts, 76 under the wave of the next section, and the last screen. */
 .v5-post { position: relative; height: 577vh; margin-top: -160vh; color: var(--v5-ink); pointer-events: none; }
-.v5-post-stage { position: sticky; top: 0; height: 100vh; overflow: clip; visibility: hidden; }
+.v5-post-stage { position: sticky; top: 0; height: 100vh; overflow: clip; opacity: 0; pointer-events: none; }
 .v5-post-dawn { position: absolute; inset: 0; background: linear-gradient(248deg, #ffe3b0 calc(var(--w) * 210% - 80%), rgb(255 190 110 / 0.55) calc(var(--w) * 210% - 40%), rgb(255 170 90 / 0) calc(var(--w) * 210%)); }
 .v5-post-table { position: absolute; inset: 0; pointer-events: auto; background: #f6ecde url(/v5/post/table.webp) 0 0 / cover; mask-image: linear-gradient(248deg, #000 calc(var(--w) * 210% - 110%), transparent calc(var(--w) * 210% - 55%)); }
 .is-morning .v5-post-table { mask-image: none; }
@@ -410,7 +415,7 @@ b + .v5-hand { margin: 0.08em 0 0 0.02em; }
 }
 .v5-keys.is-flat + .v5-post, .v5-post.is-flat { margin-top: 0; }
 .v5-post.is-flat { height: auto; }
-.is-flat .v5-post-stage { position: relative; height: auto; visibility: visible; }
+.is-flat .v5-post-stage { position: relative; height: auto; opacity: 1; pointer-events: auto; }
 .is-flat .v5-post-dawn, .is-flat :is(.v5-far, .v5-there, .v5-card-shade, .v5-card.is-extra) { display: none; }
 .is-flat .v5-post-table { position: relative; mask-image: none; padding: 150px var(--v5-edge) 90px; }
 .v5-post.is-flat .v5-beat { position: relative; inset: 0; margin-bottom: 56px; }
@@ -421,7 +426,7 @@ b + .v5-hand { margin: 0.08em 0 0 0.02em; }
 
 /* The final call to action (Sea.tsx, sea.ts): a wave runs over the last postcard and leaves a beach with words in the sand. 502vh is 330 until the footer starts, 72 under it and the last screen. */
 .v5-sea { position: relative; height: 502vh; margin-top: -176vh; color: var(--v5-ink); pointer-events: none; }
-.v5-sea-stage { position: sticky; top: 0; height: 100vh; overflow: clip; visibility: hidden; }
+.v5-sea-stage { position: sticky; top: 0; height: 100vh; overflow: clip; opacity: 0; pointer-events: none; }
 .v5-sea canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.6s; }
 .v5-sea.is-ready canvas { opacity: 1; }
 .v5-sea .v5-big { position: absolute; bottom: 30%; left: 50%; translate: -50%; opacity: 0; } /* read out; the sand shows it */
@@ -431,7 +436,7 @@ b + .v5-hand { margin: 0.08em 0 0 0.02em; }
 @media (max-aspect-ratio: 4/5) { .v5-ask { bottom: calc(100lvh - 100svh + var(--v5-foot)); } }
 .v5-post.is-flat + .v5-sea, .v5-sea.is-flat { margin-top: 0; }
 .v5-sea.is-flat { height: 100vh; }
-.is-flat .v5-sea-stage { position: relative; visibility: visible; background: #cf9a70 url(/v5/sea/still.webp) 50% 100% / cover; }
+.is-flat .v5-sea-stage { position: relative; opacity: 1; pointer-events: auto; background: #cf9a70 url(/v5/sea/still.webp) 50% 100% / cover; }
 @media (min-aspect-ratio: 4001/5000) { .is-flat .v5-sea-stage { background-size: max(118vw, 210vh) auto; } }
 .v5-sea.is-flat canvas { display: none; }
 .v5-sea.is-flat .v5-big { opacity: 1; bottom: calc(var(--v5-foot) + 160px + 4vh); text-align: center; }
@@ -440,7 +445,7 @@ b + .v5-hand { margin: 0.08em 0 0 0.02em; }
 
 /* The footer (Dusk.tsx, dusk.ts): back in the cabin of the loader, with the name on its wall. Dusk.tsx puts the window in its place. The links lie below the picture and scroll up over it; 132vh is DUSK_END in steps.ts. The first 64vh lie over the beach, from 366 of its steps on. */
 .v5-dusk { --gone: 1; position: relative; margin-top: -213vh; color: var(--v5-white); pointer-events: none; }
-.v5-dusk-stage { position: sticky; top: 0; height: 100vh; overflow: clip; visibility: hidden; }
+.v5-dusk-stage { position: sticky; top: 0; height: 100vh; overflow: clip; opacity: 0; pointer-events: none; }
 .v5-dusk canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transform-origin: 0 0; transition: opacity 0.6s; }
 .v5-dusk .v5-cabin { left: 0; top: 0; transform-origin: 0 0; }
 .v5-dusk .v5-wall { box-shadow: 0 0 34em 22em #2b1a0e, 0 0 0 300vmax #160d07; } /* the loader's wall, but far enough for when the window is small or has gone up */
@@ -476,7 +481,7 @@ b + .v5-hand { margin: 0.08em 0 0 0.02em; }
 @media (max-width: 600px) and (max-aspect-ratio: 4/5) { .v5-foot { padding-top: 24px; } .v5-foot-say { display: none; } .v5-foot-lists { font-size: 1.0625rem; gap: 22px 24px; } .v5-foot-lists > :nth-child(3) { grid-column: 1 / -1; } .v5-foot-end ul { gap: 0 20px; } }
 .v5-sea.is-flat + .v5-dusk, .v5-dusk.is-flat { margin-top: 0; }
 .v5-dusk.is-flat { background: #160d07; }
-.is-flat .v5-dusk-stage { position: relative; visibility: visible; }
+.is-flat .v5-dusk-stage { position: relative; opacity: 1; pointer-events: auto; }
 .v5-dusk.is-flat canvas { display: none; }
 .is-flat .v5-foot { margin: 0; }
 @media (max-height: 520px) and (min-aspect-ratio: 4001/5000) { /* a phone on its side: everything in one look, with room for the name */
@@ -491,3 +496,8 @@ b + .v5-hand { margin: 0.08em 0 0 0.02em; }
   .v5-foot-end img { width: 150px; }
 }
 @media (max-height: 520px) and (min-width: 840px) { .v5-foot-end ul { flex: none; } .v5-foot-end img { width: 132px; } }
+
+/* The 404 page (not-found.tsx). */
+.v5-lost { position: relative; height: 100vh; height: 100svh; min-height: 480px; overflow: clip; background: linear-gradient(transparent 55%, rgb(8 34 56 / 0.62) 78%), url(/v5/still-south.webp) 62% 61% / cover; }
+/* The words on a photo that leaves over the top are gone before they would run into the logo and the menu. */
+:is(.v5-page:has(.v5-trips.is-near) .v5-tale-stage, .v5-page:has(.v5-how.is-near) .v5-trips-stage) :is(.v5-beat, .v5-cta) { opacity: 0 !important; transition: opacity 0.3s; }
