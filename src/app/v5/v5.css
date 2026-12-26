@@ -185,7 +185,7 @@ b + .v5-hand { margin: 0.08em 0 0 0.02em; }
   .v5-name::before { content: ''; position: absolute; z-index: 2; left: 0; right: 0; top: -12px; height: 5px; background: var(--v5-sun); scale: 0 1; transform-origin: 0 50%; transition: scale 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
   .is-on .v5-name { color: var(--v5-sun); }
   .is-on .v5-name::before { scale: 1 1; }
-  .v5-view { --at: 56cqh; position: absolute; inset: 0 0 auto; height: 61vh; --a: calc(var(--m, 1) * 108%); --c: calc(var(--o, 1) * 108%); mask: linear-gradient(to top, #000 calc(var(--a) - 8%), transparent var(--a)) intersect, linear-gradient(to top, #000 calc(var(--c) - 8%), transparent var(--c)); }
+  .v5-view { --at: calc(var(--down) * 1cqh); position: absolute; inset: 0 0 auto; height: 61vh; --a: calc(var(--m, 1) * 108%); --c: calc(var(--o, 1) * 108%); mask: linear-gradient(to top, #000 calc(var(--a) - 8%), transparent var(--a)) intersect, linear-gradient(to top, #000 calc(var(--c) - 8%), transparent var(--c)); }
   .v5-view::after { content: ''; position: absolute; inset: 0 0 auto; height: 130px; background: linear-gradient(rgb(20 34 48 / 0.32), transparent); }
   .v5-word { font-size: min(10vw, 17.8vh); }
   .v5-lands { position: absolute; left: var(--v5-edge); bottom: calc(var(--v5-foot) - 0.4em); font-size: min(max(1.25rem, 1.2vw), 2.9vh); visibility: hidden; opacity: 0; transition: opacity 0.3s, visibility 0.3s; }
@@ -213,7 +213,7 @@ b + .v5-hand { margin: 0.08em 0 0 0.02em; }
   .is-on .v5-name { color: transparent; }
   .is-on .v5-name span { translate: 0 18px; }
   .is-on .v5-name::before, .is-on .v5-name::after { background: var(--v5-white); rotate: 0deg; translate: 0 18px; box-shadow: 0 0 9px rgb(10 40 70 / 0.8); }
-  .v5-view { --least: 640px; --lift: var(--up); --at: calc(var(--row) / 2 + 0.35em + 18px); position: relative; height: var(--row); opacity: 0; transition: height 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s; }
+  .v5-view { --least: 640px; --lift: calc(var(--w) * var(--up)); --at: calc(var(--row) / 2 + 0.35em + 18px); position: relative; height: var(--row); opacity: 0; transition: height 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s; }
   .is-on .v5-view { height: clamp(206px, 34vw, 420px); opacity: 1; }
   .v5-word { translate: 0 -18px; transition: translate 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
   .is-on .v5-word { translate: 0 0; }

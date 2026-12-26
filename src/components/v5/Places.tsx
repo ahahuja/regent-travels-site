@@ -126,8 +126,8 @@ export function Places() {
       <div className="v5-places">
         <h2 className="v5-big v5-head" aria-label="Discover destinations"><Hand>Discover</Hand> <b>destinations</b></h2>
         <ul className="v5-six">
-          {PLACES.map(({ id, name, r, b, x, up, countries }, i) => (
-            <li key={id} data-at={OPEN + EACH * (i + 0.5)} className={on === i ? 'is-on' : undefined} style={{ '--r': r, '--b': b, '--x': x, '--up': `${up}px` } as CSSProperties}>
+          {PLACES.map(({ id, name, r, b, at, x, up, countries }, i) => (
+            <li key={id} data-at={OPEN + EACH * (i + 0.5)} className={on === i ? 'is-on' : undefined} style={{ '--r': r, '--b': b, '--x': x, '--down': at, '--up': up } as CSSProperties}>
               <button className="v5-name" type="button" aria-expanded={on === i} aria-controls={`v5-${id}`} onClick={() => go(i)} onPointerEnter={(e) => { if (e.pointerType === 'mouse' && !matchMedia(LIST).matches && on !== i) show(i); }}><span>{name}</span></button>
               {/* the photo, the name, and the land of the same photo again in front of it */}
               <div className="v5-view" aria-hidden="true">
