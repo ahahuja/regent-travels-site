@@ -126,7 +126,7 @@ export function Keys() {
           <canvas aria-hidden="true" />
           <div className="v5-beat">
             <h2 id="v5-keys" className="v5-big" aria-label="Your room is ready"><Hand>Your room is</Hand> <b>ready</b></h2>
-            <p className="v5-text">Hotels that open a little wider for our travellers.</p>
+            <p className="v5-text">Stay with names like these, each chosen to suit your journey.</p>
           </div>
           <ul className="v5-unseen">{PARTNERS.map(([name]) => <li key={name}>{name}</li>)}</ul>
         </div>
