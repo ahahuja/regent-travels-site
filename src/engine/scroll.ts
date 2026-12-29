@@ -47,8 +47,19 @@ export const onScroll = (fn: (s: ScrollState) => void) => {
 export const scrollState = () => state;
 export const stopScroll = () => lenis?.stop();
 export const startScroll = () => lenis?.start();
-/** How far the page glides after the wheel stops: lower is longer. No argument puts the site's own back. */
-export const setGlide = (lerp = 0.1) => { if (lenis) lenis.options.lerp = lerp; };
+/** How heavy the page is under a wheel. glide: how far it runs on after the wheel stops, lower is longer. pull: the share of each turn that counts.
+ *  ahead: how many screens a hard spin can run ahead of the page, which caps its speed. No arguments put the site's own back. */
+export const setWeight = (glide = 0.1, pull = 1, ahead = Infinity) => {
+  if (!lenis) return;
+  const l = lenis;
+  l.options.lerp = glide;
+  l.options.virtualScroll = ahead === Infinity ? undefined : (turn) => {
+    if (turn.event.type !== 'wheel' || !turn.deltaY) return true;
+    const most = ahead * innerHeight, to = gsap.utils.clamp(l.animatedScroll - most, l.animatedScroll + most, l.targetScroll + turn.deltaY * pull);
+    turn.deltaY = to - l.targetScroll || Math.sign(turn.deltaY) * 0.01; // never 0: Lenis would leave the turn to the browser, which jumps
+    return true;
+  };
+};
 export function resetScroll() {
   if (lenis) lenis.scrollTo(0, { immediate: true, force: true });
   else scrollTo(0, 0);

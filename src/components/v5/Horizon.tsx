@@ -11,7 +11,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { onScroll, prefersReducedMotion, scrollToTarget } from '@/engine';
 import { usePage } from '@/engine/next';
-import { setGlide } from '@/engine/scroll';
+import { setWeight } from '@/engine/scroll';
 import { Btn } from './Btn';
 import { LIST } from './places';
 import { HALTS, LEAD, DUSK_RESTS, KEY_RESTS, POST_RESTS, SEA_RESTS, STEP_RESTS } from './steps';
@@ -145,7 +145,7 @@ export function Horizon() {
       tl.set(sel, { opacity: 1 }, from); lines.push([sel, from]);
       if (to) tl.to(sel, { opacity: 0, y: 34, duration: 0.6, ease: 'power2.in' }, to);
     };
-    setGlide(0.065); // a longer, softer glide than the other pages
+    setWeight(0.045, 0.74, 0.5); // heavier than the other pages (Arun, 29 Dec: "the scrolling is too fast")
     const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: el, start: 'top top', end: () => `+=${END * STEP * stage.clientHeight}`, scrub: true } });
     tl.to('.v5-hero', { opacity: 0, y: 34, duration: 0.8, ease: 'power1.in' }, 0.9)
       .to(scene, { y: 0.21, day: 0.62, duration: 2.2, ease: 'sine.inOut' }, 0)
@@ -228,7 +228,7 @@ export function Horizon() {
 
     return () => {
       left = true;
-      setGlide();
+      setWeight();
       clearTimeout(rest); offScroll(); stop();
       gsap.ticker.remove(tick); ro.disconnect(); io.disconnect();
       stage.removeEventListener('pointermove', move); page.removeEventListener('focusin', reach);
